@@ -41,8 +41,13 @@ public class MultiProjectTests
     [Fact]
     public async Task Given_AFileLocalTypeAloneInEachOfTwoProjects_When_Extracted_Then_ItKeepsItsPlainNameAndIsListedOnce()
     {
-        Facts facts = await Extractor.RunAsync(new[] { Path.Combine(Fixture, "Alpha", "Alpha.csproj") }, Fixture, excludeTests: true);
+        Facts both = await Extractor.RunAsync(new[] { Path.Combine(Fixture, "Alpha", "Alpha.csproj") }, Fixture, excludeTests: true);
+        Facts betaAlone = await Extractor.RunAsync(new[] { Path.Combine(Fixture, "Beta", "Beta.csproj") }, Fixture, excludeTests: true);
 
-        Assert.Equal(new[] { "Beta.Lonely" }, facts.Types.Where(t => t.Name == "Lonely").Select(t => t.Fqn));
+        Assert.Equal(new[] { "Beta.Lonely" }, both.Types.Where(t => t.Name == "Lonely").Select(t => t.Fqn));
+        Assert.Equal(new[] { "Beta.Lonely" }, betaAlone.Types.Where(t => t.Name == "Lonely").Select(t => t.Fqn));
+        // Two declarations, not one: with Alpha loaded, the one that is kept is Alpha's; Beta alone has its own.
+        Assert.Equal("Alpha/Lonely.cs", both.Types.Single(t => t.Name == "Lonely").SourceFile);
+        Assert.Equal("Beta/Lonely.cs", betaAlone.Types.Single(t => t.Name == "Lonely").SourceFile);
     }
 }

@@ -59,11 +59,19 @@ class CSharpNestedClassLabelsTest {
     @Test
     void classRelationshipsToBreakPackage_nameANestedCSharpClassWithADot() {
         DefaultWeightedEdge csharpEdge = addEdge(NESTED_CSHARP, CSHARP);
+        DefaultWeightedEdge backEdge = addEdge(CSHARP, NESTED_CSHARP);
         DefaultWeightedEdge javaEdge = addEdge(NESTED_JAVA, CSHARP);
         CodebaseGraphDTO dto = dto();
 
         List<ClassRelationshipDTO> rows =
-                builder(dto).buildClassRelationshipsToBreakPackage(Set.of(csharpEdge, javaEdge), dto);
+                builder(dto).buildClassRelationshipsToBreakPackage(Set.of(csharpEdge, backEdge, javaEdge), dto);
+
+        // the nested class as the target of a relationship
+        ClassRelationshipDTO backRow = rows.stream()
+                .filter(r -> r.getSourceClass().equals(CSHARP))
+                .findFirst()
+                .orElseThrow();
+        assertEquals("Order.Line", backRow.getSimpleTargetClassName());
 
         ClassRelationshipDTO csharpRow = rows.stream()
                 .filter(r -> r.getSourceClass().equals(NESTED_CSHARP))
