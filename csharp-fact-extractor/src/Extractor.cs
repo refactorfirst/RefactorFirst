@@ -50,7 +50,7 @@ public static class Extractor
         var types = new Dictionary<string, TypeFacts>();
         var duplicates = new SortedSet<string>(StringComparer.Ordinal);
         // In path order, so that which declaration of a doubled full name is kept does not depend on load order.
-        foreach (Project project in solution.Projects.OrderBy(p => p.FilePath ?? "", StringComparer.Ordinal))
+        foreach (Project project in ProjectOrder.InOrder(solution.Projects, p => p.FilePath, p => p.Name, root))
         {
             if (excludeTests && TestProjects.IsTestProject(project.Name, project.MetadataReferences.Select(r => r.Display ?? ""))) continue;
             Compilation? compilation = await project.GetCompilationAsync();
