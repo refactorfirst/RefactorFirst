@@ -241,6 +241,21 @@ public class SyntaxGapTests
         Assert.Empty((await Method("NameofOnly", "Go")).CalledForeignMethods);
     }
 
+    /// A type nested in a tagged `file` type carries the tag of the type around it, so the tag sits before the "$".
+    [Fact]
+    public async Task Given_ATypeNestedInATaggedFileLocalType_When_Extracted_Then_ItsNameCarriesTheTag()
+    {
+        Assert.Equal("Syntax.Helper@FirstFile$Inner", (await TypeNamed("Inner")).Fqn);
+        Assert.Equal(new[] { "Syntax.Helper@FirstFile$Inner.Deep()" }, (await Method("UsesFirst", "GoDeep")).CalledForeignMethods);
+    }
+
+    /// An indexer inherited from a base class is listed as `this[]`, the name the compiler gives it.
+    [Fact]
+    public async Task Given_ASubclassThatUsesItsBaseClassIndexer_When_Extracted_Then_ItIsListedAsThisBrackets()
+    {
+        Assert.Equal(new[] { "this[]" }, (await TypeNamed("TallGrid")).UsedParentMembers);
+    }
+
     /// A record struct is read as a record class is: the members written for it, nothing the compiler adds.
     [Fact]
     public async Task Given_ARecordStruct_When_Extracted_Then_OnlyTheMembersItDeclaresAreMethods()

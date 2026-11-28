@@ -18,7 +18,7 @@ public class MultiProjectTests
 
         Facts facts = await Extractor.RunAsync(targets, Fixture, excludeTests: true);
 
-        Assert.Equal(new[] { "Alpha.AlphaService", "Beta.BaseStore", "Beta.BetaStore" }, facts.Types.Select(t => t.Fqn));
+        Assert.Equal(new[] { "Alpha.AlphaService", "Beta.BaseStore", "Beta.BetaStore", "Beta.Lonely" }, facts.Types.Select(t => t.Fqn));
         Assert.Equal(new[] { "Alpha", "Beta" }, facts.Namespaces);
         TypeFacts alpha = facts.Types.Single(t => t.Name == "AlphaService");
         Assert.Equal("Alpha/AlphaService.cs", alpha.SourceFile);
@@ -33,6 +33,16 @@ public class MultiProjectTests
     {
         Facts facts = await Extractor.RunAsync(new[] { Path.Combine(Fixture, "Alpha", "Alpha.csproj") }, Fixture, excludeTests: true);
 
-        Assert.Equal(new[] { "Alpha.AlphaService", "Beta.BaseStore", "Beta.BetaStore" }, facts.Types.Select(t => t.Fqn));
+        Assert.Equal(new[] { "Alpha.AlphaService", "Beta.BaseStore", "Beta.BetaStore", "Beta.Lonely" }, facts.Types.Select(t => t.Fqn));
+    }
+
+    /// Namesakes of a `file` type are looked for inside one project. Each project here has a `file class Lonely`
+    /// in namespace Beta and nothing beside it, so neither is tagged with its file, and the one full name is listed once.
+    [Fact]
+    public async Task Given_AFileLocalTypeAloneInEachOfTwoProjects_When_Extracted_Then_ItKeepsItsPlainNameAndIsListedOnce()
+    {
+        Facts facts = await Extractor.RunAsync(new[] { Path.Combine(Fixture, "Alpha", "Alpha.csproj") }, Fixture, excludeTests: true);
+
+        Assert.Equal(new[] { "Beta.Lonely" }, facts.Types.Where(t => t.Name == "Lonely").Select(t => t.Fqn));
     }
 }

@@ -11,6 +11,12 @@ public class Grid
     }
 }
 
+/// Uses the indexer it inherits from Grid.
+public class TallGrid : Grid
+{
+    public int First() { return this[0]; }
+}
+
 public class GridUser
 {
     public void Write(Grid grid) { grid[0] = 1; }
