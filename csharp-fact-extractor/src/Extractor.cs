@@ -49,7 +49,8 @@ public static class Extractor
 
         var types = new Dictionary<string, TypeFacts>();
         var duplicates = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (Project project in solution.Projects)
+        // In path order, so that which declaration of a doubled full name is kept does not depend on load order.
+        foreach (Project project in solution.Projects.OrderBy(p => p.FilePath ?? "", StringComparer.Ordinal))
         {
             if (excludeTests && TestProjects.IsTestProject(project.Name, project.MetadataReferences.Select(r => r.Display ?? ""))) continue;
             Compilation? compilation = await project.GetCompilationAsync();
@@ -58,7 +59,7 @@ public static class Extractor
             {
                 if (type.TypeKind == TypeKind.Delegate || TypeNames.Namespace(type).Length == 0) continue;
                 string fqn = TypeNames.Fqn(type);
-                // The same full name in two projects: the first one is kept, and the run says so below.
+                // The same full name in two projects: the one from the first project path is kept, and the run says so below.
                 if (types.ContainsKey(fqn))
                 {
                     duplicates.Add(fqn);

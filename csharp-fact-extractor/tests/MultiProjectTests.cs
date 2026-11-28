@@ -46,8 +46,23 @@ public class MultiProjectTests
 
         Assert.Equal(new[] { "Beta.Lonely" }, both.Types.Where(t => t.Name == "Lonely").Select(t => t.Fqn));
         Assert.Equal(new[] { "Beta.Lonely" }, betaAlone.Types.Where(t => t.Name == "Lonely").Select(t => t.Fqn));
-        // Two declarations, not one: with Alpha loaded, the one that is kept is Alpha's; Beta alone has its own.
+        // Two declarations, not one: with Alpha loaded, Alpha's is kept (its path comes first); Beta alone has its own.
         Assert.Equal("Alpha/Lonely.cs", both.Types.Single(t => t.Name == "Lonely").SourceFile);
         Assert.Equal("Beta/Lonely.cs", betaAlone.Types.Single(t => t.Name == "Lonely").SourceFile);
+    }
+
+    /// Which declaration of a doubled full name is kept does not depend on the order the projects are given in:
+    /// projects are read in the order of their paths.
+    [Fact]
+    public async Task Given_TheSameFullNameInTwoProjects_When_TheProjectsAreGivenInEitherOrder_Then_TheOneFromTheFirstPathIsKept()
+    {
+        string alpha = Path.Combine(Fixture, "Alpha", "Alpha.csproj");
+        string beta = Path.Combine(Fixture, "Beta", "Beta.csproj");
+
+        Facts alphaFirst = await Extractor.RunAsync(new[] { alpha, beta }, Fixture, excludeTests: true);
+        Facts betaFirst = await Extractor.RunAsync(new[] { beta, alpha }, Fixture, excludeTests: true);
+
+        Assert.Equal("Alpha/Lonely.cs", alphaFirst.Types.Single(t => t.Name == "Lonely").SourceFile);
+        Assert.Equal("Alpha/Lonely.cs", betaFirst.Types.Single(t => t.Name == "Lonely").SourceFile);
     }
 }
