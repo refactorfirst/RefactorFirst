@@ -29,7 +29,7 @@ public class GeneratedAndInheritanceTests
         Facts facts = await Extract();
 
         Assert.DoesNotContain(facts.Types, t => t.Name == "GeneratedThing");
-        Assert.Equal(new[] { "Alpha.AlphaService", "Beta.BaseStore", "Beta.BetaStore" }, facts.Types.Select(t => t.Fqn));
+        Assert.Equal(new[] { "Alpha.AlphaService", "Beta.BaseStore", "Beta.BetaStore", "Beta.Lonely" }, facts.Types.Select(t => t.Fqn));
     }
 
     [Fact]

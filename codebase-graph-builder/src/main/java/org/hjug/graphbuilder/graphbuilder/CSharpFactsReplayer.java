@@ -25,7 +25,10 @@ final class CSharpFactsReplayer {
             classToSourceFilePathMapping.put(type.fqn(), type.sourceFile());
 
             ClassMetrics classMetrics = metrics.getOrCreateClassMetrics(type.fqn());
-            classMetrics.setClassName(type.name());
+            // The whole fqn, the name every other section's row carries, so the report shortens one form
+            // and shows one name. It is also a key of the source-file map: the change-history lookup then
+            // does not take the "$" of a nested type for a lambda, look up the outer class and drop the row.
+            classMetrics.setClassName(type.fqn());
             classMetrics.setPackageName(type.namespace());
             classMetrics.setSourceFilePath(type.sourceFile());
             classMetrics.setLinesOfCode(type.loc());
