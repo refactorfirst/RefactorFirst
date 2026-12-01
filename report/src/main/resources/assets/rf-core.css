@@ -196,11 +196,25 @@ main {
 .rf-report nav.rf-index ul li {
     display: block;
     position: static;
-    margin: 0.15rem 0;
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
 }
 
 .rf-report nav.rf-index ul li ul {
     padding-left: 1.75rem;
+}
+
+/* Three columns of groups, so the findings summary still shows on the first
+   screen; a group never splits across two columns. */
+.rf-report nav.rf-index > ul {
+    columns: 3 16rem;
+    column-gap: 2rem;
+}
+
+.rf-report nav.rf-index > ul > li {
+    break-inside: avoid;
+    margin-bottom: 0.4rem;
 }
 
 /* mvp.css shows nested nav links as blocks; here "2D and 3D" follows its link. */

@@ -33,7 +33,9 @@
         .rf-premise { text-align: center; }
         .rf-box, nav.rf-index { box-sizing: border-box; max-width: 60rem; margin: 0.75rem auto; padding: 0.75rem 1.25rem; border: 1px solid #cccccc; border-radius: 8px; }
         nav.rf-index ul { display: block; list-style: none; margin: 0; padding: 0; }
-        nav.rf-index li { display: block; margin: 0.15rem 0; }
+        nav.rf-index li { display: block; margin: 0; line-height: 1.5; }
+        nav.rf-index > ul { columns: 3 16rem; column-gap: 2rem; }
+        nav.rf-index > ul > li { break-inside: avoid; margin-bottom: 0.4rem; }
         nav.rf-index li ul { padding-left: 1.75rem; }
         .rf-box h2, nav.rf-index h2 { margin: 0 0 0.25rem 0; font-size: 1.2rem; }
         .rf-target { display: block; scroll-margin-top: var(--rf-header-height); }

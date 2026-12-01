@@ -53,6 +53,19 @@ for (const [name, reportPath] of PAGES) {
             }
         });
 
+        test('the index sits in three columns, so the findings summary shows on the first screen', async ({ page }) => {
+            await page.setViewportSize({ width: 1280, height: 900 });
+            await page.goto(pathToFileURL(reportPath).href);
+            const groups = page.locator('nav.rf-index > ul > li');
+            const lefts = new Set();
+            for (const group of await groups.all()) {
+                lefts.add(Math.round((await group.boundingBox()).x));
+            }
+            expect(lefts.size).toBe(3);
+            await expect(page.locator('#FINDINGS_SUMMARY')).toBeInViewport();
+            await expect(page.locator('a.rf-tag').first()).toBeInViewport();
+        });
+
         test('What things mean has the three groups and the 25 limit rows', async ({ page }) => {
             await expect(page.locator('#WHAT_THINGS_MEAN')).toBeVisible();
             await expect(page.locator('#MEANING_TAGS')).toBeVisible();
