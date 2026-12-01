@@ -137,8 +137,15 @@ class InteractiveTemplateTest {
 
     // ---- Top of the page (story AC 1, 2, 3, 7, 11, 17, 18) ----
 
-    private static final String PREMISE = "Bad code costs the most in files that change often. This report finds the"
-            + " bad code and ranks it by how often its file changes.";
+    /** The premise: its first sentence as the slogan, the second under it. */
+    static final String PREMISE = "<p class=\"rf-premise\"><span class=\"rf-slogan\">Bad code costs the most in files"
+            + " that change often.</span> This report finds the bad code and ranks it by how often its file changes.</p>";
+
+    /** The classes and packages analysed, as counters: a big number with its label under it. */
+    static String counter(int number, String label) {
+        return "<li><span class=\"rf-counter-number\">" + number + "</span> <span class=\"rf-counter-label\">" + label
+                + "</span></li>";
+    }
 
     @DisplayName("Premise line, index and summary sit between the header and the Class Map")
     @Test
@@ -153,11 +160,14 @@ class InteractiveTemplateTest {
         int index = html.indexOf("<nav class=\"rf-index\" aria-label=\"In this report\">");
         int indexHeading = html.indexOf("<h2 id=\"IN_THIS_REPORT\"");
         int summary = html.indexOf("<h2 id=\"FINDINGS_SUMMARY\"");
+        int summaryBox = html.indexOf("<div class=\"rf-summary rf-box\">");
         int classMap = html.indexOf("<h2 id=\"CLASSMAP\"");
-        assertTrue(content > 0 && premise > content, "premise after the header: " + premise);
-        assertTrue(index > premise && indexHeading > index, "index under the premise");
-        assertTrue(summary > indexHeading && summary < classMap, "summary after the index, before the Class Map");
-        assertTrue(html.contains("10 classes analysed &#183; 0 packages"), "classes and packages counted");
+        assertTrue(content > 0 && premise > content, "premise, as a slogan, after the header: " + premise);
+        assertTrue(indexHeading > premise && index > indexHeading, "the index heading sits above its box");
+        assertTrue(
+                summary > index && summaryBox > summary && summaryBox < classMap, "the summary heading above its box");
+        assertTrue(html.contains(counter(10, "classes analysed")) && html.contains(counter(0, "packages")), "counters");
+        assertTrue(html.indexOf(counter(10, "classes analysed")) > summaryBox, "counters in the summary box");
         assertFalse(html.contains("Start here"), "no Start here heading");
     }
 
@@ -168,7 +178,8 @@ class InteractiveTemplateTest {
         String html = templateEngine.render(TEMPLATE_RESOURCE, InteractiveTemplateFixture.viewModel());
 
         // Then: cycles first, then his sections, each a link to a heading that exists
-        Matcher tags = Pattern.compile("<a class=\"rf-tag rf-kind-([a-z-]+)\" href=\"#([A-Z_]+)\">")
+        Matcher tags = Pattern.compile(
+                        "<a class=\"rf-tag rf-kind-([a-z-]+)\" href=\"#([A-Z_]+)\" title=\"Go to [^\"]+\">")
                 .matcher(html);
         List<String> found = new java.util.ArrayList<>();
         while (tags.find()) {
@@ -177,6 +188,11 @@ class InteractiveTemplateTest {
         }
         assertEquals(List.of("cycle CYCLES", "god-class GOD", "feature-envy FEATURE_ENVY"), found);
         assertTrue(html.contains("1 of 10 classes"), "class kind count");
+        // where each tag goes is said on the tag, not in a line of its own
+        assertTrue(html.contains("href=\"#GOD\" title=\"Go to God Classes\""), "the tag says where it goes");
+        assertTrue(html.contains("href=\"#CYCLES\" title=\"Go to Class Cycles\""), "the cycle tag too");
+        assertFalse(html.contains("rf-summary-line") || html.contains("Each tag links to its section"), "no line");
+        assertTrue(html.contains("in the summary, each tag links to its section"), "the key still says it");
         assertTrue(html.contains("1 method"), "method kind count");
         // every drawn mark has its symbol in the sprite
         Matcher uses = Pattern.compile("<use href=\"#(rf-[a-z-]+)\"/>").matcher(html);
@@ -185,6 +201,33 @@ class InteractiveTemplateTest {
         }
         assertTrue(html.contains("<use href=\"#rf-shape-method\"/>"), "Feature Envy gets the diamond");
         assertTrue(html.contains("<use href=\"#rf-icon-god\"/>"), "God Class gets its triangle");
+    }
+
+    @DisplayName("Each map's 3D and 2D buttons sit side by side in one row")
+    @Test
+    void givenFixture_whenRendered_thenEachMapsTwoButtonsShareOneRow() throws Exception {
+        // Given: a page with a package map too
+        Map<String, Object> view = InteractiveTemplateFixture.viewModel();
+        Map<String, Object> packageMap = new LinkedHashMap<>();
+        packageMap.put("hasEdges", true);
+        view.put("packageMap", packageMap);
+
+        // When
+        String html = templateEngine.render(TEMPLATE_RESOURCE, view);
+
+        // Then: one row per map, holding its 3D button then its 2D button, with no inline block style left
+        Matcher rows = Pattern.compile(
+                        "<div class=\"rf-map-buttons\">\\s*<button type=\"button\"\\s+data-popup-3d data-popup=\"([^\"]+)\""
+                                + "[^>]*>[^<]*</button>\\s*<button type=\"button\"\\s+data-popup-2d data-popup=\"\\1\"",
+                        Pattern.DOTALL)
+                .matcher(html);
+        List<String> popups = new java.util.ArrayList<>();
+        while (rows.find()) {
+            popups.add(rows.group(1));
+        }
+        assertEquals(List.of("popup-classGraph", "popup-packageGraph", "popup-graph_cycle"), popups);
+        assertEquals(6, count(Pattern.compile("data-popup-[23]d data-popup="), html), "six buttons in all");
+        assertFalse(html.contains("<button style=\"display: block; margin: 0 auto;\""), "no stacked buttons left");
     }
 
     @DisplayName("Without a package map the index has no package map line")
@@ -288,6 +331,61 @@ class InteractiveTemplateTest {
         assertFalse(html.contains("WHAT_THINGS_MEAN"), "no What things mean");
     }
 
+    // ---- Section headings (story AC 8) ----
+
+    @DisplayName("Each kind's heading carries its shape and icon, and cycle headings the ring")
+    @Test
+    void givenFixture_whenRendered_thenEachSectionHeadingCarriesItsKindMarks() throws Exception {
+        // Given / When
+        String html = templateEngine.render(TEMPLATE_RESOURCE, InteractiveTemplateFixture.viewModel());
+
+        // Then: God Class has its triangle and no square
+        String god = headingAt(html, "<h3 id=\"GOD\"");
+        assertTrue(god.contains("rf-kind-god-class"), god);
+        assertTrue(god.contains("<span class=\"rf-heading-marks\" aria-hidden=\"true\">"), god);
+        assertTrue(god.contains("<use href=\"#rf-icon-god\"/>") && !god.contains("rf-shape-"), god);
+        // a method kind has the diamond and its icon
+        String envy = headingAt(html, "<h3 id=\"FEATURE_ENVY\"");
+        assertTrue(envy.contains("rf-kind-feature-envy"), envy);
+        // the icon sits left of the words and the class or method sign right of them
+        assertTrue(
+                envy.indexOf("rf-icon-magnet") < envy.indexOf("Feature Envy")
+                        && envy.indexOf("Feature Envy") < envy.indexOf("rf-shape-method"),
+                envy);
+        assertTrue(envy.contains("<span class=\"rf-heading-marks rf-heading-sign\" aria-hidden=\"true\">"), envy);
+        assertTrue(
+                envy.contains("<use href=\"#rf-shape-method\"/>") && envy.contains("<use href=\"#rf-icon-magnet\"/>"),
+                envy);
+        // the ring in the cycle colour where the cycle tags lead
+        for (String id : List.of("CLASSEDGES", "CYCLES")) {
+            String heading = headingAt(html, "<h2 id=\"" + id + "\"");
+            assertTrue(heading.contains("rf-kind-cycle") && heading.contains("<use href=\"#rf-icon-ring\"/>"), heading);
+        }
+        // the words a reader hears are unchanged
+        assertEquals("God Classes", headingWords(god));
+        assertEquals("Feature Envy", headingWords(envy));
+        assertEquals("Class Relationship Removal Priority", headingWords(headingAt(html, "<h2 id=\"CLASSEDGES\"")));
+        assertEquals("Class Cycles", headingWords(headingAt(html, "<h2 id=\"CYCLES\"")));
+    }
+
+    @DisplayName("The package relationships heading carries the ring too")
+    @Test
+    void givenPackageRelationships_whenRendered_thenTheirHeadingCarriesTheRing() throws Exception {
+        // Given
+        Map<String, Object> view = InteractiveTemplateFixture.viewModel();
+        Map<String, Object> packageRelationships = new LinkedHashMap<>();
+        packageRelationships.put("hasRelationships", true);
+        packageRelationships.put("relationships", List.of());
+        view.put("packageRelationshipsToRemove", packageRelationships);
+
+        // When
+        String heading = headingAt(templateEngine.render(TEMPLATE_RESOURCE, view), "<h2 id=\"PACKAGEEDGES\"");
+
+        // Then
+        assertTrue(heading.contains("rf-kind-cycle") && heading.contains("<use href=\"#rf-icon-ring\"/>"), heading);
+        assertEquals("Package Relationship Removal Priority", headingWords(heading));
+    }
+
     // ---- What things mean (story AC 11, 12, 13, 17) ----
 
     @DisplayName("What things mean has the tags, the columns, the limits and one fold-open part")
@@ -360,6 +458,22 @@ class InteractiveTemplateTest {
         }
         assertTrue(tags.contains("a class") && tags.contains("a method") && tags.contains("a cycle"), "the key");
         assertEquals(1, tags.split(" a method</span>", -1).length - 1, "the key appears once");
+    }
+
+    /** One heading, from its opening tag to its closing tag. */
+    static String headingAt(String html, String start) {
+        int from = html.indexOf(start);
+        if (from < 0) {
+            throw new AssertionError("no heading " + start);
+        }
+        return html.substring(from, html.indexOf("</h", from) + 5);
+    }
+
+    /** A heading's words, as a reader hears them: tags and hidden marks dropped. */
+    static String headingWords(String heading) {
+        return heading.replaceAll("(?s)<span class=\"rf-heading-marks[^\"]*\" aria-hidden=\"true\">.*?</span>", "")
+                .replaceAll("<[^>]+>", "")
+                .strip();
     }
 
     /** Text as both engines escape it. */

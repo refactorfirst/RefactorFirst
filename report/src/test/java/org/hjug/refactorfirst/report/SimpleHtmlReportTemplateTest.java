@@ -421,15 +421,25 @@ class SimpleHtmlReportTemplateTest {
         String html = templateEngine.render(TEMPLATE_RESOURCE, populatedView());
 
         // Then: premise, index, summary, in that order, before the first of his sections
-        int premise = html.indexOf("<p class=\"rf-premise\">Bad code costs the most in files that change often.");
+        int premise = html.indexOf(InteractiveTemplateTest.PREMISE);
+        int indexHeading = html.indexOf("<h2 id=\"IN_THIS_REPORT\"");
         int index = html.indexOf("<nav class=\"rf-index\" aria-label=\"In this report\">");
         int summary = html.indexOf("<h2 id=\"FINDINGS_SUMMARY\"");
+        int summaryBox = html.indexOf("<div class=\"rf-box\">", summary);
         int firstSection = html.indexOf("<section id=\"CLASSEDGES\"");
-        assertTrue(premise > 0 && index > premise && summary > index && firstSection > summary, html);
-        assertTrue(html.contains("10 classes analysed &#183; 0 packages"), "counts");
+        assertTrue(
+                premise > 0 && indexHeading > premise && index > indexHeading,
+                "slogan, then the index heading above its box");
+        assertTrue(
+                summary > index && summaryBox > summary && firstSection > summaryBox,
+                "the summary heading above its box");
+        assertTrue(
+                html.contains(InteractiveTemplateTest.counter(10, "classes analysed"))
+                        && html.contains(InteractiveTemplateTest.counter(0, "packages")),
+                "counters");
         // each tag leads to a section that exists on this page
         java.util.regex.Matcher tags = java.util.regex.Pattern.compile(
-                        "<a class=\"rf-tag rf-kind-[a-z-]+\" href=\"#([A-Z_]+)\">")
+                        "<a class=\"rf-tag rf-kind-[a-z-]+\" href=\"#([A-Z_]+)\" title=\"Go to [^\"]+\">")
                 .matcher(html);
         int tagCount = 0;
         while (tags.find()) {
@@ -437,6 +447,7 @@ class SimpleHtmlReportTemplateTest {
             assertTrue(html.contains("id=\"" + tags.group(1) + "\""), "target " + tags.group(1));
         }
         assertEquals(3, tagCount, "class cycles, God Class, Feature Envy");
+        assertFalse(html.contains("rf-summary-line") || html.contains("Each tag links to its section"), "no line");
         // What things mean, after his last section, with the 25 limit rows and one fold-open part
         int meaning = html.indexOf("<h2 id=\"WHAT_THINGS_MEAN\"");
         assertTrue(meaning > html.indexOf("id=\"CYCLEMAP\""), "at the bottom");
@@ -451,6 +462,44 @@ class SimpleHtmlReportTemplateTest {
         assertEquals(1, html.split("<details", -1).length - 1, "one fold-open part");
         assertEquals(1, html.split(" a method</span>", -1).length - 1, "the key appears once");
         assertFalse(html.contains("<script"), "no script");
+    }
+
+    @DisplayName("Each section heading on the simple page carries its kind's marks")
+    @Test
+    void givenPopulatedView_whenSimpleRendered_thenEachSectionHeadingCarriesItsKindMarks() throws Exception {
+        // When
+        String html = templateEngine.render(TEMPLATE_RESOURCE, populatedView());
+
+        // Then
+        String god = InteractiveTemplateTest.headingAt(html, "<h2 id=\"GOD-title\"");
+        assertTrue(god.contains("<use href=\"#rf-icon-god\"/>") && !god.contains("rf-shape-"), god);
+        String envy = InteractiveTemplateTest.headingAt(html, "<h2 id=\"FEATURE_ENVY-title\"");
+        // the icon sits left of the words and the class or method sign right of them
+        assertTrue(
+                envy.indexOf("rf-icon-magnet") < envy.indexOf("Feature Envy")
+                        && envy.indexOf("Feature Envy") < envy.indexOf("rf-shape-method"),
+                envy);
+        assertTrue(envy.contains("<span class=\"rf-heading-marks rf-heading-sign\" aria-hidden=\"true\">"), envy);
+        assertTrue(
+                envy.contains("<use href=\"#rf-shape-method\"/>") && envy.contains("<use href=\"#rf-icon-magnet\"/>"),
+                envy);
+        for (String id : List.of("CLASSEDGES-title", "CYCLES-title")) {
+            String heading = InteractiveTemplateTest.headingAt(html, "<h2 id=\"" + id + "\"");
+            assertTrue(heading.contains("<use href=\"#rf-icon-ring\"/>"), heading);
+        }
+        // the marks keep a small size of their own where styles are stripped, and are hidden from readers
+        java.util.regex.Matcher marks = java.util.regex.Pattern.compile(
+                        "<span class=\"rf-heading-marks[^\"]*\" aria-hidden=\"true\">(.*?)</span>",
+                        java.util.regex.Pattern.DOTALL)
+                .matcher(html);
+        int found = 0;
+        while (marks.find()) {
+            found++;
+            assertTrue(marks.group(1).contains("width=\"20\" height=\"20\""), marks.group(1));
+        }
+        assertEquals(5, found, "God Class icon; Feature Envy icon and sign; class relationships; class cycles");
+        assertEquals("God Classes", InteractiveTemplateTest.headingWords(god));
+        assertEquals("Feature Envy", InteractiveTemplateTest.headingWords(envy));
     }
 
     @DisplayName("The simple page's index has no map lines")
@@ -522,7 +571,7 @@ class SimpleHtmlReportTemplateTest {
         java.util.regex.Matcher marks =
                 java.util.regex.Pattern.compile("<svg class=\"rf-mark\"[^>]*>").matcher(html);
         while (marks.find()) {
-            assertTrue(marks.group().contains("width=\"16\" height=\"16\""), marks.group());
+            assertTrue(marks.group().matches(".*width=\"\\d+\" height=\"\\d+\".*"), marks.group());
         }
     }
 

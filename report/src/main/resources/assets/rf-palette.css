@@ -61,6 +61,8 @@
   --kind-feature-envy: #12805c;
   --kind-coupling: #7a4a1e;
   --kind-other-smell: #5c7355;
+  /* The slogan at the top of the page (text, 4.5:1). */
+  --slogan-color: #1f5273;
 }
 
 /* mvp.css re-declares its variables on :root AFTER this bundle loads, so
@@ -142,6 +144,8 @@ html:root {
   --kind-feature-envy: #169f72;
   --kind-coupling: #c2a184;
   --kind-other-smell: #93a98b;
+  /* The slogan at the top of the page (text, 4.5:1). */
+  --slogan-color: #8ed0fa;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -205,6 +209,8 @@ html:root {
   --kind-feature-envy: #169f72;
   --kind-coupling: #c2a184;
   --kind-other-smell: #93a98b;
+  /* The slogan at the top of the page (text, 4.5:1). */
+  --slogan-color: #8ed0fa;
 
   }
 }

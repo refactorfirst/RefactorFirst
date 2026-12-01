@@ -178,11 +178,11 @@
             <symbol id="rf-icon-ring" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 9.5 A8 8 0 1 0 20 13"/><path d="M20.5 4.5 V9.8 H15.2"/></g></symbol>
         </svg>
 
-        <p class="rf-premise">Bad code costs the most in files that change often. This report finds the bad code and ranks it by how often its file changes.</p>
+        <p class="rf-premise"><span class="rf-slogan">Bad code costs the most in files that change often.</span> This report finds the bad code and ranks it by how often its file changes.</p>
 
         <!-- Index: a plain outline of what this page holds; a line only for a part the page has. -->
+        <h2 id="IN_THIS_REPORT" class="rf-box-heading">In this report</h2>
         <nav class="rf-index" aria-label="In this report">
-            <h2 id="IN_THIS_REPORT">In this report</h2>
             <ul>
                 <li><a href="#FINDINGS_SUMMARY">Findings summary</a></li>
                 <li><a href="#CLASSMAP">Classes</a><ul><li><a href="#CLASSMAP">Class map</a> 2D and 3D</li>{{#classRelationshipsToRemove.hasRelationships}}<li><a href="#CLASSEDGES">Class relationship removal priority</a></li>{{/classRelationshipsToRemove.hasRelationships}}</ul></li>
@@ -194,12 +194,12 @@
         </nav>
 
         <!-- Findings summary: facts about the whole codebase; one tag per kind of problem found. -->
+        <h2 id="FINDINGS_SUMMARY" class="rf-box-heading">Findings summary</h2>
         <div class="rf-summary rf-box">
-            <h2 id="FINDINGS_SUMMARY">Findings summary</h2>
-            <p class="rf-summary-line">{{summary.classCount}} classes analysed &#183; {{summary.packageCount}} packages{{#summary.hasKinds}} &#183; each tag links to its section{{/summary.hasKinds}}</p>
+            <ul class="rf-counters"><li><span class="rf-counter-number">{{summary.classCount}}</span> <span class="rf-counter-label">classes analysed</span></li><li><span class="rf-counter-number">{{summary.packageCount}}</span> <span class="rf-counter-label">packages</span></li></ul>
             {{#summary.hasKinds}}
             <ul class="rf-kinds">
-                {{#summary.kinds}}<li><a class="rf-tag rf-kind-{{family}}" href="#{{anchorId}}">{{#hasShape}}<svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-{{shape}}"/></svg>{{/hasShape}}{{#hasIcon}}<svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-{{icon}}"/></svg>{{/hasIcon}} {{name}} <span aria-hidden="true">&#8595;</span></a> <span class="rf-count">{{countText}}</span></li>{{/summary.kinds}}
+                {{#summary.kinds}}<li><a class="rf-tag rf-kind-{{family}}" href="#{{anchorId}}" title="Go to {{target}}">{{#hasShape}}<svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-{{shape}}"/></svg>{{/hasShape}}{{#hasIcon}}<svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-{{icon}}"/></svg>{{/hasIcon}} {{name}} <span aria-hidden="true">&#8595;</span></a> <span class="rf-count">{{countText}}</span></li>{{/summary.kinds}}
             </ul>
             {{/summary.hasKinds}}
             <p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>
@@ -208,14 +208,16 @@
 
         <!-- Class Map Section -->
         <h2 id="CLASSMAP" class="rf-text-center">Class Map</h2>
-        <button style="display: block; margin: 0 auto;" type="button"
+        <div class="rf-map-buttons">
+        <button type="button"
                 data-popup-3d data-popup="popup-classGraph" data-container="graph-container-classGraph"
                 data-dot-var="classGraph_dot" aria-label="Show classGraph 3D Popup (3D class map)">Show classGraph 3D Popup
         </button>
-        <button style="display: block; margin: 0 auto;" type="button"
+        <button type="button"
                 data-popup-2d data-popup="popup-classGraph" data-container="graph-container-classGraph"
                 data-dot-var="classGraph_dot" aria-label="Show classGraph 2D Popup (2D class map)">Show classGraph 2D Popup
         </button>
+        </div>
 
         <div class="popup" id="popup-classGraph">
             <button type="button" class="close-btn" data-popup-close="true" aria-label="Close graph popup">&times;</button>
@@ -245,7 +247,7 @@
 
         <!-- Class Relationships To Remove Table -->
         {{#classRelationshipsToRemove.hasRelationships}}
-            <h2 id="CLASSEDGES" class="rf-text-center">Class Relationship Removal Priority</h2>
+            <h2 id="CLASSEDGES" class="rf-text-center rf-kind-cycle"><span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-icon-ring"/></svg></span>Class Relationship Removal Priority</h2>
             <h3 class="rf-text-center">Refactor Starting with Priority 1</h3>
             <div class="rf-text-center">
                 Current Class Cycle Count: {{classRelationshipsToRemove.cycleCount}}<br>
@@ -307,14 +309,16 @@
         <!-- Package Map Section -->
         {{#packageMap.hasEdges}}
             <h2 id="PACKAGEMAP" class="rf-text-center">Package Map</h2>
-            <button style="display: block; margin: 0 auto;" type="button"
+            <div class="rf-map-buttons">
+            <button type="button"
                     data-popup-3d data-popup="popup-packageGraph" data-container="graph-container-packageGraph"
                     data-dot-var="packageGraph_dot" aria-label="Show packageGraph 3D Popup (3D package map)">Show packageGraph 3D Popup
             </button>
-            <button style="display: block; margin: 0 auto;" type="button"
+            <button type="button"
                     data-popup-2d data-popup="popup-packageGraph" data-container="graph-container-packageGraph"
                     data-dot-var="packageGraph_dot" aria-label="Show packageGraph 2D Popup (2D package map)">Show packageGraph 2D Popup
             </button>
+            </div>
 
             <div class="popup" id="popup-packageGraph">
                 <button type="button" class="close-btn" data-popup-close="true" aria-label="Close graph popup">&times;</button>
@@ -344,7 +348,7 @@
 
         <!-- Package Relationships To Remove Table -->
         {{#packageRelationshipsToRemove.hasRelationships}}
-            <h2 id="PACKAGEEDGES" class="rf-text-center">Package Relationship Removal Priority</h2>
+            <h2 id="PACKAGEEDGES" class="rf-text-center rf-kind-cycle"><span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-icon-ring"/></svg></span>Package Relationship Removal Priority</h2>
             <h3 class="rf-text-center">Refactor Starting with Priority 1</h3>
             <div class="rf-text-center">
                 Current Package Cycle Count: {{packageRelationshipsToRemove.cycleCount}}<br>
@@ -407,7 +411,7 @@
             <hr>
             <br>
             <br>
-            <h3 id="{{anchorId}}" class="rf-text-center">{{title}}</h3>
+            <h3 id="{{anchorId}}" class="rf-text-center rf-kind-heading rf-kind-{{family}}">{{#hasIcon}}<span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-icon-{{icon}}"/></svg></span>{{/hasIcon}}{{title}}{{#hasShape}}<span class="rf-heading-marks rf-heading-sign" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-shape-{{shape}}"/></svg></span>{{/hasShape}}</h3>
             <div class="rf-text-center">
                 <table class="rf-data-table">
                     <caption>Problem and recommended solution for {{title}}</caption>
@@ -482,7 +486,7 @@
 
         <!-- Cycles Summary Table & Cycle Map -->
         {{#classCycles.hasCycles}}
-            <h2 id="CYCLES" class="rf-text-center">Class Cycles</h2>
+            <h2 id="CYCLES" class="rf-text-center rf-kind-cycle"><span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-icon-ring"/></svg></span>Class Cycles</h2>
             <h3 class="rf-text-center">Class Cycles by the numbers:</h3>
             <div class="rf-text-center rf-table-block">
                 <div class="rf-table-toolbar" data-rf-toolbar="class-cycles-summary">
@@ -532,16 +536,18 @@
                     <div class="rf-text-center">SVG is too big to render quickly</div>
                 {{/classCycles.largestCycle.dotThresholdExceeded}}
                 {{^classCycles.largestCycle.dotThresholdExceeded}}
-                <button style="display: block; margin: 0 auto;" type="button"
+                <div class="rf-map-buttons">
+                <button type="button"
                         data-popup-3d data-popup="popup-{{classCycles.largestCycle.cycleIdentifier}}" data-container="graph-container-{{classCycles.largestCycle.cycleIdentifier}}" data-dot-var="{{classCycles.largestCycle.cycleIdentifier}}_dot"
                     aria-label="Show {{classCycles.largestCycle.cycleName}} 3D Popup (3D cycle map for {{classCycles.largestCycle.cycleName}})">
                     Show {{classCycles.largestCycle.cycleName}} 3D Popup
                 </button>
-                <button style="display: block; margin: 0 auto;" type="button"
+                <button type="button"
                         data-popup-2d data-popup="popup-{{classCycles.largestCycle.cycleIdentifier}}" data-container="graph-container-{{classCycles.largestCycle.cycleIdentifier}}" data-dot-var="{{classCycles.largestCycle.cycleIdentifier}}_dot"
                     aria-label="Show {{classCycles.largestCycle.cycleName}} 2D Popup (2D cycle map for {{classCycles.largestCycle.cycleName}})">
                     Show {{classCycles.largestCycle.cycleName}} 2D Popup
                 </button>
+                </div>
 
                 <div class="popup" id="popup-{{classCycles.largestCycle.cycleIdentifier}}">
                     <button type="button" class="close-btn" data-popup-close="true" aria-label="Close graph popup">&times;</button>

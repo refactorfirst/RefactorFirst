@@ -65,6 +65,25 @@ function cssVarsOf(body) {
 
 const rules = parseRules(readFileSync(PALETTE_CSS, 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
 
+// Colours used for words must pass 4.5:1 (WCAG 1.4.3) on the same backgrounds.
+const TEXT_COLOURS = ['--slogan-color'];
+
+for (const [theme, selector] of [['light', LIGHT], ['dark', DARK]]) {
+    test(`every summary text colour passes 4.5:1 on the ${theme} backgrounds`, () => {
+        const vars = cssVarsOf(rules.get(selector) || '');
+        const failures = [];
+        for (const colour of TEXT_COLOURS) {
+            for (const background of BACKGROUNDS) {
+                const fg = vars.get(colour);
+                if (!fg) { failures.push(`${colour} missing`); continue; }
+                const ratio = contrastRatio(fg, vars.get(background));
+                if (ratio < 4.5) failures.push(`${colour} ${fg} on ${background}: ${ratio.toFixed(2)}`);
+            }
+        }
+        assert.deepEqual(failures, []);
+    });
+}
+
 for (const [theme, selector] of [['light', LIGHT], ['dark', DARK]]) {
     test(`every kind colour passes 3:1 as a mark on the ${theme} backgrounds`, () => {
         // Given the theme's palette block

@@ -66,12 +66,145 @@ for (const [name, reportPath] of PAGES) {
             await expect(page.locator('a.rf-tag').first()).toBeInViewport();
         });
 
+        test('in What things mean, the tags are one list: tag on the left, its meaning on one line', async ({ page }) => {
+            await page.setViewportSize({ width: 1470, height: 900 });
+            await page.goto(pathToFileURL(reportPath).href);
+            const pairs = await page.locator('.rf-meaning-tags > div').all();
+            expect(pairs.length).toBe(10);
+            const rows = [];
+            for (const pair of pairs) {
+                const tag = await pair.locator('dt').boundingBox();
+                const words = await pair.locator('dd').boundingBox();
+                // "normal" line height (the simple page) has no number: take 1.3 times the font size
+                const lineHeight = await pair.locator('dd').evaluate(el => {
+                    const style = getComputedStyle(el);
+                    return parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.3;
+                });
+                rows.push({ tag, words, lineHeight });
+            }
+            // every meaning starts at one left edge, one fixed gap after the widest tag
+            expect(new Set(rows.map(r => Math.round(r.words.x))).size).toBe(1);
+            const widest = Math.max(...rows.map(r => r.tag.x + r.tag.width));
+            const gap = rows[0].words.x - widest;
+            expect(gap).toBeGreaterThanOrEqual(12);
+            expect(gap).toBeLessThanOrEqual(24);
+            for (const r of rows) {
+                // one line each, and tag and words centred on each other
+                expect(r.words.height).toBeLessThan(r.lineHeight * 1.5);
+                const tagMiddle = r.tag.y + r.tag.height / 2;
+                const wordsMiddle = r.words.y + r.words.height / 2;
+                expect(Math.abs(tagMiddle - wordsMiddle)).toBeLessThanOrEqual(1.5);
+            }
+            // one list in reading order, with an even gap between rows
+            const bottoms = rows.map(r => Math.max(r.tag.y + r.tag.height, r.words.y + r.words.height));
+            const tops = rows.map(r => Math.min(r.tag.y, r.words.y));
+            const gaps = tops.slice(1).map((top, i) => top - bottoms[i]);
+            for (const g of gaps) {
+                expect(g).toBeGreaterThanOrEqual(4);
+                expect(Math.abs(g - gaps[0])).toBeLessThanOrEqual(2);
+            }
+            // clear space above the key line
+            const key = await page.locator('.rf-meaning-key').boundingBox();
+            expect(key.y - bottoms[bottoms.length - 1]).toBeGreaterThanOrEqual(12);
+        });
+
+        test('on a narrow window the meanings still start at one edge', async ({ page }) => {
+            await page.setViewportSize({ width: 640, height: 900 });
+            await page.goto(pathToFileURL(reportPath).href);
+            const edges = new Set();
+            for (const pair of await page.locator('.rf-meaning-tags > div').all()) {
+                edges.add(Math.round((await pair.locator('dd').boundingBox()).x));
+            }
+            expect(edges.size).toBe(1);
+        });
+
+        test('the findings summary starts clear of the index, with room under the counters', async ({ page }) => {
+            await page.setViewportSize({ width: 1470, height: 900 });
+            await page.goto(pathToFileURL(reportPath).href);
+            const index = await page.locator('nav.rf-index').boundingBox();
+            const heading = await page.locator('#FINDINGS_SUMMARY').boundingBox();
+            expect(heading.y - (index.y + index.height)).toBeGreaterThanOrEqual(48);
+            const counters = await page.locator('.rf-counters').boundingBox();
+            const firstTag = await page.locator('.rf-kinds a.rf-tag').first().boundingBox();
+            expect(firstTag.y - (counters.y + counters.height)).toBeGreaterThanOrEqual(20);
+            await expect(page.getByText('Each tag links to its section', { exact: true })).toHaveCount(0);
+        });
+
+        test('the summary tags line up in three columns', async ({ page }) => {
+            await page.setViewportSize({ width: 1470, height: 900 });
+            await page.goto(pathToFileURL(reportPath).href);
+            const tags = await page.locator('.rf-kinds a.rf-tag').all();
+            const lefts = [];
+            for (const tag of tags) lefts.push(Math.round((await tag.boundingBox()).x));
+            // three columns when there are three or more tags, each tag at one of their left edges
+            expect(new Set(lefts).size).toBe(Math.min(3, tags.length));
+            // and they fill row by row: the first three tags sit in the three columns
+            expect(new Set(lefts.slice(0, 3)).size).toBe(Math.min(3, tags.length));
+            // the list itself is a three-column grid, however few kinds this page found
+            const layout = await page.locator('.rf-kinds').evaluate(el => {
+                const style = getComputedStyle(el);
+                return { display: style.display, columns: style.gridTemplateColumns.split(' ').length };
+            });
+            expect(layout).toEqual({ display: 'grid', columns: 3 });
+        });
+
+        test('kind headings are a step bigger but stay below the section headings', async ({ page }) => {
+            await page.goto(pathToFileURL(reportPath).href);
+            const kindHeading = page.locator('.rf-kind-heading').first();
+            const kind = await kindHeading.evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+            // a plain heading of each level, placed where the kind heading sits, is his size for that level
+            const plain = async (tag) => kindHeading.evaluate((el, t) => {
+                const h = document.createElement(t);
+                h.textContent = 'x';
+                el.parentElement.insertBefore(h, el);
+                const px = parseFloat(getComputedStyle(h).fontSize);
+                h.remove();
+                return px;
+            }, tag);
+            if (name === 'full page') {
+                // a step bigger than his h3, still below his section headings (h2)
+                expect(kind / await plain('h3')).toBeGreaterThanOrEqual(1.15);
+                expect(kind).toBeLessThan(await plain('h2'));
+            } else {
+                // on the simple page the kind headings are h2, already his section-heading size
+                expect(kind).toBe(await plain('h2'));
+            }
+            // the icon left of the words, the class or method sign right of them
+            const heading = page.locator('.rf-kind-heading').filter({ has: page.locator('.rf-heading-sign') }).first();
+            const words = await heading.evaluate(el => {
+                const range = document.createRange();
+                const text = [...el.childNodes].find(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
+                range.selectNodeContents(text);
+                return range.getBoundingClientRect();
+            });
+            const sign = await heading.locator('.rf-heading-sign').boundingBox();
+            expect(sign.x).toBeGreaterThan(words.x + words.width);
+        });
+
         test('What things mean has the three groups and the 25 limit rows', async ({ page }) => {
             await expect(page.locator('#WHAT_THINGS_MEAN')).toBeVisible();
             await expect(page.locator('#MEANING_TAGS')).toBeVisible();
             await expect(page.locator('#MEANING_COLUMNS')).toBeVisible();
             await expect(page.locator('#MEANING_LIMITS')).toBeVisible();
             await expect(page.locator('[id^="LIMIT_"]')).toHaveCount(25);
+        });
+    });
+
+    test.describe(`report summary tags as links, ${name}`, () => {
+        test('a summary tag says where it goes and shows hover and keyboard focus', async ({ page }) => {
+            test.skip(name === 'simple page', 'the simple page keeps plain links');
+            await page.goto(pathToFileURL(reportPath).href);
+            const tag = page.locator('.rf-kinds a.rf-tag').first();
+            await expect(tag).toHaveAttribute('title', /^Go to /);
+            const plain = await tag.evaluate(el => getComputedStyle(el).backgroundColor);
+            await tag.focus();
+            const focused = await tag.evaluate(el => ({ bg: getComputedStyle(el).backgroundColor, ring: getComputedStyle(el).boxShadow }));
+            expect(focused.bg).not.toBe(plain);
+            expect(focused.ring).not.toBe('none');
+            await page.locator('body').click({ position: { x: 1, y: 1 } });
+            await tag.hover();
+            expect(await tag.evaluate(el => getComputedStyle(el).backgroundColor)).not.toBe(plain);
+            expect(await tag.evaluate(el => getComputedStyle(el).cursor)).toBe('pointer');
         });
     });
 

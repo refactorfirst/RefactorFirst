@@ -30,8 +30,14 @@
         footer { text-align: center; padding: 1rem; border-top: 1px solid #cccccc; }
         /* Report summary (premise, index, findings summary, What things mean): light colours only. */
         .rf-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
-        .rf-premise { text-align: center; }
-        .rf-box, nav.rf-index { box-sizing: border-box; max-width: 60rem; margin: 0.75rem auto; padding: 0.75rem 1.25rem; border: 1px solid #cccccc; border-radius: 8px; }
+        .rf-premise { text-align: center; margin: 1.5rem auto 1rem; }
+        .rf-slogan { display: block; font-size: 1.5rem; font-weight: bold; color: #1f5273; margin-bottom: 0.3rem; }
+        .rf-box-heading { text-align: center; margin: 1.25rem 0 0.4rem; }
+        .rf-counters { display: flex; justify-content: center; gap: 3rem; list-style: none; margin: 0.25rem 0 1.5rem; padding: 0; text-align: center; }
+        h2#FINDINGS_SUMMARY { margin-top: 3rem; }
+        .rf-counter-number { display: block; font-size: 2rem; font-weight: bold; line-height: 1.1; }
+        .rf-counter-label { display: block; font-size: 0.9rem; color: #555555; }
+        .rf-box, nav.rf-index { box-sizing: border-box; max-width: 70rem; margin: 0.75rem auto; padding: 0.75rem 1.25rem; border: 1px solid #cccccc; border-radius: 8px; }
         nav.rf-index ul { display: block; list-style: none; margin: 0; padding: 0; }
         nav.rf-index li { display: block; margin: 0; line-height: 1.5; }
         nav.rf-index > ul { columns: 3 16rem; column-gap: 2rem; }
@@ -39,7 +45,8 @@
         nav.rf-index li ul { padding-left: 1.75rem; }
         .rf-box h2, nav.rf-index h2 { margin: 0 0 0.25rem 0; font-size: 1.2rem; }
         .rf-target { display: block; scroll-margin-top: var(--rf-header-height); }
-        .rf-kinds { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; margin: 0; padding: 0; }
+        .rf-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0.6rem 1rem; list-style: none; margin: 0; padding: 0; }
+        .rf-kinds li { white-space: nowrap; }
         .rf-kind-cycle { --kind: #c2188f; }
         .rf-kind-god-class { --kind: #a67c00; }
         .rf-kind-brain-class { --kind: #6a3fa0; }
@@ -50,10 +57,15 @@
         .rf-tag { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.1rem 0.6rem; border: 2px solid var(--kind); border-radius: 999px; color: #1f2d3d; font-weight: bold; text-decoration: none; white-space: nowrap; }
         .rf-mark { width: 1em; height: 1em; color: var(--kind); vertical-align: -0.15em; }
         .rf-back-top { text-align: center; }
-        .rf-meaning-tags { margin: 0; }
-        .rf-meaning-tags > div { display: flex; align-items: baseline; gap: 0.75rem; margin: 0.3rem 0; }
-        .rf-meaning-tags dt { flex: 0 0 15rem; }
-        .rf-meaning-tags dd { margin: 0; }
+        .rf-heading-marks { display: inline-flex; align-items: center; gap: 0.25rem; margin-right: 0.5rem; vertical-align: -0.1em; }
+        .rf-heading-marks .rf-mark { width: 0.85em; height: 0.85em; }
+        .rf-heading-sign { margin: 0 0 0 0.5rem; }
+        .rf-meaning-tags { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 1.1rem; row-gap: 0.6rem; align-items: center; margin: 0; }
+        .rf-meaning-tags > div { display: contents; }
+        .rf-meaning-tags dt, .rf-meaning-tags dd { margin: 0; }
+        .rf-meaning-tags dt { grid-column: 1; }
+        .rf-meaning-tags dd { grid-column: 2; }
+        .rf-meaning-key { margin: 1.1rem 0 0; }
         .rf-meaning-table { margin: 0.5rem 0; }
         .rf-more summary { cursor: pointer; text-decoration: underline; }
     </style>
@@ -103,9 +115,9 @@
         <symbol id="rf-icon-shotgun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M2 9 H16" stroke-width="2.6"/><path d="M4 12.3 H11.5" stroke-width="1.8"/><path d="M15 7.6 H17 L22 11 V16 H19.6 L17 12.6 H15 Z" fill="currentColor" stroke="none"/><path d="M12.6 12.6 q1.2 3 2.6 0" stroke-width="1.4"/></g></symbol>
         <symbol id="rf-icon-ring" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 9.5 A8 8 0 1 0 20 13"/><path d="M20.5 4.5 V9.8 H15.2"/></g></symbol>
     </svg>
-    <p class="rf-premise">Bad code costs the most in files that change often. This report finds the bad code and ranks it by how often its file changes.</p>
+    <p class="rf-premise"><span class="rf-slogan">Bad code costs the most in files that change often.</span> This report finds the bad code and ranks it by how often its file changes.</p>
+    <h2 id="IN_THIS_REPORT" class="rf-box-heading">In this report</h2>
     <nav class="rf-index" aria-label="In this report">
-        <h2 id="IN_THIS_REPORT">In this report</h2>
         <ul>
             <li><a href="#FINDINGS_SUMMARY">Findings summary</a></li>
             {{#classRelationshipsToRemove.hasRelationships}}<li><a href="#CLASSEDGES">Classes</a><ul><li><a href="#CLASSEDGES">Class relationship removal priority</a></li></ul></li>{{/classRelationshipsToRemove.hasRelationships}}
@@ -115,15 +127,15 @@
             <li><a href="#WHAT_THINGS_MEAN">What things mean</a><ul><li><a href="#MEANING_TAGS">The tags</a></li><li><a href="#MEANING_COLUMNS">The columns in the tables</a></li><li><a href="#MEANING_LIMITS">The limits</a></li></ul></li>
         </ul>
     </nav>
+    <h2 id="FINDINGS_SUMMARY" class="rf-box-heading">Findings summary</h2>
     <div class="rf-box">
-        <h2 id="FINDINGS_SUMMARY">Findings summary</h2>
-        <p>{{summary.classCount}} classes analysed &#183; {{summary.packageCount}} packages{{#summary.hasKinds}} &#183; each tag links to its section{{/summary.hasKinds}}</p>
-        {{#summary.hasKinds}}<ul class="rf-kinds">{{#summary.kinds}}<li><a class="rf-tag rf-kind-{{family}}" href="#{{anchorId}}">{{#hasShape}}<svg class="rf-mark" width="16" height="16" aria-hidden="true" focusable="false"><use href="#rf-shape-{{shape}}"/></svg>{{/hasShape}}{{#hasIcon}}<svg class="rf-mark" width="16" height="16" aria-hidden="true" focusable="false"><use href="#rf-icon-{{icon}}"/></svg>{{/hasIcon}} {{name}} <span aria-hidden="true">&#8595;</span></a> {{countText}}</li>{{/summary.kinds}}</ul>{{/summary.hasKinds}}
+        <ul class="rf-counters"><li><span class="rf-counter-number">{{summary.classCount}}</span> <span class="rf-counter-label">classes analysed</span></li><li><span class="rf-counter-number">{{summary.packageCount}}</span> <span class="rf-counter-label">packages</span></li></ul>
+        {{#summary.hasKinds}}<ul class="rf-kinds">{{#summary.kinds}}<li><a class="rf-tag rf-kind-{{family}}" href="#{{anchorId}}" title="Go to {{target}}">{{#hasShape}}<svg class="rf-mark" width="16" height="16" aria-hidden="true" focusable="false"><use href="#rf-shape-{{shape}}"/></svg>{{/hasShape}}{{#hasIcon}}<svg class="rf-mark" width="16" height="16" aria-hidden="true" focusable="false"><use href="#rf-icon-{{icon}}"/></svg>{{/hasIcon}} {{name}} <span aria-hidden="true">&#8595;</span></a> {{countText}}</li>{{/summary.kinds}}</ul>{{/summary.hasKinds}}
         <p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>
     </div>
     {{#classRelationshipsToRemove.hasRelationships}}
     <section id="CLASSEDGES" aria-labelledby="CLASSEDGES-title">
-        <h2 id="CLASSEDGES-title" align="center">Class Relationship Removal Priority</h2>
+        <h2 id="CLASSEDGES-title" align="center" class="rf-kind-cycle"><span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" width="20" height="20" focusable="false"><use href="#rf-icon-ring"/></svg></span>Class Relationship Removal Priority</h2>
         <h3 align="center">Refactor Starting with Priority 1</h3>
         <div style="text-align: center;">
         Current Class Cycle Count: {{classRelationshipsToRemove.cycleCount}}<br>
@@ -159,7 +171,7 @@
     {{/classRelationshipsToRemove.hasRelationships}}
     {{#packageRelationshipsToRemove.hasRelationships}}
     <section id="PACKAGEEDGES" aria-labelledby="PACKAGEEDGES-title">
-        <h2 id="PACKAGEEDGES-title" align="center">Package Relationship Removal Priority</h2>
+        <h2 id="PACKAGEEDGES-title" align="center" class="rf-kind-cycle"><span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" width="20" height="20" focusable="false"><use href="#rf-icon-ring"/></svg></span>Package Relationship Removal Priority</h2>
         <h3 align="center">Refactor Starting with Priority 1</h3>
         <div style="text-align: center;">
         Current Package Cycle Count: {{packageRelationshipsToRemove.cycleCount}}<br>
@@ -194,7 +206,7 @@
     {{#hasDisharmonies}}<span id="DISHARMONIES" class="rf-target"></span>{{/hasDisharmonies}}
     {{#disharmonies}}
     <section id="{{anchorId}}" aria-labelledby="{{anchorId}}-title">
-        <h2 id="{{anchorId}}-title" align="center">{{title}}</h2>
+        <h2 id="{{anchorId}}-title" align="center" class="rf-kind-heading rf-kind-{{family}}">{{#hasIcon}}<span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" width="20" height="20" focusable="false"><use href="#rf-icon-{{icon}}"/></svg></span>{{/hasIcon}}{{title}}{{#hasShape}}<span class="rf-heading-marks rf-heading-sign" aria-hidden="true"><svg class="rf-mark" width="20" height="20" focusable="false"><use href="#rf-shape-{{shape}}"/></svg></span>{{/hasShape}}</h2>
         <div class="rf-guidance" align="center">
         <p><strong>Problem:</strong> {{problem}}</p>
         <p><strong>Solution:</strong> {{{solution}}}</p>
@@ -214,7 +226,7 @@
     {{/disharmonies}}
     {{#classCycles.hasCycles}}
     <section id="CYCLES" aria-labelledby="CYCLES-title">
-        <h2 id="CYCLES-title" align="center">Class Cycles</h2>
+        <h2 id="CYCLES-title" align="center" class="rf-kind-cycle"><span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" width="20" height="20" focusable="false"><use href="#rf-icon-ring"/></svg></span>Class Cycles</h2>
         <h3 align="center">Class Cycles by the numbers:</h3>
         <div align="center">
         <table align="center" border="5px">

@@ -29,7 +29,9 @@ class KindPaletteTest {
             List.of("--kind-brain-method", "#8761c0", "#baa4db"),
             List.of("--kind-feature-envy", "#12805c", "#169f72"),
             List.of("--kind-coupling", "#7a4a1e", "#c2a184"),
-            List.of("--kind-other-smell", "#5c7355", "#93a98b"));
+            List.of("--kind-other-smell", "#5c7355", "#93a98b"),
+            // The slogan is text, not a mark: kind-palette.test.cjs holds it to 4.5:1.
+            List.of("--slogan-color", "#1f5273", "#8ed0fa"));
 
     private static Map<String, String> rules;
 

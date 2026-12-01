@@ -147,8 +147,35 @@ main {
    summary. A box is a plain card; colour sits only on the tags' marks. */
 .rf-premise {
     max-width: 60rem;
-    margin: 1rem auto 0.5rem;
+    margin: 2rem auto 1.25rem;
     text-align: center;
+}
+
+/* The tool's premise, read as the project's slogan. */
+.rf-slogan {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 1.6rem;
+    font-weight: bold;
+    letter-spacing: -0.01em;
+    color: var(--slogan-color, var(--text-color));
+}
+
+/* The headings of the index and the summary sit above their boxes, centred
+   like his section headings. */
+.rf-box-heading {
+    margin: 1.5rem 0 0.5rem;
+    font-size: 1.5rem;
+    text-align: center;
+}
+
+/* The report proper starts at the findings summary: clear room under the index. */
+h2#FINDINGS_SUMMARY {
+    margin-top: 3.75rem;
+}
+
+.rf-summary.rf-box {
+    padding: 1.25rem 1.5rem;
 }
 
 .rf-box,
@@ -230,9 +257,46 @@ main {
     content: none;
 }
 
-.rf-summary-line {
-    margin: 0 0 0.5rem;
+/* Classes and packages analysed, as counters: a big number, a small label. */
+.rf-counters {
+    display: flex;
+    justify-content: center;
+    gap: 4rem;
+    list-style: none;
+    margin: 0.25rem 0 1.5rem;
+    padding: 0;
+    text-align: center;
+}
+
+.rf-counters li {
+    margin: 0;
+}
+
+.rf-counter-number {
+    display: block;
+    font-size: 2.25rem;
+    font-weight: bold;
+    line-height: 1.1;
+    color: var(--text-color, #1f2d3d);
+}
+
+.rf-counter-label {
+    display: block;
+    font-size: 0.9rem;
     color: var(--muted-color, #5c6b7a);
+}
+
+/* Each map's 3D and 2D buttons side by side, with a gap. */
+.rf-map-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin: 0.75rem auto;
+}
+
+.rf-map-buttons button {
+    margin: 0;
 }
 
 .rf-kinds {
@@ -272,8 +336,17 @@ main {
     white-space: nowrap;
 }
 
-.rf-tag:hover {
-    text-decoration: underline;
+/* A summary tag is a link: hovering or focusing it fills it lightly with its
+   kind's colour and thickens its outline. The word stays ordinary text. */
+a.rf-tag {
+    cursor: pointer;
+}
+
+a.rf-tag:hover,
+a.rf-tag:focus-visible {
+    background: color-mix(in srgb, var(--kind) 14%, transparent);
+    box-shadow: inset 0 0 0 1px var(--kind);
+    text-decoration: none;
 }
 
 .rf-label {
@@ -285,6 +358,33 @@ main {
     height: 1em;
     flex: none;
     color: var(--kind, currentColor);
+}
+
+/* A section heading shows its kind's shape and icon in front of its words,
+   with no box: a heading is a label, not a link. The marks are hidden from
+   screen readers, so the heading reads as its words. */
+.rf-heading-marks {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-right: 0.5rem;
+    vertical-align: -0.1em;
+}
+
+.rf-heading-marks .rf-mark {
+    width: 0.85em;
+    height: 0.85em;
+}
+
+/* The class or method sign sits after the words, with the same gap. */
+.rf-heading-sign {
+    margin: 0 0 0 0.5rem;
+}
+
+/* A kind's heading is a step bigger than his other h3 headings, and still
+   below his section headings (h2), so the order of importance reads. */
+h3.rf-kind-heading {
+    font-size: 1.4rem;
 }
 
 /* The sprite only holds symbols; it takes no space. */
@@ -313,25 +413,38 @@ main {
     text-align: left;
 }
 
+/* The tags as one list: each tag on the left, its meaning on one line beside
+   it. The tag column is as wide as the widest tag, so every meaning starts at
+   one edge; a tag and its meaning are centred on each other. */
 .rf-meaning-tags {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr));
-    gap: 0.4rem 1.5rem;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 1.1rem;
+    row-gap: 0.6rem;
+    align-items: center;
     margin: 0;
 }
 
 .rf-meaning-tags > div {
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
+    display: contents;
+}
+
+.rf-meaning-tags dt,
+.rf-meaning-tags dd {
+    margin: 0;
 }
 
 .rf-meaning-tags dt {
-    flex: 0 0 15rem;
+    grid-column: 1;
 }
 
 .rf-meaning-tags dd {
-    margin: 0;
+    grid-column: 2;
+}
+
+/* The key is a footnote to the tags: clear space above it. */
+.rf-meaning-key {
+    margin: 1.1rem 0 0;
 }
 
 .rf-meaning-key .rf-mark {

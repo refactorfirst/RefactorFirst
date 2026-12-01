@@ -376,6 +376,31 @@ class ViewModelFactoryTest {
     }
 
     @Test
+    @DisplayName("Each findings section carries its kind's colour family, shape and icon")
+    @SuppressWarnings("unchecked")
+    void givenSections_whenCreateViewModel_thenEachDisharmonyCarriesItsKindStyle() {
+        // Given
+        RefactorFirstReportDTO report = summaryReport(
+                9,
+                2,
+                List.of(section("God Class", "GOD", false, 1), section("Feature Envy", "FEATURE_ENVY", true, 1)),
+                0,
+                0);
+
+        // When
+        List<Map<String, Object>> sections = (List<Map<String, Object>>)
+                viewModelFactory.createViewModel(report).get("disharmonies");
+
+        // Then
+        assertEquals("god-class", sections.get(0).get("family"));
+        assertEquals(false, sections.get(0).get("hasShape"));
+        assertEquals("god", sections.get(0).get("icon"));
+        assertEquals("feature-envy", sections.get(1).get("family"));
+        assertEquals("method", sections.get(1).get("shape"));
+        assertEquals("magnet", sections.get(1).get("icon"));
+    }
+
+    @Test
     @DisplayName("One method finding reads '1 method'")
     void givenOneMethodFinding_whenCreateViewModel_thenItReadsOneMethod() {
         // Given
@@ -405,6 +430,10 @@ class ViewModelFactoryTest {
         assertEquals("2 cycles", kinds.get(0).get("countText"));
         assertEquals("Package cycles", kinds.get(1).get("name"));
         assertEquals("8 cycles", kinds.get(1).get("countText"));
+        // each tag names the section it goes to, as the page heads it
+        assertEquals("Class Cycles", kinds.get(0).get("target"));
+        assertEquals("Package Relationship Removal Priority", kinds.get(1).get("target"));
+        assertEquals("Data Class", kinds.get(2).get("target"));
         assertEquals("1 of 40 classes", kinds.get(2).get("countText"));
     }
 

@@ -152,11 +152,11 @@
             <symbol id="rf-icon-ring" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 9.5 A8 8 0 1 0 20 13"/><path d="M20.5 4.5 V9.8 H15.2"/></g></symbol>
         </svg>
 
-        <p class="rf-premise">Bad code costs the most in files that change often. This report finds the bad code and ranks it by how often its file changes.</p>
+        <p class="rf-premise"><span class="rf-slogan">Bad code costs the most in files that change often.</span> This report finds the bad code and ranks it by how often its file changes.</p>
 
         <!-- Index: a plain outline of what this page holds; a line only for a part the page has. -->
+        <h2 id="IN_THIS_REPORT" class="rf-box-heading">In this report</h2>
         <nav class="rf-index" aria-label="In this report">
-            <h2 id="IN_THIS_REPORT">In this report</h2>
             <ul>
                 <li><a href="#FINDINGS_SUMMARY">Findings summary</a></li>
                 <li><a href="#CLASSMAP">Classes</a><ul><li><a href="#CLASSMAP">Class map</a> 2D and 3D</li><li><a href="#CLASSEDGES">Class relationship removal priority</a></li></ul></li>
@@ -168,25 +168,27 @@
         </nav>
 
         <!-- Findings summary: facts about the whole codebase; one tag per kind of problem found. -->
+        <h2 id="FINDINGS_SUMMARY" class="rf-box-heading">Findings summary</h2>
         <div class="rf-summary rf-box">
-            <h2 id="FINDINGS_SUMMARY">Findings summary</h2>
-            <p class="rf-summary-line">10 classes analysed &#183; 0 packages &#183; each tag links to its section</p>
+            <ul class="rf-counters"><li><span class="rf-counter-number">10</span> <span class="rf-counter-label">classes analysed</span></li><li><span class="rf-counter-number">0</span> <span class="rf-counter-label">packages</span></li></ul>
             <ul class="rf-kinds">
-                <li><a class="rf-tag rf-kind-cycle" href="#CYCLES"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-ring"/></svg> Class cycles <span aria-hidden="true">&#8595;</span></a> <span class="rf-count">1 cycle</span></li><li><a class="rf-tag rf-kind-god-class" href="#GOD"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-god"/></svg> God Class <span aria-hidden="true">&#8595;</span></a> <span class="rf-count">1 of 10 classes</span></li><li><a class="rf-tag rf-kind-feature-envy" href="#FEATURE_ENVY"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-magnet"/></svg> Feature Envy <span aria-hidden="true">&#8595;</span></a> <span class="rf-count">1 method</span></li>
+                <li><a class="rf-tag rf-kind-cycle" href="#CYCLES" title="Go to Class Cycles"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-ring"/></svg> Class cycles <span aria-hidden="true">&#8595;</span></a> <span class="rf-count">1 cycle</span></li><li><a class="rf-tag rf-kind-god-class" href="#GOD" title="Go to God Classes"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-god"/></svg> God Class <span aria-hidden="true">&#8595;</span></a> <span class="rf-count">1 of 10 classes</span></li><li><a class="rf-tag rf-kind-feature-envy" href="#FEATURE_ENVY" title="Go to Feature Envy"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-magnet"/></svg> Feature Envy <span aria-hidden="true">&#8595;</span></a> <span class="rf-count">1 method</span></li>
             </ul>
             <p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>
         </div>
 
         <!-- Class Map Section -->
         <h2 id="CLASSMAP" class="rf-text-center">Class Map</h2>
-        <button style="display: block; margin: 0 auto;" type="button"
+        <div class="rf-map-buttons">
+        <button type="button"
                 data-popup-3d data-popup="popup-classGraph" data-container="graph-container-classGraph"
                 data-dot-var="classGraph_dot" aria-label="Show classGraph 3D Popup (3D class map)">Show classGraph 3D Popup
         </button>
-        <button style="display: block; margin: 0 auto;" type="button"
+        <button type="button"
                 data-popup-2d data-popup="popup-classGraph" data-container="graph-container-classGraph"
                 data-dot-var="classGraph_dot" aria-label="Show classGraph 2D Popup (2D class map)">Show classGraph 2D Popup
         </button>
+        </div>
 
         <div class="popup" id="popup-classGraph">
             <button type="button" class="close-btn" data-popup-close="true" aria-label="Close graph popup">&times;</button>
@@ -210,7 +212,7 @@
         <br>
 
         <!-- Class Relationships To Remove Table -->
-            <h2 id="CLASSEDGES" class="rf-text-center">Class Relationship Removal Priority</h2>
+            <h2 id="CLASSEDGES" class="rf-text-center rf-kind-cycle"><span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-icon-ring"/></svg></span>Class Relationship Removal Priority</h2>
             <h3 class="rf-text-center">Refactor Starting with Priority 1</h3>
             <div class="rf-text-center">
                 Current Class Cycle Count: 1<br>
@@ -283,7 +285,7 @@
             <hr>
             <br>
             <br>
-            <h3 id="GOD" class="rf-text-center">God Classes</h3>
+            <h3 id="GOD" class="rf-text-center rf-kind-heading rf-kind-god-class"><span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-icon-god"/></svg></span>God Classes</h3>
             <div class="rf-text-center">
                 <table class="rf-data-table">
                     <caption>Problem and recommended solution for God Classes</caption>
@@ -349,7 +351,7 @@
             <hr>
             <br>
             <br>
-            <h3 id="FEATURE_ENVY" class="rf-text-center">Feature Envy</h3>
+            <h3 id="FEATURE_ENVY" class="rf-text-center rf-kind-heading rf-kind-feature-envy"><span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-icon-magnet"/></svg></span>Feature Envy<span class="rf-heading-marks rf-heading-sign" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-shape-method"/></svg></span></h3>
             <div class="rf-text-center">
                 <table class="rf-data-table">
                     <caption>Problem and recommended solution for Feature Envy</caption>
@@ -420,7 +422,7 @@
         <br>
 
         <!-- Cycles Summary Table & Cycle Map -->
-            <h2 id="CYCLES" class="rf-text-center">Class Cycles</h2>
+            <h2 id="CYCLES" class="rf-text-center rf-kind-cycle"><span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-icon-ring"/></svg></span>Class Cycles</h2>
             <h3 class="rf-text-center">Class Cycles by the numbers:</h3>
             <div class="rf-text-center rf-table-block">
                 <div class="rf-table-toolbar" data-rf-toolbar="class-cycles-summary">
@@ -463,16 +465,18 @@
                 <h3 id="CYCLEMAP" class="rf-text-center">Largest Class Cycle : A -&gt; B -&gt; C -&gt; A</h3>
                 <h4 class="rf-text-center">Limiting number of cycles displayed to 1 to keep page load time fast</h4>
 
-                <button style="display: block; margin: 0 auto;" type="button"
+                <div class="rf-map-buttons">
+                <button type="button"
                         data-popup-3d data-popup="popup-graph_cycle" data-container="graph-container-graph_cycle" data-dot-var="graph_cycle_dot"
                     aria-label="Show A -&gt; B -&gt; C -&gt; A 3D Popup (3D cycle map for A -&gt; B -&gt; C -&gt; A)">
                     Show A -&gt; B -&gt; C -&gt; A 3D Popup
                 </button>
-                <button style="display: block; margin: 0 auto;" type="button"
+                <button type="button"
                         data-popup-2d data-popup="popup-graph_cycle" data-container="graph-container-graph_cycle" data-dot-var="graph_cycle_dot"
                     aria-label="Show A -&gt; B -&gt; C -&gt; A 2D Popup (2D cycle map for A -&gt; B -&gt; C -&gt; A)">
                     Show A -&gt; B -&gt; C -&gt; A 2D Popup
                 </button>
+                </div>
 
                 <div class="popup" id="popup-graph_cycle">
                     <button type="button" class="close-btn" data-popup-close="true" aria-label="Close graph popup">&times;</button>

@@ -86,6 +86,7 @@ function fixtureView() {
         {
             type: 'God Class',
             anchorId: 'GOD',
+            family: 'god-class', shape: '', icon: 'god', hasShape: false, hasIcon: true,
             title: 'God Classes',
             methodLevel: false,
             problem: 'God Classes take on too much responsibility',
@@ -123,6 +124,7 @@ function fixtureView() {
         {
             type: 'Feature Envy',
             anchorId: 'FEATURE_ENVY',
+            family: 'feature-envy', shape: 'method', icon: 'magnet', hasShape: true, hasIcon: true,
             title: 'Feature Envy',
             methodLevel: true,
             problem: 'Method is more interested in data in other classes than its own class.',
@@ -144,17 +146,17 @@ function fixtureView() {
         },
     ];
     // Worked out by ViewModelFactory.summary from the fixture DTO; typed here by hand.
-    const kind = (anchorId, name, family, shape, icon, countText) => ({
-        anchorId, name, family, shape, icon, hasShape: shape !== '', hasIcon: icon !== '', countText,
+    const kind = (anchorId, name, family, shape, icon, countText, target) => ({
+        anchorId, name, family, shape, icon, hasShape: shape !== '', hasIcon: icon !== '', countText, target,
     });
     const summary = {
         classCount: 10,
         packageCount: 0,
         hasKinds: true,
         kinds: [
-            kind('CYCLES', 'Class cycles', 'cycle', '', 'ring', '1 cycle'),
-            kind('GOD', 'God Class', 'god-class', '', 'god', '1 of 10 classes'),
-            kind('FEATURE_ENVY', 'Feature Envy', 'feature-envy', 'method', 'magnet', '1 method'),
+            kind('CYCLES', 'Class cycles', 'cycle', '', 'ring', '1 cycle', 'Class Cycles'),
+            kind('GOD', 'God Class', 'god-class', '', 'god', '1 of 10 classes', 'God Classes'),
+            kind('FEATURE_ENVY', 'Feature Envy', 'feature-envy', 'method', 'magnet', '1 method', 'Feature Envy'),
         ],
     };
     const guide = { limits: JSON.parse(readFileSync(LIMITS_PATH, 'utf8')) };
@@ -248,6 +250,30 @@ test('simple template renders the summary and What things mean the same as the J
     const { simple } = renderBoth();
     // Then its premise, index, summary and What things mean are the Java engine's bytes
     assert.equal(simpleNewParts(simple), readFileSync(SIMPLE_PARTS_PATH, 'utf8'));
+});
+
+test('section headings carry their kind marks on both pages, as on the Java engine', () => {
+    // Given both pages rendered on mustache.js
+    const { full, simple } = renderBoth();
+    const heading = (html, start) => {
+        const from = html.indexOf(start);
+        assert.ok(from >= 0, `no heading ${start}`);
+        return html.substring(from, html.indexOf('</h', from) + 5);
+    };
+    for (const [html, god, envy, edges, cycles] of [
+        [full, '<h3 id="GOD"', '<h3 id="FEATURE_ENVY"', '<h2 id="CLASSEDGES"', '<h2 id="CYCLES"'],
+        [simple, '<h2 id="GOD-title"', '<h2 id="FEATURE_ENVY-title"', '<h2 id="CLASSEDGES-title"', '<h2 id="CYCLES-title"'],
+    ]) {
+        // Then each heading carries its hidden marks
+        const g = heading(html, god);
+        assert.ok(g.includes('<span class="rf-heading-marks" aria-hidden="true">') && g.includes('<use href="#rf-icon-god"/>'), g);
+        assert.ok(!g.includes('rf-shape-'), g);
+        const e = heading(html, envy);
+        assert.ok(e.includes('<use href="#rf-shape-method"/>') && e.includes('<use href="#rf-icon-magnet"/>'), e);
+        // icon left of the words, class or method sign right of them
+        assert.ok(e.indexOf('rf-icon-magnet') < e.indexOf('Feature Envy') && e.indexOf('Feature Envy') < e.indexOf('rf-shape-method'), e);
+        for (const start of [edges, cycles]) assert.ok(heading(html, start).includes('<use href="#rf-icon-ring"/>'), start);
+    }
 });
 
 test('every limit row id is unique', () => {

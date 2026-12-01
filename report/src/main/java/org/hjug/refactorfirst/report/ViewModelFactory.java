@@ -161,6 +161,13 @@ public class ViewModelFactory {
                 disharmony.put("problem", section.getProblem());
                 disharmony.put("solution", section.getSolution());
                 disharmony.put("maxPriority", section.getMaxPriority());
+                // The kind's colour, shape and icon, drawn in front of its section heading.
+                KindStyle style = KindStyle.of(section.getAnchorId(), section.isMethodLevel());
+                disharmony.put("family", style.family());
+                disharmony.put("shape", style.shape());
+                disharmony.put("icon", style.icon());
+                disharmony.put("hasShape", style.hasShape());
+                disharmony.put("hasIcon", style.hasIcon());
 
                 DisharmonyChartDTO chart = section.getChart();
                 Map<String, Object> chartView = new LinkedHashMap<>();
@@ -299,6 +306,7 @@ public class ViewModelFactory {
             kinds.add(kind(
                     "CYCLES",
                     "Class cycles",
+                    "Class Cycles",
                     false,
                     counted(report.getClassCycles().getSummary().size(), "cycle")));
         }
@@ -308,6 +316,7 @@ public class ViewModelFactory {
             kinds.add(kind(
                     "PACKAGEEDGES",
                     "Package cycles",
+                    "Package Relationship Removal Priority",
                     false,
                     counted(report.getPackageRelationshipsToRemove().getCycleCount(), "cycle")));
         }
@@ -322,7 +331,12 @@ public class ViewModelFactory {
                 String countText = section.isMethodLevel()
                         ? counted(findings, "method")
                         : findings + " of " + classCount + " classes";
-                kinds.add(kind(section.getAnchorId(), section.getType(), section.isMethodLevel(), countText));
+                kinds.add(kind(
+                        section.getAnchorId(),
+                        section.getType(),
+                        section.getTitle(),
+                        section.isMethodLevel(),
+                        countText));
             }
         }
 
@@ -334,7 +348,9 @@ public class ViewModelFactory {
         return summary;
     }
 
-    private static Map<String, Object> kind(String anchorId, String name, boolean methodLevel, String countText) {
+    /** One kind: its tag, its count, and the heading of the section its tag goes to. */
+    private static Map<String, Object> kind(
+            String anchorId, String name, String target, boolean methodLevel, String countText) {
         KindStyle style = KindStyle.of(anchorId, methodLevel);
         Map<String, Object> kind = new LinkedHashMap<>();
         kind.put("anchorId", anchorId);
@@ -345,6 +361,7 @@ public class ViewModelFactory {
         kind.put("hasShape", style.hasShape());
         kind.put("hasIcon", style.hasIcon());
         kind.put("countText", countText);
+        kind.put("target", target);
         return kind;
     }
 
