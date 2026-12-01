@@ -163,6 +163,49 @@
             </div>
         {{/project.analysisFailed}}
 
+        {{#project.hasAnyDisharmony}}
+        <!-- Icon sprite: one symbol per shape and icon; each tag draws one with <use>. -->
+        <svg class="rf-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+            <symbol id="rf-shape-class" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" fill="currentColor"/></symbol>
+            <symbol id="rf-shape-method" viewBox="0 0 24 24"><path d="M12 2 L22 12 L12 22 L2 12 Z" fill="currentColor"/></symbol>
+            <symbol id="rf-icon-god" viewBox="0 0 24 24"><path d="M12 3 L22 21 H2 Z" fill="currentColor"/></symbol>
+            <symbol id="rf-icon-data" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6 V18 A8 3 0 0 0 20 18 V6"/><path d="M4 12 A8 3 0 0 0 20 12"/></g></symbol>
+            <symbol id="rf-icon-brain" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5 C9 2.5 4 4.5 5 9 C2 10.5 2.5 15.5 5.5 16.5 C6 20 10.5 20.5 12 18.5 Z"/><path d="M12 5 C15 2.5 20 4.5 19 9 C22 10.5 21.5 15.5 18.5 16.5 C18 20 13.5 20.5 12 18.5"/><path d="M8 9 q2 1.2 1.2 3.2 M16 9 q-2 1.2 -1.2 3.2" stroke-width="1.5"/></g></symbol>
+            <symbol id="rf-icon-magnet" viewBox="0 0 24 24"><path d="M6 3.5 V12 A6 6 0 0 0 18 12 V3.5" fill="none" stroke="currentColor" stroke-width="4.2"/><path class="rf-magnet-gap" d="M3.9 7 H8.1 M15.9 7 H20.1" stroke="#ffffff" stroke-width="1.4"/></symbol>
+            <symbol id="rf-icon-links-tight" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="6" cy="12" rx="4.6" ry="3.4"/><ellipse cx="12" cy="12" rx="4.6" ry="3.4"/><ellipse cx="18" cy="12" rx="4.6" ry="3.4"/></g></symbol>
+            <symbol id="rf-icon-links-apart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="5" cy="6" rx="3.8" ry="2.8"/><ellipse cx="19" cy="9" rx="3.8" ry="2.8"/><ellipse cx="9" cy="19" rx="3.8" ry="2.8"/></g></symbol>
+            <symbol id="rf-icon-shotgun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M2 9 H16" stroke-width="2.6"/><path d="M4 12.3 H11.5" stroke-width="1.8"/><path d="M15 7.6 H17 L22 11 V16 H19.6 L17 12.6 H15 Z" fill="currentColor" stroke="none"/><path d="M12.6 12.6 q1.2 3 2.6 0" stroke-width="1.4"/></g></symbol>
+            <symbol id="rf-icon-ring" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 9.5 A8 8 0 1 0 20 13"/><path d="M20.5 4.5 V9.8 H15.2"/></g></symbol>
+        </svg>
+
+        <p class="rf-premise">Bad code costs the most in files that change often. This report finds the bad code and ranks it by how often its file changes.</p>
+
+        <!-- Index: a plain outline of what this page holds; a line only for a part the page has. -->
+        <nav class="rf-index" aria-label="In this report">
+            <h2 id="IN_THIS_REPORT">In this report</h2>
+            <ul>
+                <li><a href="#FINDINGS_SUMMARY">Findings summary</a></li>
+                <li><a href="#CLASSMAP">Classes</a><ul><li><a href="#CLASSMAP">Class map</a> 2D and 3D</li>{{#classRelationshipsToRemove.hasRelationships}}<li><a href="#CLASSEDGES">Class relationship removal priority</a></li>{{/classRelationshipsToRemove.hasRelationships}}</ul></li>
+                {{#packageMap.hasEdges}}<li><a href="#PACKAGEMAP">Packages</a><ul><li><a href="#PACKAGEMAP">Package map</a> 2D and 3D</li>{{#packageRelationshipsToRemove.hasRelationships}}<li><a href="#PACKAGEEDGES">Package relationship removal priority</a></li>{{/packageRelationshipsToRemove.hasRelationships}}</ul></li>{{/packageMap.hasEdges}}
+                {{#hasDisharmonies}}<li><a href="#DISHARMONIES">Code disharmonies</a><ul>{{#disharmonies}}<li><a href="#{{anchorId}}">{{title}}</a></li>{{/disharmonies}}</ul></li>{{/hasDisharmonies}}
+                {{#classCycles.hasCycles}}<li><a href="#CYCLES">Class cycles</a>{{#classCycles.largestCycle.hasCycleMap}}<ul><li><a href="#CYCLEMAP">Largest class cycle</a>{{^classCycles.largestCycle.dotThresholdExceeded}} drawn in 2D and 3D{{/classCycles.largestCycle.dotThresholdExceeded}}</li></ul>{{/classCycles.largestCycle.hasCycleMap}}</li>{{/classCycles.hasCycles}}
+                <li><a href="#WHAT_THINGS_MEAN">What things mean</a><ul><li><a href="#MEANING_TAGS">The tags</a></li><li><a href="#MEANING_COLUMNS">The columns in the tables</a></li><li><a href="#MEANING_LIMITS">The limits</a></li></ul></li>
+            </ul>
+        </nav>
+
+        <!-- Findings summary: facts about the whole codebase; one tag per kind of problem found. -->
+        <div class="rf-summary rf-box">
+            <h2 id="FINDINGS_SUMMARY">Findings summary</h2>
+            <p class="rf-summary-line">{{summary.classCount}} classes analysed &#183; {{summary.packageCount}} packages{{#summary.hasKinds}} &#183; each tag links to its section{{/summary.hasKinds}}</p>
+            {{#summary.hasKinds}}
+            <ul class="rf-kinds">
+                {{#summary.kinds}}<li><a class="rf-tag rf-kind-{{family}}" href="#{{anchorId}}">{{#hasShape}}<svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-{{shape}}"/></svg>{{/hasShape}}{{#hasIcon}}<svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-{{icon}}"/></svg>{{/hasIcon}} {{name}} <span aria-hidden="true">&#8595;</span></a> <span class="rf-count">{{countText}}</span></li>{{/summary.kinds}}
+            </ul>
+            {{/summary.hasKinds}}
+            <p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>
+        </div>
+        {{/project.hasAnyDisharmony}}
+
         <!-- Class Map Section -->
         <h2 id="CLASSMAP" class="rf-text-center">Class Map</h2>
         <button style="display: block; margin: 0 auto;" type="button"
@@ -193,6 +236,7 @@
         {{^classMap.dotThresholdExceeded}}
             <div id="classGraph" style="width: 95%; height: 70vh; margin: auto; border: thin solid black"></div>
         {{/classMap.dotThresholdExceeded}}
+        {{#project.hasAnyDisharmony}}<p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>{{/project.hasAnyDisharmony}}
 
         <br>
         <hr>
@@ -252,6 +296,7 @@
                 <button type="button" class="rf-page-btn" data-rf-page="class-relationships" data-page-dir="next">Next</button>
             </nav>
             </div>
+            {{#project.hasAnyDisharmony}}<p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>{{/project.hasAnyDisharmony}}
         {{/classRelationshipsToRemove.hasRelationships}}
 
         <br>
@@ -289,6 +334,7 @@
             {{^packageMap.dotThresholdExceeded}}
                 <div id="packageGraph" style="width: 95%; height: 70vh; margin: auto; border: thin solid black"></div>
             {{/packageMap.dotThresholdExceeded}}
+            {{#project.hasAnyDisharmony}}<p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>{{/project.hasAnyDisharmony}}
         {{/packageMap.hasEdges}}
 
         <br>
@@ -347,6 +393,7 @@
                 <button type="button" class="rf-page-btn" data-rf-page="package-relationships" data-page-dir="next">Next</button>
             </nav>
             </div>
+            {{#project.hasAnyDisharmony}}<p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>{{/project.hasAnyDisharmony}}
         {{/packageRelationshipsToRemove.hasRelationships}}
 
         <!-- Disharmonies Sections with Chart.js Canvas -->
@@ -425,6 +472,7 @@
                     <button type="button" class="rf-page-btn" data-rf-page="disharmony-{{anchorId}}" data-page-dir="next">Next</button>
                 </nav>
             </div>
+            {{#project.hasAnyDisharmony}}<p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>{{/project.hasAnyDisharmony}}
         {{/disharmonies}}
 
         <br>
@@ -542,7 +590,63 @@
             </nav>
                 </div>
             {{/classCycles.largestCycle.hasCycleMap}}
+            {{#project.hasAnyDisharmony}}<p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>{{/project.hasAnyDisharmony}}
         {{/classCycles.hasCycles}}
+
+        {{#project.hasAnyDisharmony}}
+        <!-- What things mean: fixed words, the same in every report; the limits are read from the tool. -->
+        <div class="rf-meaning rf-box">
+            <h2 id="WHAT_THINGS_MEAN">What things mean</h2>
+
+            <h3 id="MEANING_TAGS">The tags</h3>
+            <dl class="rf-meaning-tags">
+                <div><dt><span class="rf-tag rf-kind-cycle"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-ring"/></svg> Cycle</span></dt><dd>classes, or packages, that use each other in a loop, so none can change or be tested alone</dd></div>
+                <div><dt><span class="rf-tag rf-kind-god-class"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-god"/></svg> God Class</span></dt><dd>a class that does too much and reaches into other classes' data</dd></div>
+                <div><dt><span class="rf-tag rf-kind-other-smell"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-class"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-data"/></svg> Data Class</span></dt><dd>a class that holds data while other classes do the work on it</dd></div>
+                <div><dt><span class="rf-tag rf-kind-brain-class"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-class"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-brain"/></svg> Brain Class</span></dt><dd>a class that is too complex</dd></div>
+                <div><dt><span class="rf-tag rf-kind-brain-method"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-brain"/></svg> Brain Method</span></dt><dd>a method that is too complex</dd></div>
+                <div><dt><span class="rf-tag rf-kind-feature-envy"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-magnet"/></svg> Feature Envy</span></dt><dd>a method that works on another class's data</dd></div>
+                <div><dt><span class="rf-tag rf-kind-coupling"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-links-tight"/></svg> Intensive Coupling</span></dt><dd>a method that makes many calls into a few other classes</dd></div>
+                <div><dt><span class="rf-tag rf-kind-coupling"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-links-apart"/></svg> Dispersed Coupling</span></dt><dd>a method that makes calls into many other classes</dd></div>
+                <div><dt><span class="rf-tag rf-kind-coupling"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-shotgun"/></svg> Shotgun Surgery</span></dt><dd>a method that many methods in many classes call, so one change to it spreads</dd></div>
+                <div><dt><span class="rf-tag rf-kind-other-smell"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-class"/></svg> Other kinds</span></dt><dd>the kinds with no icon yet show their shape and their name</dd></div>
+            </dl>
+            <p class="rf-meaning-key"><span class="rf-kind-other-smell"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-class"/></svg> a class</span> &#183; <span class="rf-kind-other-smell"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg> a method</span> &#183; <span class="rf-kind-cycle"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-ring"/></svg> a cycle</span> &#183; in the summary, each tag links to its section</p>
+
+            <h3 id="MEANING_COLUMNS">The columns in the tables</h3>
+            <p>Each findings table is worked out among the findings of one kind, not across the whole report.</p>
+            <table class="rf-data-table rf-meaning-table">
+                <caption>What each column of a findings table tells you</caption>
+                <thead>
+                <tr><th scope="col">Column</th><th scope="col">What it tells you</th></tr>
+                </thead>
+                <tbody>
+                <tr><th scope="row">Priority</th><td>The order to work in within one kind of problem: 1 is first. It is the Change Proneness Rank minus the Effort Rank, biggest first, so priority 1 changes the most for the least work.</td></tr>
+                <tr><th scope="row">Change Proneness Rank</th><td>How often the file changes, compared with the other findings of its kind: its commits as a share of all commits made since it first appeared. Higher means it changes more.</td></tr>
+                <tr><th scope="row">Effort Rank</th><td>How big the problem is, compared with the other findings of its kind: each number is ranked mildest first and the ranks are added up. 1 is the mildest case, so likely the least work.</td></tr>
+                <tr><th scope="row">Commit Count</th><td>How many commits touched the file.</td></tr>
+                <tr><th scope="row">Most Recent Commit Date</th><td>When the file last changed.</td></tr>
+                </tbody>
+            </table>
+
+            <h3 id="MEANING_LIMITS">The limits</h3>
+            <p>These are the tool's limits, taken from the book. They are not an industry standard: another tool may draw the lines elsewhere.</p>
+            <table class="rf-data-table rf-meaning-table">
+                <caption>The limit of each number a finding is judged by</caption>
+                <thead>
+                <tr><th scope="col">Number</th><th scope="col">Finding</th><th scope="col">Normal</th><th scope="col">Better</th></tr>
+                </thead>
+                <tbody>
+                {{#guide.limits}}<tr><th scope="row" id="{{id}}">{{number}}</th><td>{{finding}}</td><td>{{normal}}</td><td>{{better}}</td></tr>{{/guide.limits}}
+                </tbody>
+            </table>
+            <details class="rf-more">
+                <summary>More about each number</summary>
+                {{#guide.limits}}<p><strong>{{number}}</strong>, {{finding}}. {{measures}} {{flaggedWhen}} <em>Why that value:</em> {{why}} <em>What a flag may signal:</em> {{mayMean}}</p>{{/guide.limits}}
+            </details>
+            <p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>
+        </div>
+        {{/project.hasAnyDisharmony}}
 
         <footer>
             <div class="clear">

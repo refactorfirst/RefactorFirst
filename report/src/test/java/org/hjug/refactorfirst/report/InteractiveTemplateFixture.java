@@ -111,6 +111,35 @@ final class InteractiveTemplateFixture {
                 .chart(chart)
                 .table(table)
                 .build();
+        // A method-level kind, so the summary shows both "N of N classes" and "N methods".
+        DisharmonySectionDTO envySection = DisharmonySectionDTO.builder()
+                .type("Feature Envy")
+                .anchorId("FEATURE_ENVY")
+                .title("Feature Envy")
+                .methodLevel(true)
+                .problem("Method is more interested in data in other classes than its own class.")
+                .solution("Move the method to the class whose data it uses.")
+                .maxPriority(1)
+                .table(DisharmonyTableDTO.builder()
+                        .headers(List.of("Class", "Method", "Priority"))
+                        .rows(List.of(DisharmonyTableRowDTO.builder()
+                                .cells(List.of(
+                                        DisharmonyTableCellDTO.builder()
+                                                .content("OrderLedger.java")
+                                                .path("src/main/java/com/example/shop/OrderLedger.java")
+                                                .align("left")
+                                                .build(),
+                                        DisharmonyTableCellDTO.builder()
+                                                .content("total()")
+                                                .align("left")
+                                                .build(),
+                                        DisharmonyTableCellDTO.builder()
+                                                .content("1")
+                                                .align("right")
+                                                .build()))
+                                .build()))
+                        .build())
+                .build();
 
         CycleSummaryDTO cycleSummary = CycleSummaryDTO.builder()
                 .cycleName("A -> B -> C -> A")
@@ -149,7 +178,7 @@ final class InteractiveTemplateFixture {
                         .hasRelationships(false)
                         .build())
                 .hasDisharmonies(true)
-                .disharmonies(List.of(section))
+                .disharmonies(List.of(section, envySection))
                 .classCycles(classCycles)
                 .build();
     }

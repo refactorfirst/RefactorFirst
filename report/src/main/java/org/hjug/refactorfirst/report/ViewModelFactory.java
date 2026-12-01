@@ -274,6 +274,82 @@ public class ViewModelFactory {
         view.put("hasDisharmonies", report.isHasDisharmonies());
         view.put("disharmonies", disharmonies);
         view.put("classCycles", classCycles);
+        view.put("summary", summary(report));
+        Map<String, Object> guide = new LinkedHashMap<>();
+        guide.put("limits", ReportGuide.limitsView());
+        view.put("guide", guide);
         return view;
+    }
+
+    /**
+     * The "Findings summary": how many classes and packages were analysed, and one entry per kind of
+     * problem that has a finding, cycles first, then the findings sections in his order. Worked out
+     * from the report DTO alone; nothing here is written into the JSON outputs.
+     */
+    static Map<String, Object> summary(RefactorFirstReportDTO report) {
+        int classCount = report.getClassMap() == null ? 0 : report.getClassMap().getClassCount();
+        int packageCount =
+                report.getPackageMap() == null ? 0 : report.getPackageMap().getClassCount();
+        List<Map<String, Object>> kinds = new ArrayList<>();
+
+        if (report.getClassCycles() != null
+                && report.getClassCycles().isHasCycles()
+                && report.getClassCycles().getSummary() != null
+                && !report.getClassCycles().getSummary().isEmpty()) {
+            kinds.add(kind(
+                    "CYCLES",
+                    "Class cycles",
+                    false,
+                    counted(report.getClassCycles().getSummary().size(), "cycle")));
+        }
+        if (report.getPackageRelationshipsToRemove() != null
+                && report.getPackageRelationshipsToRemove().isHasRelationships()
+                && report.getPackageRelationshipsToRemove().getCycleCount() > 0) {
+            kinds.add(kind(
+                    "PACKAGEEDGES",
+                    "Package cycles",
+                    false,
+                    counted(report.getPackageRelationshipsToRemove().getCycleCount(), "cycle")));
+        }
+        if (report.getDisharmonies() != null) {
+            for (DisharmonySectionDTO section : report.getDisharmonies()) {
+                int findings = section.getTable() == null || section.getTable().getRows() == null
+                        ? 0
+                        : section.getTable().getRows().size();
+                if (findings == 0) {
+                    continue;
+                }
+                String countText = section.isMethodLevel()
+                        ? counted(findings, "method")
+                        : findings + " of " + classCount + " classes";
+                kinds.add(kind(section.getAnchorId(), section.getType(), section.isMethodLevel(), countText));
+            }
+        }
+
+        Map<String, Object> summary = new LinkedHashMap<>();
+        summary.put("classCount", classCount);
+        summary.put("packageCount", packageCount);
+        summary.put("hasKinds", !kinds.isEmpty());
+        summary.put("kinds", kinds);
+        return summary;
+    }
+
+    private static Map<String, Object> kind(String anchorId, String name, boolean methodLevel, String countText) {
+        KindStyle style = KindStyle.of(anchorId, methodLevel);
+        Map<String, Object> kind = new LinkedHashMap<>();
+        kind.put("anchorId", anchorId);
+        kind.put("name", name);
+        kind.put("family", style.family());
+        kind.put("shape", style.shape());
+        kind.put("icon", style.icon());
+        kind.put("hasShape", style.hasShape());
+        kind.put("hasIcon", style.hasIcon());
+        kind.put("countText", countText);
+        return kind;
+    }
+
+    /** "1 cycle", "8 cycles". */
+    private static String counted(int count, String noun) {
+        return count + " " + noun + (count == 1 ? "" : "s");
     }
 }

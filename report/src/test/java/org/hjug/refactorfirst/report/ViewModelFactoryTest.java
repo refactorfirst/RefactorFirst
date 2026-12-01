@@ -23,6 +23,7 @@ import org.hjug.refactorfirst.report.model.LargestCycleDTO;
 import org.hjug.refactorfirst.report.model.PackageRelationshipsToRemoveDTO;
 import org.hjug.refactorfirst.report.model.ProjectMetadataDTO;
 import org.hjug.refactorfirst.report.model.RefactorFirstReportDTO;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -343,6 +344,208 @@ class ViewModelFactoryTest {
                 .hasDisharmonies(true)
                 .disharmonies(List.of(section))
                 .classCycles(classCycles)
+                .build();
+    }
+
+    // ---- Findings summary (story AC 2, 3, 18) ----
+
+    @Test
+    @DisplayName("Class kinds read 'N of N classes' and method kinds 'N methods'")
+    void givenClassAndMethodSections_whenCreateViewModel_thenClassKindsReadNOfNClassesAndMethodKindsReadNMethods() {
+        // Given: 540 classes, two God Classes and five Feature Envy methods
+        RefactorFirstReportDTO report = summaryReport(
+                540,
+                70,
+                List.of(section("God Class", "GOD", false, 2), section("Feature Envy", "FEATURE_ENVY", true, 5)),
+                0,
+                0);
+
+        // When
+        Map<String, Object> summary = summary(report);
+
+        // Then
+        assertEquals(540, summary.get("classCount"));
+        assertEquals(70, summary.get("packageCount"));
+        assertEquals(true, summary.get("hasKinds"));
+        List<Map<String, Object>> kinds = kinds(summary);
+        assertEquals(List.of("GOD", "FEATURE_ENVY"), anchors(kinds));
+        assertEquals("God Class", kinds.get(0).get("name"));
+        assertEquals("2 of 540 classes", kinds.get(0).get("countText"));
+        assertEquals("Feature Envy", kinds.get(1).get("name"));
+        assertEquals("5 methods", kinds.get(1).get("countText"));
+    }
+
+    @Test
+    @DisplayName("One method finding reads '1 method'")
+    void givenOneMethodFinding_whenCreateViewModel_thenItReadsOneMethod() {
+        // Given
+        RefactorFirstReportDTO report =
+                summaryReport(12, 3, List.of(section("Brain Method", "BRAIN_METHOD", true, 1)), 0, 0);
+
+        // When
+        List<Map<String, Object>> kinds = kinds(summary(report));
+
+        // Then
+        assertEquals("1 method", kinds.get(0).get("countText"));
+    }
+
+    @Test
+    @DisplayName("Class cycles and package cycles come first, linked to their sections")
+    void givenCyclesAndPackageRelationships_whenCreateViewModel_thenClassCyclesAndPackageCyclesComeFirst() {
+        // Given: two class cycles, eight package cycles and a Data Class
+        RefactorFirstReportDTO report =
+                summaryReport(40, 6, List.of(section("Data Class", "DATA_CLASS", false, 1)), 2, 8);
+
+        // When
+        List<Map<String, Object>> kinds = kinds(summary(report));
+
+        // Then
+        assertEquals(List.of("CYCLES", "PACKAGEEDGES", "DATA_CLASS"), anchors(kinds));
+        assertEquals("Class cycles", kinds.get(0).get("name"));
+        assertEquals("2 cycles", kinds.get(0).get("countText"));
+        assertEquals("Package cycles", kinds.get(1).get("name"));
+        assertEquals("8 cycles", kinds.get(1).get("countText"));
+        assertEquals("1 of 40 classes", kinds.get(2).get("countText"));
+    }
+
+    @Test
+    @DisplayName("No package relationships to remove: no package cycles entry")
+    void givenNoPackageRelationshipsToRemove_whenCreateViewModel_thenNoPackageCyclesEntry() {
+        // Given: one class cycle, no package relationships section
+        RefactorFirstReportDTO report = summaryReport(40, 6, List.of(), 1, 0);
+
+        // When
+        List<Map<String, Object>> kinds = kinds(summary(report));
+
+        // Then
+        assertEquals(List.of("CYCLES"), anchors(kinds));
+        assertEquals("1 cycle", kinds.get(0).get("countText"));
+    }
+
+    @Test
+    @DisplayName("Each anchor gets the colour family, shape and icon of the design")
+    void givenEachAnchor_whenStyled_thenFamilyShapeAndIconMatchTheDesign() {
+        // Given: every anchor his report uses, with its level, and the design's family, shape and icon
+        String[][] expected = {
+            {"CYCLES", "false", "cycle", "", "ring"},
+            {"PACKAGEEDGES", "false", "cycle", "", "ring"},
+            {"GOD", "false", "god-class", "", "god"},
+            {"DATA_CLASS", "false", "other-smell", "class", "data"},
+            {"BRAIN_CLASS", "false", "brain-class", "class", "brain"},
+            {"RPB", "false", "other-smell", "class", ""},
+            {"TB", "false", "other-smell", "class", ""},
+            {"SIG_DUP", "false", "other-smell", "class", ""},
+            {"BRAIN_METHOD", "true", "brain-method", "method", "brain"},
+            {"FEATURE_ENVY", "true", "feature-envy", "method", "magnet"},
+            {"INTENSIVE_COUPLING", "true", "coupling", "method", "links-tight"},
+            {"DISPERSED_COUPLING", "true", "coupling", "method", "links-apart"},
+            {"SHOTGUN_SURGERY", "true", "coupling", "method", "shotgun"},
+            {"EXCESSIVE_EXTENSIONS", "false", "other-smell", "class", ""},
+            {"LARGE_SEALED_HIERARCHY", "false", "other-smell", "class", ""},
+            {"DATA_CLASS_WITH_LOGIC", "false", "other-smell", "class", ""}
+        };
+        for (String[] row : expected) {
+            // When
+            KindStyle style = KindStyle.of(row[0], Boolean.parseBoolean(row[1]));
+
+            // Then
+            assertEquals(row[2], style.family(), row[0] + " family");
+            assertEquals(row[3], style.shape(), row[0] + " shape");
+            assertEquals(row[4], style.icon(), row[0] + " icon");
+        }
+        assertEquals(16, expected.length, "his 14 finding anchors plus the two cycle sections");
+    }
+
+    @Test
+    @DisplayName("No findings: the summary has no kinds")
+    void givenNoFindings_whenCreateViewModel_thenSummaryHasNoKinds() {
+        // Given
+        RefactorFirstReportDTO report = summaryReport(5, 1, List.of(), 0, 0);
+
+        // When
+        Map<String, Object> summary = summary(report);
+
+        // Then
+        assertEquals(false, summary.get("hasKinds"));
+        assertTrue(kinds(summary).isEmpty());
+    }
+
+    @Test
+    @DisplayName("Each kind carries the keys its tag prints")
+    void givenAKind_whenCreateViewModel_thenItCarriesTheKeysItsTagPrints() {
+        // Given
+        RefactorFirstReportDTO report = summaryReport(9, 2, List.of(section("God Class", "GOD", false, 1)), 0, 0);
+
+        // When
+        Map<String, Object> god = kinds(summary(report)).get(0);
+
+        // Then: God Class has its own icon and no square
+        assertEquals("god-class", god.get("family"));
+        assertEquals(false, god.get("hasShape"));
+        assertEquals(true, god.get("hasIcon"));
+        assertEquals("god", god.get("icon"));
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> summary(RefactorFirstReportDTO report) {
+        return (Map<String, Object>) viewModelFactory.createViewModel(report).get("summary");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> kinds(Map<String, Object> summary) {
+        return (List<Map<String, Object>>) summary.get("kinds");
+    }
+
+    private static List<Object> anchors(List<Map<String, Object>> kinds) {
+        return kinds.stream().map(kind -> kind.get("anchorId")).toList();
+    }
+
+    private static DisharmonySectionDTO section(String type, String anchorId, boolean methodLevel, int rows) {
+        List<DisharmonyTableRowDTO> tableRows = new java.util.ArrayList<>();
+        for (int i = 0; i < rows; i++) {
+            tableRows.add(DisharmonyTableRowDTO.builder().cells(List.of()).build());
+        }
+        return DisharmonySectionDTO.builder()
+                .type(type)
+                .anchorId(anchorId)
+                .title(type)
+                .methodLevel(methodLevel)
+                .table(DisharmonyTableDTO.builder()
+                        .headers(List.of("Class"))
+                        .rows(tableRows)
+                        .build())
+                .build();
+    }
+
+    private static RefactorFirstReportDTO summaryReport(
+            int classCount,
+            int packageCount,
+            List<DisharmonySectionDTO> sections,
+            int classCycleRows,
+            int packageCycles) {
+        List<CycleSummaryDTO> cycles = new java.util.ArrayList<>();
+        for (int i = 0; i < classCycleRows; i++) {
+            cycles.add(CycleSummaryDTO.builder()
+                    .cycleName("com.example.shop.Order" + i)
+                    .build());
+        }
+        return RefactorFirstReportDTO.builder()
+                .project(ProjectMetadataDTO.builder()
+                        .name("ShopProject")
+                        .hasAnyDisharmony(true)
+                        .build())
+                .classMap(GraphVisualDTO.builder().classCount(classCount).build())
+                .packageMap(GraphVisualDTO.builder().classCount(packageCount).build())
+                .packageRelationshipsToRemove(PackageRelationshipsToRemoveDTO.builder()
+                        .cycleCount(packageCycles)
+                        .hasRelationships(packageCycles > 0)
+                        .build())
+                .hasDisharmonies(!sections.isEmpty())
+                .disharmonies(sections)
+                .classCycles(ClassCyclesDTO.builder()
+                        .hasCycles(classCycleRows > 0)
+                        .summary(cycles)
+                        .build())
                 .build();
     }
 }

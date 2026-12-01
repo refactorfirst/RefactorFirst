@@ -1,0 +1,251 @@
+[ {
+  "id" : "LIMIT_GOD_ATFD",
+  "number" : "uses of other classes' data",
+  "finding" : "God Class",
+  "normal" : "up to 5",
+  "better" : "lower",
+  "measures" : "How many times the class or method reads fields or properties that belong to other classes.",
+  "flaggedWhen" : "Flagged when it is over 5.",
+  "why" : "Reaching into a few outside values is normal. Past a handful, the code is working on data it does not own.",
+  "mayMean" : "The behaviour lives in the wrong place. It probably belongs with the data it keeps reading."
+}, {
+  "id" : "LIMIT_GOD_TCC",
+  "number" : "cohesion (0 to 1)",
+  "finding" : "God Class",
+  "normal" : "0.33 or more",
+  "better" : "higher",
+  "measures" : "The share of method pairs in a class that use at least one field in common. 1 means every method works on the same data; 0 means none do. Here lower is worse.",
+  "flaggedWhen" : "Flagged when it is under 0.33.",
+  "why" : "Below a third, most methods have nothing in common with each other. Below half, fewer than half do.",
+  "mayMean" : "Several unrelated classes are sharing one file. The groups of methods that do share fields are candidates to split out."
+}, {
+  "id" : "LIMIT_GOD_WMC",
+  "number" : "complexity of all its methods",
+  "finding" : "God Class",
+  "normal" : "under 47",
+  "better" : "lower",
+  "measures" : "Every branch point (if, loop, case) in every method of the class, added up. A rough count of the paths someone has to keep in their head.",
+  "flaggedWhen" : "Flagged when it is 47 or more.",
+  "why" : "The source names three levels for this measure: average, high and very high. A class is only flagged at the top one, so an ordinary large class is left alone.",
+  "mayMean" : "The class is doing several jobs at once. A change to one job risks breaking another, and it is hard to test in pieces."
+}, {
+  "id" : "LIMIT_DATA_CLASS_PublicAttrsAndAccessors",
+  "number" : "public fields and accessors",
+  "finding" : "Data Class",
+  "normal" : "up to 5",
+  "better" : "lower",
+  "measures" : "How many public fields and plain get or set methods a class has.",
+  "flaggedWhen" : "Flagged when it is over 5.",
+  "why" : "A few exposed values is normal. More than that, and the class is offering its insides to everyone.",
+  "mayMean" : "Other classes are doing this class's work for it."
+}, {
+  "id" : "LIMIT_DATA_CLASS_WMC",
+  "number" : "complexity of all its methods",
+  "finding" : "Data Class",
+  "normal" : "counts when under 47",
+  "better" : "neither",
+  "measures" : "Every branch point (if, loop, case) in every method of the class, added up. A rough count of the paths someone has to keep in their head.",
+  "flaggedWhen" : "Part of the finding when it is under 47; on its own this is not a problem.",
+  "why" : "The source names three levels for this measure: average, high and very high. A class is only flagged at the top one, so an ordinary large class is left alone.",
+  "mayMean" : "The class is doing several jobs at once. A change to one job risks breaking another, and it is hard to test in pieces."
+}, {
+  "id" : "LIMIT_DATA_CLASS_WOC",
+  "number" : "share of methods that do real work (0 to 1)",
+  "finding" : "Data Class",
+  "normal" : "0.33 or more",
+  "better" : "higher",
+  "measures" : "Of a class's public members, the share that are real methods, not fields or plain get and set. Here lower is worse.",
+  "flaggedWhen" : "Flagged when it is under 0.33.",
+  "why" : "Under a third, the class is mostly exposed data.",
+  "mayMean" : "The logic for this data lives in other classes. Often harmless for a plain record of data; worth a look when those other classes are also flagged."
+}, {
+  "id" : "LIMIT_BRAIN_CLASS_BrainMethods",
+  "number" : "brain methods",
+  "finding" : "Brain Class",
+  "normal" : "counts when 1 or more",
+  "better" : "neither",
+  "measures" : "How many of the class's methods are Brain Methods.",
+  "flaggedWhen" : "Part of the finding when it is 1 or more; on its own this is not a problem.",
+  "why" : "A Brain Class holds at least one Brain Method; its size and complexity decide whether one is enough.",
+  "mayMean" : "The class's complexity sits in a few long methods. Splitting those is the first step."
+}, {
+  "id" : "LIMIT_BRAIN_CLASS_LOC",
+  "number" : "lines of code",
+  "finding" : "Brain Class",
+  "normal" : "under 195",
+  "better" : "lower",
+  "measures" : "Lines of code in the method, or in the whole class for a Brain Class.",
+  "flaggedWhen" : "Flagged when it is 195 or more.",
+  "why" : "The method limit is half of what the source counts as a high number of lines for a whole class: one method should not be half a large class.",
+  "mayMean" : "The method or class does several steps that could each be named and tested alone."
+}, {
+  "id" : "LIMIT_BRAIN_CLASS_TCC",
+  "number" : "cohesion (0 to 1)",
+  "finding" : "Brain Class",
+  "normal" : "0.5 or more",
+  "better" : "higher",
+  "measures" : "The share of method pairs in a class that use at least one field in common. 1 means every method works on the same data; 0 means none do. Here lower is worse.",
+  "flaggedWhen" : "Flagged when it is under 0.5.",
+  "why" : "Below a third, most methods have nothing in common with each other. Below half, fewer than half do.",
+  "mayMean" : "Several unrelated classes are sharing one file. The groups of methods that do share fields are candidates to split out."
+}, {
+  "id" : "LIMIT_BRAIN_CLASS_WMC",
+  "number" : "complexity of all its methods",
+  "finding" : "Brain Class",
+  "normal" : "under 47",
+  "better" : "lower",
+  "measures" : "Every branch point (if, loop, case) in every method of the class, added up. A rough count of the paths someone has to keep in their head.",
+  "flaggedWhen" : "Flagged when it is 47 or more.",
+  "why" : "The source names three levels for this measure: average, high and very high. A class is only flagged at the top one, so an ordinary large class is left alone.",
+  "mayMean" : "The class is doing several jobs at once. A change to one job risks breaking another, and it is hard to test in pieces."
+}, {
+  "id" : "LIMIT_BRAIN_METHOD_CYCLO",
+  "number" : "branching",
+  "finding" : "Brain Method",
+  "normal" : "under 4",
+  "better" : "lower",
+  "measures" : "The number of separate paths through a method: one, plus one for every if, loop, case and similar decision.",
+  "flaggedWhen" : "Flagged when it is 4 or more.",
+  "why" : "The limit is the source's high level for an average method, rounded up. It is strict on its own, which is why a method must also be long, deeply nested and use many variables before it is flagged.",
+  "mayMean" : "Too many cases handled in one place. Each branch needs its own test, and they rarely all have one."
+}, {
+  "id" : "LIMIT_BRAIN_METHOD_LOC",
+  "number" : "lines of code",
+  "finding" : "Brain Method",
+  "normal" : "up to 65",
+  "better" : "lower",
+  "measures" : "Lines of code in the method, or in the whole class for a Brain Class.",
+  "flaggedWhen" : "Flagged when it is over 65.",
+  "why" : "The method limit is half of what the source counts as a high number of lines for a whole class: one method should not be half a large class.",
+  "mayMean" : "The method or class does several steps that could each be named and tested alone."
+}, {
+  "id" : "LIMIT_BRAIN_METHOD_MAXNESTING",
+  "number" : "nesting depth",
+  "finding" : "Brain Method",
+  "normal" : "under 5",
+  "better" : "lower",
+  "measures" : "How many blocks deep the code goes: an if inside a loop inside an if is three.",
+  "flaggedWhen" : "Flagged when it is 5 or more.",
+  "why" : "Each level is one more condition a reader has to remember to know when a line runs.",
+  "mayMean" : "Tangled conditions. Returning early, or moving the inner block into its own method, usually flattens it."
+}, {
+  "id" : "LIMIT_BRAIN_METHOD_NOAV",
+  "number" : "variables used",
+  "finding" : "Brain Method",
+  "normal" : "up to 7",
+  "better" : "lower",
+  "measures" : "How many different variables a method reads or writes: its parameters, its locals and the fields it touches.",
+  "flaggedWhen" : "Flagged when it is over 7.",
+  "why" : "The source ties its word \"many\" to how much a person can hold in short-term memory.",
+  "mayMean" : "The method is keeping track of too many things at once, often because it does more than one job."
+}, {
+  "id" : "LIMIT_FEATURE_ENVY_ATFD",
+  "number" : "uses of other classes' data",
+  "finding" : "Feature Envy",
+  "normal" : "up to 5",
+  "better" : "lower",
+  "measures" : "How many times the class or method reads fields or properties that belong to other classes.",
+  "flaggedWhen" : "Flagged when it is over 5.",
+  "why" : "Reaching into a few outside values is normal. Past a handful, the code is working on data it does not own.",
+  "mayMean" : "The behaviour lives in the wrong place. It probably belongs with the data it keeps reading."
+}, {
+  "id" : "LIMIT_FEATURE_ENVY_FDP",
+  "number" : "other classes whose data it uses",
+  "finding" : "Feature Envy",
+  "normal" : "counts when 5 or fewer",
+  "better" : "neither",
+  "measures" : "How many different classes the outside data comes from.",
+  "flaggedWhen" : "Part of the finding when it is 5 or fewer; on its own this is not a problem.",
+  "why" : "Envy is aimed at something: when the outside data comes from only a few classes, there is a clear place the method could move to.",
+  "mayMean" : "Together with the other two numbers of Feature Envy, a method that would be at home in one of those classes."
+}, {
+  "id" : "LIMIT_FEATURE_ENVY_LAA",
+  "number" : "share of the data it uses that is its own (0 to 1)",
+  "finding" : "Feature Envy",
+  "normal" : "0.33 or more",
+  "better" : "higher",
+  "measures" : "Of all the fields a method reads, the share that belong to its own class. Here lower is worse.",
+  "flaggedWhen" : "Flagged when it is under 0.33.",
+  "why" : "Under a third means most of what the method works with belongs to someone else.",
+  "mayMean" : "The method is in the wrong class."
+}, {
+  "id" : "LIMIT_INTENSIVE_COUPLING_CDISP",
+  "number" : "spread of those calls across classes (0 to 1)",
+  "finding" : "Intensive Coupling",
+  "normal" : "counts when under 0.5",
+  "better" : "neither",
+  "measures" : "Whether the outside calls go to a few classes (near 0) or to many (near 1).",
+  "flaggedWhen" : "Part of the finding when it is under 0.5; on its own this is not a problem.",
+  "why" : "Half is the dividing line the source uses between two different problems: calls bunched on a few classes, and calls scattered across many.",
+  "mayMean" : "Bunched: the method is tied tightly to a few classes and may belong with them. Scattered: it reaches across the whole system and is touched by changes anywhere."
+}, {
+  "id" : "LIMIT_INTENSIVE_COUPLING_CINT",
+  "number" : "calls to other classes' methods",
+  "finding" : "Intensive Coupling",
+  "normal" : "up to 5",
+  "better" : "lower",
+  "measures" : "How many different methods of other classes a method calls.",
+  "flaggedWhen" : "Flagged when it is over 5.",
+  "why" : "A handful of outside calls is ordinary work. Past that, the method depends on a lot it does not control.",
+  "mayMean" : "A change in any of those methods can break this one."
+}, {
+  "id" : "LIMIT_INTENSIVE_COUPLING_MAXNESTING",
+  "number" : "nesting depth",
+  "finding" : "Intensive Coupling",
+  "normal" : "up to 1",
+  "better" : "lower",
+  "measures" : "How many blocks deep the code goes: an if inside a loop inside an if is three.",
+  "flaggedWhen" : "Flagged when it is over 1.",
+  "why" : "Each level is one more condition a reader has to remember to know when a line runs.",
+  "mayMean" : "Tangled conditions. Returning early, or moving the inner block into its own method, usually flattens it."
+}, {
+  "id" : "LIMIT_DISPERSED_COUPLING_CDISP",
+  "number" : "spread of those calls across classes (0 to 1)",
+  "finding" : "Dispersed Coupling",
+  "normal" : "counts when 0.5 or more",
+  "better" : "neither",
+  "measures" : "Whether the outside calls go to a few classes (near 0) or to many (near 1).",
+  "flaggedWhen" : "Part of the finding when it is 0.5 or more; on its own this is not a problem.",
+  "why" : "Half is the dividing line the source uses between two different problems: calls bunched on a few classes, and calls scattered across many.",
+  "mayMean" : "Bunched: the method is tied tightly to a few classes and may belong with them. Scattered: it reaches across the whole system and is touched by changes anywhere."
+}, {
+  "id" : "LIMIT_DISPERSED_COUPLING_CINT",
+  "number" : "calls to other classes' methods",
+  "finding" : "Dispersed Coupling",
+  "normal" : "up to 7",
+  "better" : "lower",
+  "measures" : "How many different methods of other classes a method calls.",
+  "flaggedWhen" : "Flagged when it is over 7.",
+  "why" : "A handful of outside calls is ordinary work. Past that, the method depends on a lot it does not control.",
+  "mayMean" : "A change in any of those methods can break this one."
+}, {
+  "id" : "LIMIT_DISPERSED_COUPLING_MAXNESTING",
+  "number" : "nesting depth",
+  "finding" : "Dispersed Coupling",
+  "normal" : "up to 1",
+  "better" : "lower",
+  "measures" : "How many blocks deep the code goes: an if inside a loop inside an if is three.",
+  "flaggedWhen" : "Flagged when it is over 1.",
+  "why" : "Each level is one more condition a reader has to remember to know when a line runs.",
+  "mayMean" : "Tangled conditions. Returning early, or moving the inner block into its own method, usually flattens it."
+}, {
+  "id" : "LIMIT_SHOTGUN_SURGERY_CC",
+  "number" : "classes that call it",
+  "finding" : "Shotgun Surgery",
+  "normal" : "up to 7",
+  "better" : "lower",
+  "measures" : "How many different classes those callers are in.",
+  "flaggedWhen" : "Flagged when it is over 7.",
+  "why" : "Many callers in one class is one conversation. The same callers spread over many classes is many.",
+  "mayMean" : "One change here fans out across the codebase."
+}, {
+  "id" : "LIMIT_SHOTGUN_SURGERY_CM",
+  "number" : "methods that call it",
+  "finding" : "Shotgun Surgery",
+  "normal" : "up to 7",
+  "better" : "lower",
+  "measures" : "How many methods outside its own class call this method.",
+  "flaggedWhen" : "Flagged when it is over 7.",
+  "why" : "Past what a person can hold in mind, nobody can check every caller by hand.",
+  "mayMean" : "Changing this method means changing, or at least re-testing, all of them."
+} ]

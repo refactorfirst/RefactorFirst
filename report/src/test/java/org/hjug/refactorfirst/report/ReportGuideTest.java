@@ -1,0 +1,110 @@
+package org.hjug.refactorfirst.report;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.hjug.refactorfirst.report.model.RefactorFirstReportDTO;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/** The limits group of "What things mean" (story AC 12, 13): the same 25 rows in every report. */
+class ReportGuideTest {
+
+    /** Shared with mustache.dual-engine.test.cjs, which renders the same rows on the Node engine. */
+    private static final String LIMITS_JSON = "golden/mustache/report-guide-limits.json";
+
+    @DisplayName("25 limit rows, each with its anchor, finding, normal side and better side")
+    @Test
+    void givenLimits_whenGuideBuilt_thenTwentyFiveRowsEachWithAnchorFindingNormalAndBetter() {
+        // When
+        List<ReportGuide.LimitRow> rows = ReportGuide.limitRows();
+
+        // Then
+        assertEquals(25, rows.size());
+        ReportGuide.LimitRow first = rows.get(0);
+        assertEquals("LIMIT_GOD_ATFD", first.id());
+        assertEquals("uses of other classes' data", first.number());
+        assertEquals("God Class", first.finding());
+        assertEquals("up to 5", first.normal());
+        assertEquals("lower", first.better());
+        ReportGuide.LimitRow cohesion = row(rows, "LIMIT_GOD_TCC");
+        assertEquals("0.33 or more", cohesion.normal());
+        assertEquals("higher", cohesion.better());
+        ReportGuide.LimitRow describesOnly = row(rows, "LIMIT_DATA_CLASS_WMC");
+        assertEquals("counts when under 47", describesOnly.normal());
+        assertEquals("neither", describesOnly.better());
+        Set<String> ids = new HashSet<>();
+        for (ReportGuide.LimitRow limitRow : rows) {
+            assertTrue(limitRow.id().matches("LIMIT_[A-Z_]+_[A-Za-z]+"), limitRow.id());
+            assertTrue(ids.add(limitRow.id()), "ids are unique: " + limitRow.id());
+        }
+    }
+
+    @DisplayName("Each row carries what it measures, when it is flagged, why that value and what it may signal")
+    @Test
+    void givenEachRow_whenGuideBuilt_thenItCarriesWhatItMeasuresTheFlagValueWhyAndWhatItMaySignal() {
+        // When
+        List<ReportGuide.LimitRow> rows = ReportGuide.limitRows();
+
+        // Then
+        for (ReportGuide.LimitRow limitRow : rows) {
+            assertFalse(limitRow.measures().isBlank(), limitRow.id() + " measures");
+            assertFalse(limitRow.flaggedWhen().isBlank(), limitRow.id() + " flaggedWhen");
+            assertFalse(limitRow.why().isBlank(), limitRow.id() + " why");
+            assertFalse(limitRow.mayMean().isBlank(), limitRow.id() + " mayMean");
+        }
+        assertEquals("Flagged when it is over 5.", rows.get(0).flaggedWhen());
+        assertTrue(row(rows, "LIMIT_DATA_CLASS_WMC").flaggedWhen().startsWith("Part of the finding when it is"));
+    }
+
+    @DisplayName("Every report, with findings or none, gets the same 25 rows")
+    @Test
+    @SuppressWarnings("unchecked")
+    void givenAnyReport_whenCreateViewModel_thenGuideHasTheSameTwentyFiveRows() {
+        // Given: a report with findings and an empty one
+        RefactorFirstReportDTO withFindings = InteractiveTemplateFixture.reportDto();
+        RefactorFirstReportDTO empty = RefactorFirstReportDTO.builder().build();
+
+        // When
+        Map<String, Object> guideWith = (Map<String, Object>)
+                new ViewModelFactory().createViewModel(withFindings).get("guide");
+        Map<String, Object> guideEmpty = (Map<String, Object>)
+                new ViewModelFactory().createViewModel(empty).get("guide");
+
+        // Then
+        List<Map<String, Object>> limits = (List<Map<String, Object>>) guideWith.get("limits");
+        assertEquals(25, limits.size());
+        assertEquals(guideWith, guideEmpty);
+        assertEquals("LIMIT_GOD_ATFD", limits.get(0).get("id"));
+    }
+
+    @DisplayName("The rows the Node engine renders are the rows Java builds")
+    @Test
+    void givenLimitRows_whenSerialised_thenTheyMatchTheSharedFixtureTheNodeEngineReads() throws Exception {
+        // When
+        String json = new ObjectMapper()
+                .enable(SerializationFeature.INDENT_OUTPUT)
+                .writeValueAsString(ReportGuide.limitRows());
+
+        // Then
+        try (InputStream in = getClass().getResourceAsStream("/" + LIMITS_JSON)) {
+            assertNotNull(in, "missing /" + LIMITS_JSON);
+            String expected = new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
+            assertEquals(expected.strip(), json.replace("\r\n", "\n").strip());
+        }
+    }
+
+    private static ReportGuide.LimitRow row(List<ReportGuide.LimitRow> rows, String id) {
+        return rows.stream().filter(r -> r.id().equals(id)).findFirst().orElseThrow(() -> new AssertionError(id));
+    }
+}

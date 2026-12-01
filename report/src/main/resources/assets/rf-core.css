@@ -142,3 +142,221 @@ main {
 .rf-report nav ul li:focus-within ul {
     display: block;
 }
+
+/* Top of the page: premise line, the index "In this report" and the findings
+   summary. A box is a plain card; colour sits only on the tags' marks. */
+.rf-premise {
+    max-width: 60rem;
+    margin: 1rem auto 0.5rem;
+    text-align: center;
+}
+
+.rf-box,
+.rf-report nav.rf-index {
+    box-sizing: border-box;
+    max-width: 70rem;
+    margin: 0.75rem auto;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid var(--border-color, #dde4ea);
+    border-radius: 8px;
+    background: var(--bg-color, #ffffff);
+    text-align: left;
+}
+
+.rf-box h2,
+.rf-index h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.25rem;
+}
+
+/* mvp.css folds any nav ul li ul into a hover dropdown and lays nav out as a
+   bar; the index is a plain outline that is always open. */
+.rf-report nav.rf-index {
+    display: block;
+    padding: 0.75rem 1.25rem;
+    margin: 0.75rem auto;
+    font-weight: normal;
+}
+
+.rf-report nav.rf-index ul,
+.rf-report nav.rf-index ul li ul {
+    display: block;
+    position: static;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    white-space: normal;
+    width: auto;
+    z-index: auto;
+}
+
+.rf-report nav.rf-index ul li {
+    display: block;
+    position: static;
+    margin: 0.15rem 0;
+}
+
+.rf-report nav.rf-index ul li ul {
+    padding-left: 1.75rem;
+}
+
+/* mvp.css shows nested nav links as blocks; here "2D and 3D" follows its link. */
+.rf-report nav.rf-index a {
+    display: inline;
+}
+
+.rf-report nav.rf-index ul li ul a {
+    font-weight: normal;
+}
+
+.rf-report nav.rf-index ul li ul::before {
+    content: none;
+}
+
+.rf-summary-line {
+    margin: 0 0 0.5rem;
+    color: var(--muted-color, #5c6b7a);
+}
+
+.rf-kinds {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+    gap: 0.5rem 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.rf-kinds li {
+    margin: 0;
+    white-space: nowrap;
+}
+
+/* A tag: the kind's colour on the outline, the shape and the icon; the word
+   stays ordinary text. */
+.rf-kind-cycle { --kind: var(--kind-cycle); }
+.rf-kind-god-class { --kind: var(--kind-god-class); }
+.rf-kind-brain-class { --kind: var(--kind-brain-class); }
+.rf-kind-brain-method { --kind: var(--kind-brain-method); }
+.rf-kind-feature-envy { --kind: var(--kind-feature-envy); }
+.rf-kind-coupling { --kind: var(--kind-coupling); }
+.rf-kind-other-smell { --kind: var(--kind-other-smell); }
+
+.rf-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.1rem 0.6rem;
+    border: 2px solid var(--kind, var(--text-color));
+    border-radius: 999px;
+    color: var(--text-color, #1f2d3d);
+    font-weight: bold;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.rf-tag:hover {
+    text-decoration: underline;
+}
+
+.rf-label {
+    color: var(--text-color, #1f2d3d);
+}
+
+.rf-mark {
+    width: 1em;
+    height: 1em;
+    flex: none;
+    color: var(--kind, currentColor);
+}
+
+/* The sprite only holds symbols; it takes no space. */
+.rf-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+/* The magnet's two cut lines take the page colour, so they read in both themes. */
+.rf-magnet-gap {
+    stroke: var(--bg-color, #ffffff);
+}
+
+/* Every section ends with a way back to the index. */
+.rf-back-top {
+    text-align: center;
+    margin: 0.75rem 0;
+}
+
+/* What things mean, at the bottom: the tags as labels with one line each, the
+   key, the two tables and the longer explanations folded under the limits. */
+.rf-meaning h3 {
+    margin: 1rem 0 0.5rem;
+    text-align: left;
+}
+
+.rf-meaning-tags {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr));
+    gap: 0.4rem 1.5rem;
+    margin: 0;
+}
+
+.rf-meaning-tags > div {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+}
+
+.rf-meaning-tags dt {
+    flex: 0 0 15rem;
+}
+
+.rf-meaning-tags dd {
+    margin: 0;
+}
+
+.rf-meaning-key .rf-mark {
+    vertical-align: -0.15em;
+}
+
+/* mvp.css keeps table cells on one line and centred; these tables hold sentences. */
+.rf-report .rf-meaning-table {
+    margin: 0.5rem 0;
+    max-width: 100%;
+    white-space: normal;
+}
+
+.rf-report .rf-meaning-table td,
+.rf-report .rf-meaning-table th {
+    white-space: normal;
+    text-align: left;
+}
+
+.rf-report .rf-meaning-table th[scope="row"] {
+    white-space: nowrap;
+}
+
+.rf-more {
+    margin: 0.75rem 0;
+}
+
+.rf-more summary {
+    cursor: pointer;
+    color: var(--link-color, #2a6f97);
+    text-decoration: underline;
+}
+
+.rf-more p {
+    margin: 0.5rem 0;
+}
+
+/* A limit row reached from a link shows where the reader landed. */
+.rf-meaning-table tr:target,
+.rf-meaning-table th:target {
+    outline: 2px solid var(--brand-accent, #1f5273);
+}

@@ -7,6 +7,8 @@ const Mustache = require('./vendor/mustache.js');
 
 const TEMPLATE_PATH = resolve(__dirname, '../../main/resources/templates/refactor-first-report.mustache');
 const GOLDEN_PATH = resolve(__dirname, '../../test/resources/golden/mustache/refactor-first-report.mustache.html');
+// The 25 limit rows of "What things mean", as Java builds them (pinned by ReportGuideTest).
+const LIMITS_PATH = resolve(__dirname, '../../test/resources/golden/mustache/report-guide-limits.json');
 
 function loadTemplate() {
     return readFileSync(TEMPLATE_PATH, 'utf8');
@@ -118,7 +120,44 @@ function fixtureView() {
                 ],
             },
         },
+        {
+            type: 'Feature Envy',
+            anchorId: 'FEATURE_ENVY',
+            title: 'Feature Envy',
+            methodLevel: true,
+            problem: 'Method is more interested in data in other classes than its own class.',
+            solution: 'Move the method to the class whose data it uses.',
+            maxPriority: 1,
+            chart: { canvasId: null, xaxisLabel: null, yaxisLabel: null, bubbles: [] },
+            table: {
+                headers: ['Class', 'Method', 'Priority'],
+                rows: [
+                    {
+                        cells: [
+                            { content: 'OrderLedger.java', path: 'src/main/java/com/example/shop/OrderLedger.java', align: 'left' },
+                            { content: 'total()', align: 'left' },
+                            { content: '1', align: 'right' },
+                        ],
+                    },
+                ],
+            },
+        },
     ];
+    // Worked out by ViewModelFactory.summary from the fixture DTO; typed here by hand.
+    const kind = (anchorId, name, family, shape, icon, countText) => ({
+        anchorId, name, family, shape, icon, hasShape: shape !== '', hasIcon: icon !== '', countText,
+    });
+    const summary = {
+        classCount: 10,
+        packageCount: 0,
+        hasKinds: true,
+        kinds: [
+            kind('CYCLES', 'Class cycles', 'cycle', '', 'ring', '1 cycle'),
+            kind('GOD', 'God Class', 'god-class', '', 'god', '1 of 10 classes'),
+            kind('FEATURE_ENVY', 'Feature Envy', 'feature-envy', 'method', 'magnet', '1 method'),
+        ],
+    };
+    const guide = { limits: JSON.parse(readFileSync(LIMITS_PATH, 'utf8')) };
     const classCycles = {
         hasCycles: true,
         summary: [{ cycleName: 'A -> B -> C -> A', priority: 1, classCount: 3, relationshipCount: 3 }],
@@ -152,6 +191,8 @@ function fixtureView() {
         hasDisharmonies: true,
         disharmonies,
         classCycles,
+        summary,
+        guide,
         // The rf-data JSON block and inlined-asset markers are pipeline-provided;
         // the fixture pins inert placeholder strings matching DualEngineGoldenTest.
         rfDataBlock: '{"project":{"name":"TestProject"},"graphs":{"classGraph":"digraph {}"}}',
@@ -181,6 +222,68 @@ test('mustache.js renders the implicit-iterator subset like the Java engine', ()
         Mustache.render(template, view, undefined, { escape: escapeHtml }),
         '<th scope="col">Class</th><th scope="col">Priority</th>' +
             '<a href="https://github.com/test/test/blob/src/main/java/TestClass.java">x</a>');
+});
+
+// Stop A of the report summary: the simple page's new parts, rendered by mustache.js, must be the
+// bytes the Java engine renders (SimpleHtmlReportTemplateTest pins the same file).
+const SIMPLE_TEMPLATE_PATH = resolve(__dirname, '../../main/resources/templates/refactor-first-simple-report.mustache');
+const SIMPLE_PARTS_PATH = resolve(__dirname, '../../test/resources/golden/mustache/simple-report-new-parts.html');
+
+function simpleNewParts(html) {
+    const top = html.substring(html.indexOf('<p class="rf-premise">'), html.indexOf('<section '));
+    const meaning = html.substring(html.indexOf('<h2 id="WHAT_THINGS_MEAN"'), html.indexOf('</main>'));
+    return top + meaning;
+}
+
+function renderBoth() {
+    const view = fixtureView();
+    return {
+        full: Mustache.render(loadTemplate(), view, undefined, { escape: escapeHtml }),
+        simple: Mustache.render(readFileSync(SIMPLE_TEMPLATE_PATH, 'utf8'), view, undefined, { escape: escapeHtml }),
+    };
+}
+
+test('simple template renders the summary and What things mean the same as the Java engine', () => {
+    // Given the fixture view, When the simple page renders on mustache.js
+    const { simple } = renderBoth();
+    // Then its premise, index, summary and What things mean are the Java engine's bytes
+    assert.equal(simpleNewParts(simple), readFileSync(SIMPLE_PARTS_PATH, 'utf8'));
+});
+
+test('every limit row id is unique', () => {
+    // Given both pages rendered on mustache.js
+    const { full, simple } = renderBoth();
+    for (const html of [full, simple]) {
+        // When the limit row ids are collected
+        const ids = [...html.matchAll(/id="(LIMIT_[A-Za-z_]+)"/g)].map(match => match[1]);
+        // Then there are 25, each once
+        assert.equal(ids.length, 25);
+        assert.equal(new Set(ids).size, 25);
+    }
+});
+
+test('every section on both pages ends with a back-to-top link to IN_THIS_REPORT', () => {
+    const BACK = '<p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>';
+    const { full, simple } = renderBoth();
+    // Full page: one link between each part's heading and the next part's heading
+    const parts = ['FINDINGS_SUMMARY', 'CLASSMAP', 'CLASSEDGES', 'GOD', 'FEATURE_ENVY', 'CYCLES', 'WHAT_THINGS_MEAN'];
+    parts.forEach((id, i) => {
+        const start = full.indexOf(`id="${id}"`);
+        const end = i + 1 < parts.length ? full.indexOf(`id="${parts[i + 1]}"`) : full.indexOf('<footer>');
+        assert.ok(start > 0 && end > start, `${id} in order`);
+        assert.equal(full.substring(start, end).split(BACK).length - 1, 1, `${id} ends with one link`);
+    });
+    assert.equal(full.split(BACK).length - 1, parts.length);
+    // Simple page: each of his sections, plus the summary and What things mean
+    const sections = [...simple.matchAll(/<section id="([A-Z_]+)"([\s\S]*?)<\/section>/g)];
+    assert.ok(sections.length >= 5);
+    for (const [, id, body] of sections) {
+        assert.equal(body.split(BACK).length - 1, 1, `${id} ends with one link`);
+    }
+    assert.equal(simple.split(BACK).length - 1, sections.length + 2);
+    for (const html of [full, simple]) {
+        assert.equal(html.split('id="IN_THIS_REPORT"').length - 1, 1, 'one target');
+    }
 });
 
 test('simple cycle navigation follows the availability of its section targets', () => {

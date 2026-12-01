@@ -53,6 +53,14 @@
 --sigma-hover-bg: #1a2330;
 --sigma-hover-bg-light: #ffffff;
 --three-dpopup-accent-set: dark;
+  /* Kinds of problem: outline, shape and icon of a tag (marks, 3:1). */
+  --kind-cycle: #c2188f;
+  --kind-god-class: #a67c00;
+  --kind-brain-class: #6a3fa0;
+  --kind-brain-method: #8761c0;
+  --kind-feature-envy: #12805c;
+  --kind-coupling: #7a4a1e;
+  --kind-other-smell: #5c7355;
 }
 
 /* mvp.css re-declares its variables on :root AFTER this bundle loads, so
@@ -126,6 +134,14 @@ html:root {
   --sigma-hover-bg: #1a2330;
   --sigma-hover-bg-light: #ffffff;
   --three-dpopup-accent-set: dark;
+  /* Kinds of problem, dark partners (marks, 3:1). */
+  --kind-cycle: #e94dba;
+  --kind-god-class: #d4a017;
+  --kind-brain-class: #a17ecc;
+  --kind-brain-method: #baa4db;
+  --kind-feature-envy: #169f72;
+  --kind-coupling: #c2a184;
+  --kind-other-smell: #93a98b;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -181,6 +197,14 @@ html:root {
   --sigma-hover-bg: #1a2330;
   --sigma-hover-bg-light: #ffffff;
   --three-dpopup-accent-set: dark;
+  /* Kinds of problem, dark partners (marks, 3:1). */
+  --kind-cycle: #e94dba;
+  --kind-god-class: #d4a017;
+  --kind-brain-class: #a17ecc;
+  --kind-brain-method: #baa4db;
+  --kind-feature-envy: #169f72;
+  --kind-coupling: #c2a184;
+  --kind-other-smell: #93a98b;
 
   }
 }
