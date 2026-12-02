@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.hjug.refactorfirst.report.model.RefactorFirstReportDTO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -318,9 +319,10 @@ class InteractiveTemplateTest {
     @DisplayName("A report with no findings shows none of the new parts")
     @Test
     void givenNoFindings_whenRendered_thenNoIndexSummaryOrBackToTop() throws Exception {
-        // Given
-        Map<String, Object> view = InteractiveTemplateFixture.viewModel();
-        ((Map<String, Object>) view.get("project")).put("hasAnyDisharmony", false);
+        // Given: a report with no findings, through the view model the page is drawn from
+        RefactorFirstReportDTO report = InteractiveTemplateFixture.reportDto();
+        report.getProject().setHasAnyDisharmony(false);
+        Map<String, Object> view = new ViewModelFactory().createViewModel(report);
 
         // When
         String html = templateEngine.render(TEMPLATE_RESOURCE, view);

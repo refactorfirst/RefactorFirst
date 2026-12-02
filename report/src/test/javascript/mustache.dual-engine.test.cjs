@@ -193,6 +193,7 @@ function fixtureView() {
         hasDisharmonies: true,
         disharmonies,
         classCycles,
+        hasPageParts: true,
         summary,
         guide,
         // The rf-data JSON block and inlined-asset markers are pipeline-provided;
@@ -326,4 +327,28 @@ test('simple cycle navigation follows the availability of its section targets', 
             assert.equal(html.includes('href="#CYCLEMAP"'), hasCycles && hasCycleMap);
         }
     }
+});
+
+// The viewer (viewer/index.html) draws the full-page template straight from refactor-first.json,
+// which leaves out what only the page's view model adds. Twin of JsonDrawnPageTest on the Java engine.
+test('a page drawn from refactor-first.json leaves the page-only parts out cleanly', () => {
+    // Given: JUnit's analysis as refactor-first.json holds it
+    const json = JSON.parse(readFileSync(resolve(__dirname, '../resources/samples/junit4-analysis.json'), 'utf8'));
+
+    // When: the template is drawn from the JSON alone, as the viewer does
+    const html = Mustache.render(loadTemplate(), json, undefined, { escape: escapeHtml });
+
+    // Then: the findings sections are drawn, and none of the page-only parts
+    assert.ok(html.includes('<h3 id="GOD"'), 'the findings sections must still be drawn');
+    for (const id of ['IN_THIS_REPORT', 'FINDINGS_SUMMARY', 'WHAT_THINGS_MEAN', 'MEANING_LIMITS']) {
+        assert.ok(!html.includes(`id="${id}"`), id);
+    }
+    for (const part of ['rf-premise', 'rf-box-heading', 'rf-counter', 'rf-kinds', 'rf-tag', 'rf-sprite',
+        'rf-heading-marks', 'rf-back-top', 'rf-kind-', 'rf-meaning']) {
+        assert.ok(!html.includes(part), part);
+    }
+    // and every link inside the page has its target
+    const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
+    const dangling = [...new Set([...html.matchAll(/href="#([^"]+)"/g)].map(m => m[1]))].filter(id => !ids.has(id));
+    assert.deepEqual(dangling, []);
 });

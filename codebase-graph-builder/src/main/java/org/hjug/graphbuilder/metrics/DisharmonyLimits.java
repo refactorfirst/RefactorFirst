@@ -31,16 +31,6 @@ public final class DisharmonyLimits {
     /** One bound: a metric counts towards a finding when its value is on the given side of it. */
     public record Limit(Bound bound, double value) {
 
-        /** Whether a metric value is on the finding side of this limit. */
-        public boolean crossedBy(double metricValue) {
-            return switch (bound) {
-                case OVER -> metricValue > value;
-                case AT_LEAST -> metricValue >= value;
-                case UNDER -> metricValue < value;
-                case AT_MOST -> metricValue <= value;
-            };
-        }
-
         /** The limit in words, to follow "flagged": "over 5", "47 or more", "under 0.33", "5 or fewer". */
         public String describe() {
             String number = value == Math.floor(value) ? String.valueOf((long) value) : String.valueOf(value);
@@ -139,51 +129,7 @@ public final class DisharmonyLimits {
             Map.entry("CINT", "calls to other classes' methods"),
             Map.entry("CDISP", "spread of those calls across classes (0 to 1)"),
             Map.entry("CM", "methods that call it"),
-            Map.entry("CC", "classes that call it"),
-            Map.entry("NOM", "methods"),
-            Map.entry("AMW", "average complexity per method"),
-            Map.entry("NProtM", "protected members in its parent"),
-            Map.entry("BUR", "share of the parent's members it uses (0 to 1)"),
-            Map.entry("BOvR", "share of its methods that override the parent's (0 to 1)"),
-            Map.entry("NAS", "methods it adds beyond its parent's"),
-            Map.entry("PNAS", "share of its methods that are additions (0 to 1)"),
-            Map.entry("Overridden", "methods it overrides"),
-            Map.entry("NumberOfExtensionFunctions", "extension functions"),
-            Map.entry("ExtensionReceiverTypes", "types it adds extension functions to"),
-            Map.entry("PermittedSubtypes", "permitted subtypes"),
-            Map.entry("HasExplicitLogic", "has logic of its own (1 = yes)"),
-            Map.entry("SEC", "longest copied block (lines)"),
-            Map.entry("SDC", "longest chain of copied blocks, short gaps included (lines)"));
-
-    /** A named point on a metric's scale, in the word the detector's source uses for it. */
-    public record Level(String name, double value) {}
-
-    private static final Map<String, List<Level>> LEVELS = Map.of(
-            "WMC",
-                    List.of(
-                            new Level("average", DisharmonyDetector.WMC_AVERAGE),
-                            new Level("high", DisharmonyDetector.WMC_HIGH),
-                            new Level("very high", DisharmonyDetector.WMC_VERY_HIGH)),
-            "NOM",
-                    List.of(
-                            new Level("average", DisharmonyDetector.NOM_AVERAGE),
-                            new Level("high", DisharmonyDetector.NOM_HIGH)),
-            "ATFD", List.of(new Level("few", DisharmonyDetector.FEW)),
-            "NOAV", List.of(new Level("many", DisharmonyDetector.NOAV_MANY)),
-            "MAXNESTING", List.of(new Level("deep", DisharmonyDetector.MAXNESTING_DEEP)),
-            "TCC",
-                    List.of(
-                            new Level("a third", DisharmonyDetector.ONE_THIRD),
-                            new Level("half", DisharmonyDetector.HALF)));
-
-    /**
-     * The named levels on a metric's scale, lowest first.
-     *
-     * @return the levels, or an empty list when none are named for the metric
-     */
-    public static List<Level> levels(String metricName) {
-        return metricName == null ? List.of() : LEVELS.getOrDefault(metricName, List.of());
-    }
+            Map.entry("CC", "classes that call it"));
 
     /**
      * The limit a metric has to cross for a finding of the given type.
@@ -221,46 +167,6 @@ public final class DisharmonyLimits {
             DisharmonyTypes.INTENSIVE_COUPLING,
             DisharmonyTypes.DISPERSED_COUPLING,
             DisharmonyTypes.SHOTGUN_SURGERY);
-
-    private static final Map<String, String> RULES = Map.of(
-            DisharmonyTypes.GOD_CLASS,
-            "A class is a God Class when all three numbers are past their limit.",
-            DisharmonyTypes.DATA_CLASS,
-            "A class is a Data Class when few of its methods do real work and it exposes many fields while staying "
-                    + "simple: more than " + DisharmonyDetector.FEW + " public fields and accessors with complexity "
-                    + "under " + DisharmonyDetector.WMC_HIGH + ", or more than " + DisharmonyDetector.MANY
-                    + " with complexity under " + DisharmonyDetector.WMC_VERY_HIGH + ".",
-            DisharmonyTypes.BRAIN_CLASS,
-            "A class is a Brain Class when its complexity is " + DisharmonyDetector.WMC_VERY_HIGH
-                    + " or more and its cohesion is under " + DisharmonyDetector.HALF
-                    + ", and it has either several Brain Methods and " + DisharmonyDetector.LOC_CLASS_VERY_HIGH
-                    + " lines or more, or one Brain Method with " + (DisharmonyDetector.LOC_CLASS_VERY_HIGH * 2)
-                    + " lines and complexity " + (DisharmonyDetector.WMC_VERY_HIGH * 2)
-                    + " or more. A God Class is never also listed as a Brain Class.",
-            DisharmonyTypes.BRAIN_METHOD,
-            "A method is a Brain Method when all four numbers are past their limit.",
-            DisharmonyTypes.FEATURE_ENVY,
-            "A method has Feature Envy when all three hold: it uses a lot of other classes' data, little of its "
-                    + "own, and takes it from few classes.",
-            DisharmonyTypes.INTENSIVE_COUPLING,
-            "A method has Intensive Coupling when it is nested code that makes many calls into few classes: more "
-                    + "than " + DisharmonyDetector.SHORT_MEMORY_CAP + " calls with a spread under "
-                    + DisharmonyDetector.HALF + ", or more than " + DisharmonyDetector.FEW
-                    + " calls with a spread under " + DisharmonyDetector.ONE_QUARTER + ".",
-            DisharmonyTypes.DISPERSED_COUPLING,
-            "A method has Dispersed Coupling when all three hold: many calls to other classes, spread across many "
-                    + "of them, from nested code.",
-            DisharmonyTypes.SHOTGUN_SURGERY,
-            "A method causes Shotgun Surgery when both hold: many methods call it, and they sit in many classes.");
-
-    /**
-     * How a finding type's numbers combine, as one plain sentence written from the detector's rule.
-     *
-     * @return the sentence, or empty for a type with no limits here
-     */
-    public static Optional<String> rule(String disharmonyType) {
-        return disharmonyType == null ? Optional.empty() : Optional.ofNullable(RULES.get(disharmonyType));
-    }
 
     /** One limit with the finding type and metric it belongs to. */
     public record Entry(String disharmonyType, String metricName, Limit limit) {}

@@ -281,6 +281,12 @@ public class ViewModelFactory {
         view.put("hasDisharmonies", report.isHasDisharmonies());
         view.put("disharmonies", disharmonies);
         view.put("classCycles", classCycles);
+        // Set here only, never written to refactor-first.json: the template draws the index, the findings
+        // summary, "What things mean" and the kind marks only when it is set, so a page the viewer draws
+        // from the JSON leaves them out cleanly.
+        view.put(
+                "hasPageParts",
+                report.getProject() != null && report.getProject().isHasAnyDisharmony());
         view.put("summary", summary(report));
         Map<String, Object> guide = new LinkedHashMap<>();
         guide.put("limits", ReportGuide.limitsView());

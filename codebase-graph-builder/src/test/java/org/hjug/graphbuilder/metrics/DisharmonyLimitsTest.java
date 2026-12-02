@@ -2,6 +2,7 @@ package org.hjug.graphbuilder.metrics;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.hjug.graphbuilder.metrics.DisharmonyLimits.Bound;
@@ -47,16 +48,6 @@ class DisharmonyLimitsTest {
     }
 
     @Test
-    void givenALimit_whenAValueIsCompared_thenEachBoundCountsItsOwnSide() {
-        assertTrue(new Limit(Bound.OVER, 5).crossedBy(6));
-        assertFalse(new Limit(Bound.OVER, 5).crossedBy(5));
-        assertTrue(new Limit(Bound.AT_LEAST, 47).crossedBy(47));
-        assertTrue(new Limit(Bound.UNDER, 0.33).crossedBy(0.2));
-        assertFalse(new Limit(Bound.UNDER, 0.33).crossedBy(0.33));
-        assertTrue(new Limit(Bound.AT_MOST, 5).crossedBy(5));
-    }
-
-    @Test
     void givenALimit_whenDescribed_thenItReadsAsWordsAfterFlagged() {
         assertEquals("over 5", new Limit(Bound.OVER, 5).describe());
         assertEquals("47 or more", new Limit(Bound.AT_LEAST, 47).describe());
@@ -68,34 +59,7 @@ class DisharmonyLimitsTest {
     void givenAMetric_whenAskedForItsPlainName_thenAbbreviationsAreSpelledOut() {
         assertEquals("complexity of all its methods", DisharmonyLimits.plainName("WMC"));
         assertEquals("uses of other classes' data", DisharmonyLimits.plainName("ATFD"));
-        assertEquals("share of the parent's members it uses (0 to 1)", DisharmonyLimits.plainName("BUR"));
         assertEquals("SomethingNew", DisharmonyLimits.plainName("SomethingNew"), "an unknown metric keeps its name");
-    }
-
-    @Test
-    void givenClassComplexity_whenItsLevelsAreRead_thenTheyAreTheDetectorsThreeInOrder() {
-        java.util.List<DisharmonyLimits.Level> levels = DisharmonyLimits.levels("WMC");
-        assertEquals(
-                java.util.List.of("average", "high", "very high"),
-                levels.stream().map(DisharmonyLimits.Level::name).toList());
-        assertEquals(
-                java.util.List.of(
-                        (double) DisharmonyDetector.WMC_AVERAGE, (double) DisharmonyDetector.WMC_HIGH, (double)
-                                DisharmonyDetector.WMC_VERY_HIGH),
-                levels.stream().map(DisharmonyLimits.Level::value).toList());
-    }
-
-    @Test
-    void givenAMeasureWithOneNamedPoint_whenItsLevelsAreRead_thenThereIsOne() {
-        assertEquals(
-                java.util.List.of(new DisharmonyLimits.Level("deep", DisharmonyDetector.MAXNESTING_DEEP)),
-                DisharmonyLimits.levels("MAXNESTING"));
-    }
-
-    @Test
-    void givenAMeasureWithNoNamedPoints_whenItsLevelsAreRead_thenThereAreNone() {
-        assertTrue(DisharmonyLimits.levels("CDISP").isEmpty());
-        assertTrue(DisharmonyLimits.levels(null).isEmpty());
     }
 
     @Test
@@ -145,8 +109,9 @@ class DisharmonyLimitsTest {
     }
 
     @Test
-    void givenSignificantDuplication_whenPlainName_thenSecAndSdcHaveWords() {
-        assertEquals("longest copied block (lines)", DisharmonyLimits.plainName("SEC"));
-        assertEquals("longest chain of copied blocks, short gaps included (lines)", DisharmonyLimits.plainName("SDC"));
+    void givenEveryLimit_whenPlainName_thenEachNumberHasWords() {
+        for (DisharmonyLimits.Entry entry : DisharmonyLimits.all()) {
+            assertNotEquals(entry.metricName(), DisharmonyLimits.plainName(entry.metricName()), entry.metricName());
+        }
     }
 }

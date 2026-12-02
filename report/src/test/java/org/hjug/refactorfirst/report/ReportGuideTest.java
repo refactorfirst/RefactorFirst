@@ -13,6 +13,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.hjug.refactorfirst.report.model.RefactorFirstReportDTO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -65,6 +66,44 @@ class ReportGuideTest {
         }
         assertEquals("Flagged when it is over 5.", rows.get(0).flaggedWhen());
         assertTrue(row(rows, "LIMIT_DATA_CLASS_WMC").flaggedWhen().startsWith("Part of the finding when it is"));
+    }
+
+    @DisplayName("A number two kinds share is explained for each kind on its own")
+    @Test
+    void givenANumberSharedByKinds_whenGuideBuilt_thenEachKindHasItsOwnExplanation() {
+        // When
+        List<ReportGuide.LimitRow> rows = ReportGuide.limitRows();
+
+        // Then: no two kinds that share a number share its explanation
+        Map<String, List<ReportGuide.LimitRow>> byNumber =
+                rows.stream().collect(Collectors.groupingBy(ReportGuide.LimitRow::number));
+        int shared = 0;
+        for (List<ReportGuide.LimitRow> sameNumber : byNumber.values()) {
+            if (sameNumber.size() < 2) {
+                continue;
+            }
+            shared++;
+            Set<String> explanations = new HashSet<>();
+            for (ReportGuide.LimitRow limitRow : sameNumber) {
+                assertTrue(
+                        explanations.add(limitRow.why() + limitRow.mayMean()),
+                        limitRow.id() + " repeats another kind's words");
+            }
+        }
+        assertEquals(7, shared, "WMC, ATFD, TCC, LOC, MAXNESTING, CINT and CDISP are each used by two or three kinds");
+        // a Data Class is simple: its complexity row must not read as a problem
+        ReportGuide.LimitRow dataClassComplexity = row(rows, "LIMIT_DATA_CLASS_WMC");
+        assertFalse(dataClassComplexity.mayMean().contains("several jobs"), dataClassComplexity.mayMean());
+        // a Brain Class's lines are the class's, with the class limit
+        ReportGuide.LimitRow brainClassLines = row(rows, "LIMIT_BRAIN_CLASS_LOC");
+        assertEquals("Lines of code in the whole class.", brainClassLines.measures());
+        assertFalse(brainClassLines.why().contains("method limit"), brainClassLines.why());
+        // a God Class counts the classes it takes data from; Feature Envy counts the fields
+        assertTrue(row(rows, "LIMIT_GOD_ATFD").measures().contains("other classes"));
+        assertTrue(row(rows, "LIMIT_FEATURE_ENVY_ATFD").measures().contains("fields"));
+        // having Brain Methods is a problem, even though they alone do not make a Brain Class
+        ReportGuide.LimitRow brainMethods = row(rows, "LIMIT_BRAIN_CLASS_BrainMethods");
+        assertFalse(brainMethods.flaggedWhen().contains("not a problem"), brainMethods.flaggedWhen());
     }
 
     @DisplayName("Every report, with findings or none, gets the same 25 rows")

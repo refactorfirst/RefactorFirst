@@ -163,7 +163,7 @@
             </div>
         {{/project.analysisFailed}}
 
-        {{#project.hasAnyDisharmony}}
+        {{#hasPageParts}}
         <!-- Icon sprite: one symbol per shape and icon; each tag draws one with <use>. -->
         <svg class="rf-sprite" aria-hidden="true" focusable="false" width="0" height="0">
             <symbol id="rf-shape-class" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" fill="currentColor"/></symbol>
@@ -204,7 +204,7 @@
             {{/summary.hasKinds}}
             <p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>
         </div>
-        {{/project.hasAnyDisharmony}}
+        {{/hasPageParts}}
 
         <!-- Class Map Section -->
         <h2 id="CLASSMAP" class="rf-text-center">Class Map</h2>
@@ -238,7 +238,7 @@
         {{^classMap.dotThresholdExceeded}}
             <div id="classGraph" style="width: 95%; height: 70vh; margin: auto; border: thin solid black"></div>
         {{/classMap.dotThresholdExceeded}}
-        {{#project.hasAnyDisharmony}}<p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>{{/project.hasAnyDisharmony}}
+        {{#hasPageParts}}<p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>{{/hasPageParts}}
 
         <br>
         <hr>
@@ -247,7 +247,7 @@
 
         <!-- Class Relationships To Remove Table -->
         {{#classRelationshipsToRemove.hasRelationships}}
-            <h2 id="CLASSEDGES" class="rf-text-center rf-kind-cycle"><span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-icon-ring"/></svg></span>Class Relationship Removal Priority</h2>
+            <h2 id="CLASSEDGES" class="rf-text-center{{#hasPageParts}} rf-kind-cycle{{/hasPageParts}}">{{#hasPageParts}}<span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-icon-ring"/></svg></span>{{/hasPageParts}}Class Relationship Removal Priority</h2>
             <h3 class="rf-text-center">Refactor Starting with Priority 1</h3>
             <div class="rf-text-center">
                 Current Class Cycle Count: {{classRelationshipsToRemove.cycleCount}}<br>
@@ -298,7 +298,7 @@
                 <button type="button" class="rf-page-btn" data-rf-page="class-relationships" data-page-dir="next">Next</button>
             </nav>
             </div>
-            {{#project.hasAnyDisharmony}}<p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>{{/project.hasAnyDisharmony}}
+            {{#hasPageParts}}<p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>{{/hasPageParts}}
         {{/classRelationshipsToRemove.hasRelationships}}
 
         <br>
@@ -338,7 +338,7 @@
             {{^packageMap.dotThresholdExceeded}}
                 <div id="packageGraph" style="width: 95%; height: 70vh; margin: auto; border: thin solid black"></div>
             {{/packageMap.dotThresholdExceeded}}
-            {{#project.hasAnyDisharmony}}<p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>{{/project.hasAnyDisharmony}}
+            {{#hasPageParts}}<p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>{{/hasPageParts}}
         {{/packageMap.hasEdges}}
 
         <br>
@@ -348,7 +348,7 @@
 
         <!-- Package Relationships To Remove Table -->
         {{#packageRelationshipsToRemove.hasRelationships}}
-            <h2 id="PACKAGEEDGES" class="rf-text-center rf-kind-cycle"><span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-icon-ring"/></svg></span>Package Relationship Removal Priority</h2>
+            <h2 id="PACKAGEEDGES" class="rf-text-center{{#hasPageParts}} rf-kind-cycle{{/hasPageParts}}">{{#hasPageParts}}<span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-icon-ring"/></svg></span>{{/hasPageParts}}Package Relationship Removal Priority</h2>
             <h3 class="rf-text-center">Refactor Starting with Priority 1</h3>
             <div class="rf-text-center">
                 Current Package Cycle Count: {{packageRelationshipsToRemove.cycleCount}}<br>
@@ -397,7 +397,7 @@
                 <button type="button" class="rf-page-btn" data-rf-page="package-relationships" data-page-dir="next">Next</button>
             </nav>
             </div>
-            {{#project.hasAnyDisharmony}}<p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>{{/project.hasAnyDisharmony}}
+            {{#hasPageParts}}<p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>{{/hasPageParts}}
         {{/packageRelationshipsToRemove.hasRelationships}}
 
         <!-- Disharmonies Sections with Chart.js Canvas -->
@@ -411,7 +411,7 @@
             <hr>
             <br>
             <br>
-            <h3 id="{{anchorId}}" class="rf-text-center rf-kind-heading rf-kind-{{family}}">{{#hasIcon}}<span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-icon-{{icon}}"/></svg></span>{{/hasIcon}}{{title}}{{#hasShape}}<span class="rf-heading-marks rf-heading-sign" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-shape-{{shape}}"/></svg></span>{{/hasShape}}</h3>
+            <h3 id="{{anchorId}}" class="rf-text-center{{#hasPageParts}} rf-kind-heading rf-kind-{{family}}{{/hasPageParts}}">{{#hasIcon}}<span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-icon-{{icon}}"/></svg></span>{{/hasIcon}}{{title}}{{#hasShape}}<span class="rf-heading-marks rf-heading-sign" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-shape-{{shape}}"/></svg></span>{{/hasShape}}</h3>
             <div class="rf-text-center">
                 <table class="rf-data-table">
                     <caption>Problem and recommended solution for {{title}}</caption>
@@ -476,7 +476,7 @@
                     <button type="button" class="rf-page-btn" data-rf-page="disharmony-{{anchorId}}" data-page-dir="next">Next</button>
                 </nav>
             </div>
-            {{#project.hasAnyDisharmony}}<p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>{{/project.hasAnyDisharmony}}
+            {{#hasPageParts}}<p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>{{/hasPageParts}}
         {{/disharmonies}}
 
         <br>
@@ -486,7 +486,7 @@
 
         <!-- Cycles Summary Table & Cycle Map -->
         {{#classCycles.hasCycles}}
-            <h2 id="CYCLES" class="rf-text-center rf-kind-cycle"><span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-icon-ring"/></svg></span>Class Cycles</h2>
+            <h2 id="CYCLES" class="rf-text-center{{#hasPageParts}} rf-kind-cycle{{/hasPageParts}}">{{#hasPageParts}}<span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-icon-ring"/></svg></span>{{/hasPageParts}}Class Cycles</h2>
             <h3 class="rf-text-center">Class Cycles by the numbers:</h3>
             <div class="rf-text-center rf-table-block">
                 <div class="rf-table-toolbar" data-rf-toolbar="class-cycles-summary">
@@ -596,10 +596,10 @@
             </nav>
                 </div>
             {{/classCycles.largestCycle.hasCycleMap}}
-            {{#project.hasAnyDisharmony}}<p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>{{/project.hasAnyDisharmony}}
+            {{#hasPageParts}}<p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>{{/hasPageParts}}
         {{/classCycles.hasCycles}}
 
-        {{#project.hasAnyDisharmony}}
+        {{#hasPageParts}}
         <!-- What things mean: fixed words, the same in every report; the limits are read from the tool. -->
         <div class="rf-meaning rf-box">
             <h2 id="WHAT_THINGS_MEAN">What things mean</h2>
@@ -652,7 +652,7 @@
             </details>
             <p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>
         </div>
-        {{/project.hasAnyDisharmony}}
+        {{/hasPageParts}}
 
         <footer>
             <div class="clear">

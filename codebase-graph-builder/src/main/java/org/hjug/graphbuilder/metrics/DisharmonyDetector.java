@@ -26,22 +26,22 @@ public class DisharmonyDetector {
     static final int SHALLOW = 1;
 
     // Fraction thresholds (Table 2.3)
-    static final double ONE_QUARTER = 0.25;
+    private static final double ONE_QUARTER = 0.25;
     static final double ONE_THIRD = 0.33;
     static final double HALF = 0.5;
     private static final double TWO_THIRDS = 0.67;
 
     // WMC thresholds (Table 2.2)
-    static final int WMC_AVERAGE = 14;
-    static final int WMC_HIGH = 31;
+    private static final int WMC_AVERAGE = 14;
+    private static final int WMC_HIGH = 31;
     static final int WMC_VERY_HIGH = 47;
 
     // LOC class-level thresholds (Table 2.2)
     static final int LOC_CLASS_VERY_HIGH = 195;
 
     // NOM thresholds (Table 2.2)
-    static final int NOM_AVERAGE = 7;
-    static final int NOM_HIGH = 12;
+    private static final int NOM_AVERAGE = 7;
+    private static final int NOM_HIGH = 12;
 
     // AMW thresholds (Table 2.2)
     private static final double AMW_AVERAGE = 2.0;
