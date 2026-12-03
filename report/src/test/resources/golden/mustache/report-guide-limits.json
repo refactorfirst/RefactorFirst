@@ -98,7 +98,7 @@
   "hasShape" : true,
   "hasIcon" : true,
   "normal" : "counts when 1 or more",
-  "better" : "neither",
+  "better" : "lower",
   "measures" : "How many of the class's methods are Brain Methods.",
   "flaggedWhen" : "Part of the finding when it is 1 or more; on its own it does not make one.",
   "why" : "A Brain Class holds at least one Brain Method; its size and complexity decide whether one is enough.",

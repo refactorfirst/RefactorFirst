@@ -3,6 +3,7 @@ package org.hjug.refactorfirst.report;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.hjug.graphbuilder.metrics.DisharmonyLimits;
 import org.hjug.graphbuilder.metrics.DisharmonyTypes;
 
@@ -24,6 +25,7 @@ final class ReportGuide {
      * @param finding the kind of problem the limit belongs to
      * @param normal the side of the limit that is not flagged, in words
      * @param better {@code lower}, {@code higher}, or {@code neither} for a limit that only describes the finding
+     *     and has no better side
      * @param measures what the number measures
      * @param flaggedWhen the value that counts towards the finding, as a sentence
      * @param why why that value
@@ -60,6 +62,13 @@ final class ReportGuide {
      * cohesion, nesting, the coupling numbers) has a different limit, and sometimes a different count, for each
      * kind, so each kind explains it on its own.
      */
+    /**
+     * Numbers that only describe a finding, yet still read better when lower: fewer Brain Methods is better,
+     * though the count does not make a Brain Class on its own.
+     */
+    private static final Set<String> DESCRIBES_BUT_LOWER_IS_BETTER =
+            Set.of(DisharmonyTypes.BRAIN_CLASS + "/BrainMethods");
+
     private static final Map<String, Words> WORDS = Map.ofEntries(
             words(
                     DisharmonyTypes.GOD_CLASS,
@@ -288,7 +297,9 @@ final class ReportGuide {
                     DisharmonyLimits.plainName(metric),
                     type,
                     judged ? limit.normalText() : "counts when " + limit.describe(),
-                    judged ? (DisharmonyLimits.higherIsBetter(metric) ? "higher" : "lower") : "neither",
+                    judged
+                            ? (DisharmonyLimits.higherIsBetter(metric) ? "higher" : "lower")
+                            : DESCRIBES_BUT_LOWER_IS_BETTER.contains(type + "/" + metric) ? "lower" : "neither",
                     words.measures(),
                     judged
                             ? "Flagged when it is " + limit.describe() + "."

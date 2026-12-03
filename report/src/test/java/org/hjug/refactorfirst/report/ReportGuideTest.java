@@ -44,6 +44,12 @@ class ReportGuideTest {
         ReportGuide.LimitRow describesOnly = row(rows, "LIMIT_DATA_CLASS_WMC");
         assertEquals("counts when under 47", describesOnly.normal());
         assertEquals("neither", describesOnly.better());
+        // Fewer Brain Methods is better, though the count only describes a Brain Class
+        ReportGuide.LimitRow brainMethods = row(rows, "LIMIT_BRAIN_CLASS_BrainMethods");
+        assertEquals("counts when 1 or more", brainMethods.normal());
+        assertEquals("lower", brainMethods.better());
+        assertTrue(brainMethods.flaggedWhen().startsWith("Part of the finding"), brainMethods.flaggedWhen());
+        assertEquals("neither", row(rows, "LIMIT_FEATURE_ENVY_FDP").better());
         Set<String> ids = new HashSet<>();
         for (ReportGuide.LimitRow limitRow : rows) {
             assertTrue(limitRow.id().matches("LIMIT_[A-Z_]+_[A-Za-z]+"), limitRow.id());
