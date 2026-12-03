@@ -58,17 +58,17 @@ final class ReportGuide {
             + " calls sit inside decisions or loops. Without that, a run of calls is usually a simple hand-off.";
 
     /**
-     * The words for each row, keyed by kind and number. A number used by more than one kind (complexity, lines,
-     * cohesion, nesting, the coupling numbers) has a different limit, and sometimes a different count, for each
-     * kind, so each kind explains it on its own.
-     */
-    /**
      * Numbers that only describe a finding, yet still read better when lower: fewer Brain Methods is better,
      * though the count does not make a Brain Class on its own.
      */
     private static final Set<String> DESCRIBES_BUT_LOWER_IS_BETTER =
             Set.of(DisharmonyTypes.BRAIN_CLASS + "/BrainMethods");
 
+    /**
+     * The words for each row, keyed by kind and number. A number used by more than one kind (complexity, lines,
+     * cohesion, nesting, the coupling numbers) has a different limit, and sometimes a different count, for each
+     * kind, so each kind explains it on its own.
+     */
     private static final Map<String, Words> WORDS = Map.ofEntries(
             words(
                     DisharmonyTypes.GOD_CLASS,

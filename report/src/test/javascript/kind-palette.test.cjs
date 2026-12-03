@@ -6,7 +6,7 @@ const { test } = require('node:test');
 // The colours of the kinds of problem, read from rf-palette.css itself (palette.json does
 // not carry them). A kind's colour is used for an outline, a shape and an icon, never for
 // words, so each must pass 3:1 (WCAG 1.4.11) on the page, the grey rows and the cards, in
-// both themes. A later stop adds its tokens to KIND_MARKS.
+// both themes. Later changes add their tokens to KIND_MARKS.
 
 const PALETTE_CSS = resolve(__dirname, '../../main/resources/assets/rf-palette.css');
 const LIGHT = ':root';

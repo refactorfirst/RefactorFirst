@@ -21,7 +21,7 @@ class KindPaletteTest {
     private static final String DARK_RADIO_SELECTOR = ":root:has(#rf-theme-dark:checked)";
     private static final String DARK_SYSTEM_SELECTOR = ":root:has(#rf-theme-system:checked)";
 
-    /** Token, light value, dark value. A later stop adds its rows here. */
+    /** Token, light value, dark value. Later changes add their rows here. */
     static final List<List<String>> KIND_TOKENS = List.of(
             List.of("--kind-cycle", "#c2188f", "#e94dba"),
             List.of("--kind-god-class", "#a67c00", "#d4a017"),
