@@ -362,7 +362,7 @@ public class ViewModelFactory {
 
     /**
      * The "Findings summary": how many classes and packages were analysed, and one entry per kind of
-     * problem that has a finding, cycles first, then the findings sections in his order. Worked out
+     * problem that has a finding, cycles first, then the findings sections in the report's order. Worked out
      * from the report DTO alone; nothing here is written into the JSON outputs.
      */
     static Map<String, Object> summary(RefactorFirstReportDTO report) {

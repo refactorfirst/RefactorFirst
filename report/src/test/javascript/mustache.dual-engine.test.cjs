@@ -248,7 +248,7 @@ test('mustache.js renders the implicit-iterator subset like the Java engine', ()
             '<a href="https://github.com/test/test/blob/src/main/java/TestClass.java">x</a>');
 });
 
-// Stop A of the report summary: the simple page's new parts, rendered by mustache.js, must be the
+// The report summary: the simple page's new parts, rendered by mustache.js, must be the
 // bytes the Java engine renders (SimpleHtmlReportTemplateTest pins the same file).
 const SIMPLE_TEMPLATE_PATH = resolve(__dirname, '../../main/resources/templates/refactor-first-simple-report.mustache');
 const SIMPLE_PARTS_PATH = resolve(__dirname, '../../test/resources/golden/mustache/simple-report-new-parts.html');
@@ -324,7 +324,7 @@ test('every section on both pages ends with a back-to-top link to IN_THIS_REPORT
         assert.equal(full.substring(start, end).split(BACK).length - 1, expected, `${id} ends with ${expected} link`);
     });
     assert.equal(full.split(BACK).length - 1, parts.length - 1);
-    // Simple page: each of his sections, plus the summary and What things mean
+    // Simple page: each findings section, plus the summary and What things mean
     const sections = [...simple.matchAll(/<section id="([A-Z_]+)"([\s\S]*?)<\/section>/g)];
     assert.ok(sections.length >= 5);
     for (const [, id, body] of sections) {

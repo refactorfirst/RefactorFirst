@@ -404,7 +404,7 @@ class SimpleHtmlReportTemplateTest {
         return section;
     }
 
-    // ---- Both parts on the simple page (story AC 1, 2, 3, 7, 11, 12, 13, 16, 18) ----
+    // ---- Both parts on the simple page ----
 
     private static final java.util.regex.Pattern BACK_TO_TOP = java.util.regex.Pattern.compile(
             "<p class=\"rf-back-top\"><a href=\"#IN_THIS_REPORT\">&#8593; Back to top</a></p>");
@@ -436,7 +436,7 @@ class SimpleHtmlReportTemplateTest {
         // When
         String html = templateEngine.render(TEMPLATE_RESOURCE, populatedView());
 
-        // Then: premise, index, summary, in that order, before the first of his sections
+        // Then: premise, index, summary, in that order, before the first findings section
         int premise = html.indexOf(InteractiveTemplateTest.PREMISE);
         int indexHeading = html.indexOf("<h2 id=\"IN_THIS_REPORT\"");
         int index = html.indexOf("<nav class=\"rf-index\" aria-label=\"In this report\">");
@@ -464,7 +464,7 @@ class SimpleHtmlReportTemplateTest {
         }
         assertEquals(3, tagCount, "class cycles, God Class, Feature Envy");
         assertFalse(html.contains("rf-summary-line") || html.contains("Each tag links to its section"), "no line");
-        // What things mean, after his last section, with the 25 limit rows and one fold-open part
+        // What things mean, after the last findings section, with the 25 limit rows and one fold-open part
         int meaning = html.indexOf("<h2 id=\"WHAT_THINGS_MEAN\"");
         assertTrue(meaning > html.indexOf("id=\"CYCLEMAP\""), "at the bottom");
         assertTrue(
@@ -477,7 +477,7 @@ class SimpleHtmlReportTemplateTest {
         }
         assertEquals(1, html.split("<details", -1).length - 1, "one fold-open part");
         assertEquals(1, html.split(" a method</span>", -1).length - 1, "the key appears once");
-        InteractiveTemplateTest.assertGlossarySecondRound(html);
+        InteractiveTemplateTest.assertGlossaryKeyAndFlags(html);
         InteractiveTemplateTest.assertNamedInMore(html);
         assertFalse(html.contains("<script"), "no script");
     }
@@ -572,7 +572,7 @@ class SimpleHtmlReportTemplateTest {
         // When
         String html = templateEngine.render(TEMPLATE_RESOURCE, populatedView());
 
-        // Then: each of his sections holds exactly one, as its last element
+        // Then: each findings section holds exactly one, as its last element
         java.util.regex.Matcher sections = java.util.regex.Pattern.compile(
                         "<section id=\"([A-Z_]+)\"(.*?)</section>", java.util.regex.Pattern.DOTALL)
                 .matcher(html);

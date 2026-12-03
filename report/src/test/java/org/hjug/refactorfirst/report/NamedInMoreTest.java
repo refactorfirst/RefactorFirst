@@ -15,7 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * "Named in more than one section" (story AC 22): the classes that come up under two or more kinds of
+ * "Named in more than one section": the classes that come up under two or more kinds of
  * problem, counted by the class's full name, never by file and never by short name.
  */
 class NamedInMoreTest {
@@ -76,7 +76,7 @@ class NamedInMoreTest {
         // When
         Map<String, Object> view = NamedInMore.view(byAnchor);
 
-        // Then: three kinds, in the order of his sections, with how many times each
+        // Then: three kinds, in the order of the report's sections, with how many times each
         assertEquals(List.of("OrderLedger"), names(view));
         assertEquals(List.of("God Class", "Brain Method", "Intensive Coupling"), kindNames(view, 0));
         assertEquals(List.of(1, 2, 3), times(view, 0));

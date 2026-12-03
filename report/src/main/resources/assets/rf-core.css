@@ -162,7 +162,7 @@ main {
 }
 
 /* The headings of the index and the summary sit above their boxes, centred
-   like his section headings. */
+   like the section headings. */
 .rf-box-heading {
     margin: 1.5rem 0 0.5rem;
     font-size: 1.5rem;
@@ -383,8 +383,8 @@ a.rf-tag:focus-visible {
     margin: 0 0 0 0.5rem;
 }
 
-/* A kind's heading is a step bigger than his other h3 headings, and still
-   below his section headings (h2), so the order of importance reads. */
+/* A kind's heading is a step bigger than the other h3 headings, and still
+   below the section headings (h2), so the order of importance reads. */
 h3.rf-kind-heading {
     font-size: 1.4rem;
 }
@@ -457,7 +457,7 @@ h3.rf-kind-heading {
     vertical-align: -0.2em;
 }
 
-/* The flags on priority 1, 2 and 3: a drawing in front of the number, with no text, so his
+/* The flags on priority 1, 2 and 3: a drawing in front of the number, with no text, so the
    table script still sorts, filters and copies the number. */
 .rf-flag {
     width: 1em;
@@ -519,8 +519,13 @@ h3.rf-kind-heading {
     margin: 0;
 }
 
+/* Each row stays a real box, so a screen reader keeps a class with its kinds;
+   subgrid keeps the names and the kinds in the list's two shared columns. */
 .rf-named-list > div {
-    display: contents;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: baseline;
 }
 
 .rf-named-list dt,

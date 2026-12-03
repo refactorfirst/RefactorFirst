@@ -347,7 +347,7 @@ class ViewModelFactoryTest {
                 .build();
     }
 
-    // ---- Findings summary (story AC 2, 3, 18) ----
+    // ---- Findings summary ----
 
     @Test
     @DisplayName("Class kinds read 'N of N classes' and method kinds 'N methods'")
@@ -452,9 +452,9 @@ class ViewModelFactoryTest {
     }
 
     @Test
-    @DisplayName("Each anchor gets the colour family, shape and icon of the design")
+    @DisplayName("Each anchor gets its colour family, shape and icon")
     void givenEachAnchor_whenStyled_thenFamilyShapeAndIconMatchTheDesign() {
-        // Given: every anchor his report uses, with its level, and the design's family, shape and icon
+        // Given: every anchor the report uses, with its level, colour family, shape and icon
         String[][] expected = {
             {"CYCLES", "false", "cycle", "", "ring"},
             {"PACKAGEEDGES", "false", "cycle", "", "ring"},
@@ -482,7 +482,7 @@ class ViewModelFactoryTest {
             assertEquals(row[3], style.shape(), row[0] + " shape");
             assertEquals(row[4], style.icon(), row[0] + " icon");
         }
-        assertEquals(16, expected.length, "his 14 finding anchors plus the two cycle sections");
+        assertEquals(16, expected.length, "the 14 finding anchors plus the two cycle sections");
     }
 
     @Test

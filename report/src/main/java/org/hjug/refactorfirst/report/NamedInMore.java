@@ -32,7 +32,7 @@ final class NamedInMore {
      * @param rankedByAnchor the findings of each kind, keyed by section anchor; may be null
      */
     static Map<String, Object> view(Map<String, List<RankedDisharmony>> rankedByAnchor) {
-        // full class name -> section anchor -> rows, both in the order of his sections
+        // full class name -> section anchor -> rows, both in the order of the report's sections
         Map<String, Map<String, Integer>> rowsByClass = new LinkedHashMap<>();
         if (rankedByAnchor != null) {
             for (SimpleHtmlReport.DisharmonySpec spec : SimpleHtmlReport.DISHARMONY_SPECS) {
@@ -119,7 +119,7 @@ final class NamedInMore {
         return rowsByAnchor.values().stream().mapToInt(Integer::intValue).sum();
     }
 
-    /** "Order.Line" for "com.example.shop.Order$Line"; the short name as his report shows a C# class. */
+    /** "Order.Line" for "com.example.shop.Order$Line"; the short name, as the report shows a C# class. */
     private static String shortName(String className) {
         return ReportModelBuilder.getClassName(className).replace('$', '.');
     }

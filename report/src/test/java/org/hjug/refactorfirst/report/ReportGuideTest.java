@@ -18,7 +18,7 @@ import org.hjug.refactorfirst.report.model.RefactorFirstReportDTO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** The limits group of "What things mean" (story AC 12, 13): the same 25 rows in every report. */
+/** The limits group of "What things mean": the same 25 rows in every report. */
 class ReportGuideTest {
 
     /** Shared with mustache.dual-engine.test.cjs, which renders the same rows on the Node engine. */

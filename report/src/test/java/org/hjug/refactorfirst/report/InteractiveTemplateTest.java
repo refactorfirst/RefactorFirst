@@ -136,7 +136,7 @@ class InteractiveTemplateTest {
         assertTrue(html.contains("EnhancedParameterComputer$EnhancedParameters"), html);
     }
 
-    // ---- Top of the page (story AC 1, 2, 3, 7, 11, 17, 18) ----
+    // ---- Top of the page ----
 
     /** The premise: its first sentence as the slogan, the second under it. */
     static final String PREMISE = "<p class=\"rf-premise\"><span class=\"rf-slogan\">Bad code costs the most in files"
@@ -178,7 +178,7 @@ class InteractiveTemplateTest {
         // Given / When
         String html = templateEngine.render(TEMPLATE_RESOURCE, InteractiveTemplateFixture.viewModel());
 
-        // Then: cycles first, then his sections, each a link to a heading that exists
+        // Then: cycles first, then the findings sections, each a link to a heading that exists
         Matcher tags = Pattern.compile(
                         "<a class=\"rf-tag rf-kind-([a-z-]+)\" href=\"#([A-Z_]+)\" title=\"Go to [^\"]+\">")
                 .matcher(html);
@@ -262,7 +262,7 @@ class InteractiveTemplateTest {
         assertTrue(index.contains("<a href=\"#PACKAGEMAP\">Package map</a> 2D and 3D"), index);
     }
 
-    @DisplayName("The index has no What to start on line in stop A")
+    @DisplayName("The index has no What to start on line")
     @Test
     void givenFixture_whenRendered_thenIndexHasNoWhatToStartOnLine() throws Exception {
         // Given / When
@@ -335,7 +335,7 @@ class InteractiveTemplateTest {
         assertFalse(html.contains("WHAT_THINGS_MEAN"), "no What things mean");
     }
 
-    // ---- Section headings (story AC 8) ----
+    // ---- Section headings ----
 
     @DisplayName("Each kind's heading carries its shape and icon, and cycle headings the ring")
     @Test
@@ -390,7 +390,7 @@ class InteractiveTemplateTest {
         assertEquals("Package Relationship Removal Priority", headingWords(heading));
     }
 
-    // ---- What things mean (story AC 11, 12, 13, 17) ----
+    // ---- What things mean ----
 
     @DisplayName("What things mean has the tags, the columns, the limits and one fold-open part")
     @Test
@@ -403,7 +403,7 @@ class InteractiveTemplateTest {
         int tags = html.indexOf("<h3 id=\"MEANING_TAGS\"");
         int columns = html.indexOf("<h3 id=\"MEANING_COLUMNS\"");
         int limits = html.indexOf("<h3 id=\"MEANING_LIMITS\"");
-        assertTrue(meaning > html.indexOf("id=\"CYCLES\""), "after the last of his sections");
+        assertTrue(meaning > html.indexOf("id=\"CYCLES\""), "after the last findings section");
         assertTrue(tags > meaning && columns > tags && limits > columns, "three groups in order");
         assertTrue(html.indexOf("<footer>") > limits, "before the footer");
         String tail = html.substring(columns);
@@ -546,7 +546,7 @@ class InteractiveTemplateTest {
         throw new AssertionError("no God Class section in the fixture");
     }
 
-    /** The part as both pages show it for the fixture (story AC 22). */
+    /** "Named in more than one section" as both pages show it for the fixture. */
     static void assertNamedInMore(String html) {
         int summary = html.indexOf("id=\"FINDINGS_SUMMARY\"");
         int part = html.indexOf("id=\"NAMED_IN_MORE\"");
@@ -567,7 +567,8 @@ class InteractiveTemplateTest {
                         "<a class=\"rf-kind-label rf-kind-god-class\" href=\"#GOD\" title=\"Go to God Classes\">"),
                 block);
         assertTrue(block.contains(" Feature Envy &#215;2</a>"), block);
-        assertTrue(block.indexOf("href=\"#GOD\"") < block.indexOf("href=\"#FEATURE_ENVY\""), "his section order");
+        assertTrue(
+                block.indexOf("href=\"#GOD\"") < block.indexOf("href=\"#FEATURE_ENVY\""), "the report's section order");
         String words = block.replaceAll("<[^>]+>", "").replace("&#215;", "x");
         assertTrue(
                 words.contains("OrderLedger class God Class Feature Envy x2"),
@@ -582,10 +583,10 @@ class InteractiveTemplateTest {
         String html = templateEngine.render(TEMPLATE_RESOURCE, InteractiveTemplateFixture.viewModel());
 
         // Then
-        assertGlossarySecondRound(html);
+        assertGlossaryKeyAndFlags(html);
     }
 
-    /** The flag line and the Commit Count line under the tags, the same on both pages (story AC 12). */
+    /** The flag line and the Commit Count line under the tags, the same on both pages. */
     static void assertFlagAndCountLines(String tags) {
         for (int level = 1; level <= 3; level++) {
             assertTrue(tags.contains("rf-flag rf-flag-" + level), "flag " + level);
@@ -600,8 +601,8 @@ class InteractiveTemplateTest {
         assertTrue(tags.indexOf("rf-meaning-note") > tags.indexOf("rf-limit-near"), "before the note");
     }
 
-    /** The second round of What things mean, the same on both pages (story AC 12). */
-    static void assertGlossarySecondRound(String html) {
+    /** The class and method key and the flag lines of What things mean, the same on both pages. */
+    static void assertGlossaryKeyAndFlags(String html) {
         String tags = html.substring(html.indexOf("id=\"MEANING_TAGS\""), html.indexOf("id=\"MEANING_COLUMNS\""));
         // the class and method key comes first, above the list, in ordinary text colour, without the ring
         int key = tags.indexOf("<p class=\"rf-meaning-key\">");
@@ -622,7 +623,7 @@ class InteractiveTemplateTest {
         assertTrue(columns.contains("cutting it breaks more"), "higher In Cycles breaks more");
         assertTrue(columns.contains("the price of the cut"), "strength is the price");
         assertTrue(columns.contains("neither good nor bad"), "strength alone is neither");
-        assertTrue(columns.contains("in the most cycles first"), "his order: most cycles first");
+        assertTrue(columns.contains("in the most cycles first"), "most cycles first");
         assertTrue(columns.contains("the weakest link first"), "then the weakest link");
         assertTrue(columns.contains("There is no normal number of cycles: the aim is none."), "no normal number");
         // each limit row's Finding carries its kind's shape and icon before the name, as a label
@@ -641,7 +642,7 @@ class InteractiveTemplateTest {
                 envyRow.indexOf("#rf-shape-method") < envyRow.indexOf("#rf-icon-magnet")
                         && envyRow.indexOf("#rf-icon-magnet") < envyRow.indexOf(" Feature Envy</span>"),
                 envyRow);
-        // the book, named as his README names it
+        // the book, named as the README names it
         String limits = html.substring(html.indexOf("id=\"MEANING_LIMITS\""));
         assertTrue(
                 limits.contains("<a href=\"https://link.springer.com/book/10.1007/3-540-39538-5\">"

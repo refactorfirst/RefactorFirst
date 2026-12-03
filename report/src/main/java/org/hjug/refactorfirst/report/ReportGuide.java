@@ -258,12 +258,12 @@ final class ReportGuide {
         return Map.entry(disharmonyType + "/" + metric, new Words(measures, why, mayMean));
     }
 
-    /** The section anchor his report uses for each kind that has limits. */
+    /** The section anchor the report uses for each kind that has limits. */
     private static String anchorOf(String disharmonyType) {
         return specOf(disharmonyType).anchorId();
     }
 
-    /** His report section for a kind that has limits. */
+    /** The report section for a kind that has limits. */
     private static SimpleHtmlReport.DisharmonySpec specOf(String disharmonyType) {
         return SimpleHtmlReport.DISHARMONY_SPECS.stream()
                 .filter(spec -> spec.type().equals(disharmonyType))

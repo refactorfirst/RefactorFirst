@@ -31,7 +31,7 @@ record KindStyle(String family, String shape, String icon) {
     /**
      * The style of a kind.
      *
-     * @param anchorId the section anchor his report uses for the kind, for example {@code GOD}
+     * @param anchorId the section anchor the report uses for the kind, for example {@code GOD}
      * @param methodLevel whether the kind is found in methods
      */
     static KindStyle of(String anchorId, boolean methodLevel) {

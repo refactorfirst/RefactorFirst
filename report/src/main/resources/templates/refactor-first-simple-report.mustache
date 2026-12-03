@@ -79,7 +79,7 @@
         .rf-named h3 { margin: 0 0 0.9rem; font-size: 1.1rem; }
         .rf-named-count { margin: 0.9rem 0 0; font-size: 0.9rem; color: #555555; }
         .rf-named-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 1.5rem; row-gap: 0.6rem; align-items: baseline; margin: 0; }
-        .rf-named-list > div { display: contents; }
+        .rf-named-list > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; }
         .rf-named-list dt, .rf-named-list dd { margin: 0; }
         .rf-named-list dt { color: #555555; }
         .rf-named-list dt strong { color: #1f2d3d; }
