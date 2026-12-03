@@ -247,6 +247,8 @@ public class SimpleHtmlReport {
             }
 
             viewModel = new ViewModelFactory().createViewModel(reportDTO);
+            // Page only: needs the full class names the builder holds.
+            viewModel.put("namedInMore", NamedInMore.view(modelBuilder.getRankedDisharmoniesByAnchor()));
         }
 
         return new TemplateEngine().render("templates/refactor-first-simple-report.mustache", viewModel);

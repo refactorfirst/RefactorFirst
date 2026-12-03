@@ -61,6 +61,8 @@ function fixtureView() {
                 targetMarked: false,
                 weight: 5,
                 priority: 1,
+                hasFlag: true,
+                flagLevel: '1',
                 cycleCount: 3,
                 effortRank: 2,
                 alsoRemovesPackageRelationship: false,
@@ -110,12 +112,13 @@ function fixtureView() {
                 ],
             },
             table: {
-                headers: ['Class', 'Priority'],
+                headers: ['Class', 'Priority', 'Commit Count'],
                 rows: [
                     {
                         cells: [
                             { content: 'TestClass.java', path: 'src/main/java/TestClass.java', align: 'left' },
-                            { content: '1', align: 'right' },
+                            { content: '1', align: 'right', hasFlag: true, flagLevel: '1' },
+                            { content: '7', align: 'right' }, // one row: nothing to compare, so plain
                         ],
                     },
                 ],
@@ -138,7 +141,7 @@ function fixtureView() {
                         cells: [
                             { content: 'OrderLedger.java', path: 'src/main/java/com/example/shop/OrderLedger.java', align: 'left' },
                             { content: 'total()', align: 'left' },
-                            { content: '1', align: 'right' },
+                            { content: '1', align: 'right', hasFlag: true, flagLevel: '1' },
                         ],
                     },
                 ],
@@ -160,6 +163,23 @@ function fixtureView() {
         ],
     };
     const guide = { limits: JSON.parse(readFileSync(LIMITS_PATH, 'utf8')) };
+    // Worked out by NamedInMore from the report builder's findings (InteractiveTemplateFixture.namedInMore);
+    // typed here by hand: OrderLedger is a God Class with Feature Envy in two of its methods.
+    const namedKind = (anchorId, name, target, family, shape, icon, times) => ({
+        anchorId, name, target, family, shape, icon, hasShape: shape !== '', hasIcon: icon !== '', times, hasTimes: times > 1,
+    });
+    const namedInMore = {
+        hasClasses: true,
+        countText: '1 class comes up under two or more kinds of problem.',
+        hasMore: false,
+        classes: [{
+            name: 'OrderLedger',
+            kinds: [
+                namedKind('GOD', 'God Class', 'God Classes', 'god-class', '', 'god', 1),
+                namedKind('FEATURE_ENVY', 'Feature Envy', 'Feature Envy', 'feature-envy', 'method', 'magnet', 2),
+            ],
+        }],
+    };
     const classCycles = {
         hasCycles: true,
         summary: [{ cycleName: 'A -> B -> C -> A', priority: 1, classCount: 3, relationshipCount: 3 }],
@@ -196,6 +216,7 @@ function fixtureView() {
         hasPageParts: true,
         summary,
         guide,
+        namedInMore,
         // The rf-data JSON block and inlined-asset markers are pipeline-provided;
         // the fixture pins inert placeholder strings matching DualEngineGoldenTest.
         rfDataBlock: '{"project":{"name":"TestProject"},"graphs":{"classGraph":"digraph {}"}}',
@@ -298,16 +319,18 @@ test('every section on both pages ends with a back-to-top link to IN_THIS_REPORT
         const start = full.indexOf(`id="${id}"`);
         const end = i + 1 < parts.length ? full.indexOf(`id="${parts[i + 1]}"`) : full.indexOf('<footer>');
         assert.ok(start > 0 && end > start, `${id} in order`);
-        assert.equal(full.substring(start, end).split(BACK).length - 1, 1, `${id} ends with one link`);
+        // the findings summary sits at the top, so it has none
+        const expected = id === 'FINDINGS_SUMMARY' ? 0 : 1;
+        assert.equal(full.substring(start, end).split(BACK).length - 1, expected, `${id} ends with ${expected} link`);
     });
-    assert.equal(full.split(BACK).length - 1, parts.length);
+    assert.equal(full.split(BACK).length - 1, parts.length - 1);
     // Simple page: each of his sections, plus the summary and What things mean
     const sections = [...simple.matchAll(/<section id="([A-Z_]+)"([\s\S]*?)<\/section>/g)];
     assert.ok(sections.length >= 5);
     for (const [, id, body] of sections) {
         assert.equal(body.split(BACK).length - 1, 1, `${id} ends with one link`);
     }
-    assert.equal(simple.split(BACK).length - 1, sections.length + 2);
+    assert.equal(simple.split(BACK).length - 1, sections.length + 1);
     for (const html of [full, simple]) {
         assert.equal(html.split('id="IN_THIS_REPORT"').length - 1, 1, 'one target');
     }
@@ -340,11 +363,11 @@ test('a page drawn from refactor-first.json leaves the page-only parts out clean
 
     // Then: the findings sections are drawn, and none of the page-only parts
     assert.ok(html.includes('<h3 id="GOD"'), 'the findings sections must still be drawn');
-    for (const id of ['IN_THIS_REPORT', 'FINDINGS_SUMMARY', 'WHAT_THINGS_MEAN', 'MEANING_LIMITS']) {
+    for (const id of ['IN_THIS_REPORT', 'FINDINGS_SUMMARY', 'WHAT_THINGS_MEAN', 'MEANING_LIMITS', 'NAMED_IN_MORE']) {
         assert.ok(!html.includes(`id="${id}"`), id);
     }
     for (const part of ['rf-premise', 'rf-box-heading', 'rf-counter', 'rf-kinds', 'rf-tag', 'rf-sprite',
-        'rf-heading-marks', 'rf-back-top', 'rf-kind-', 'rf-meaning']) {
+        'rf-heading-marks', 'rf-back-top', 'rf-kind-', 'rf-meaning', 'rf-flag', 'rf-limit-', 'rf-named']) {
         assert.ok(!html.includes(part), part);
     }
     // and every link inside the page has its target

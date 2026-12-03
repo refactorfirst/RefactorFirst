@@ -68,6 +68,7 @@ public class ViewModelFactory {
                     row.put("targetMarked", relationship.isTargetMarked());
                     row.put("weight", relationship.getWeight());
                     row.put("priority", relationship.getPriority());
+                    flag(row, relationship.getPriority());
                     row.put("cycleCount", relationship.getCycleCount());
                     row.put("effortRank", relationship.getEffortRank());
                     row.put("alsoRemovesPackageRelationship", relationship.isAlsoRemovesPackageRelationship());
@@ -116,6 +117,7 @@ public class ViewModelFactory {
                     row.put("targetMarked", relationship.isTargetMarked());
                     row.put("weight", relationship.getWeight());
                     row.put("priority", relationship.getPriority());
+                    flag(row, relationship.getPriority());
                     row.put("cycleCount", relationship.getCycleCount());
                     row.put("effortRank", relationship.getEffortRank());
                     List<Map<String, Object>> brokenClassRelationships = new ArrayList<>();
@@ -203,16 +205,33 @@ public class ViewModelFactory {
                         table != null && table.getHeaders() != null ? table.getHeaders() : new ArrayList<>());
                 List<Map<String, Object>> rows = new ArrayList<>();
                 if (table != null && table.getRows() != null) {
+                    // The flags on priority 1 to 3 and the colour on Commit Count are worked out here
+                    // only, so refactor-first.json and the rf-data block never carry them.
+                    List<String> headers = table.getHeaders() != null ? table.getHeaders() : List.of();
+                    int priorityColumn = headers.indexOf("Priority");
+                    int commitColumn = headers.indexOf("Commit Count");
+                    // With fewer than three rows there is nothing to compare, so the counts stay plain.
+                    int highestCount = table.getRows().size() < FEWEST_ROWS_TO_COMPARE
+                            ? 0
+                            : highestNumber(table.getRows(), commitColumn);
                     for (DisharmonyTableRowDTO row : table.getRows()) {
                         Map<String, Object> rowView = new LinkedHashMap<>();
                         List<Map<String, Object>> cells = new ArrayList<>();
                         if (row.getCells() != null) {
-                            for (org.hjug.refactorfirst.report.model.DisharmonyTableCellDTO cell : row.getCells()) {
+                            for (int column = 0; column < row.getCells().size(); column++) {
+                                org.hjug.refactorfirst.report.model.DisharmonyTableCellDTO cell =
+                                        row.getCells().get(column);
                                 Map<String, Object> cellView = new LinkedHashMap<>();
                                 cellView.put("content", cell.getContent());
                                 cellView.put("align", cell.getAlign());
                                 cellView.put("path", cell.getPath());
                                 cellView.put("sourceUrl", ReportModelBuilder.sourceUrl(repoUrl, cell.getPath()));
+                                if (column == priorityColumn) {
+                                    flag(cellView, number(cell.getContent()));
+                                }
+                                if (column == commitColumn) {
+                                    countColour(cellView, number(cell.getContent()), highestCount);
+                                }
                                 cells.add(cellView);
                             }
                         }
@@ -292,6 +311,53 @@ public class ViewModelFactory {
         guide.put("limits", ReportGuide.limitsView());
         view.put("guide", guide);
         return view;
+    }
+
+    /** A findings table needs at least this many rows before its Commit Counts are coloured. */
+    static final int FEWEST_ROWS_TO_COMPARE = 3;
+
+    /** Priority 1, 2 and 3 carry a flag in front of the number: red, orange, yellow. */
+    static void flag(Map<String, Object> view, int priority) {
+        if (priority >= 1 && priority <= 3) {
+            view.put("hasFlag", true);
+            view.put("flagLevel", String.valueOf(priority));
+        }
+    }
+
+    /**
+     * Commit Count in red when it is at least two thirds of the highest count in its table, orange
+     * when at least one third; a table where no file has a commit colours nothing.
+     */
+    static void countColour(Map<String, Object> view, int count, int highestCount) {
+        if (highestCount <= 0 || count <= 0) {
+            return;
+        }
+        if (3L * count >= 2L * highestCount) {
+            view.put("countFar", true);
+        } else if (3L * count >= highestCount) {
+            view.put("countNear", true);
+        }
+    }
+
+    private static int highestNumber(List<DisharmonyTableRowDTO> rows, int column) {
+        int highest = 0;
+        if (column < 0) {
+            return highest;
+        }
+        for (DisharmonyTableRowDTO row : rows) {
+            if (row.getCells() != null && column < row.getCells().size()) {
+                highest = Math.max(highest, number(row.getCells().get(column).getContent()));
+            }
+        }
+        return highest;
+    }
+
+    /** A cell's whole number, or 0 when it holds none. */
+    private static int number(String content) {
+        if (content == null || !content.matches("\\d{1,9}")) {
+            return 0;
+        }
+        return Integer.parseInt(content);
     }
 
     /**

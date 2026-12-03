@@ -66,7 +66,32 @@ function cssVarsOf(body) {
 const rules = parseRules(readFileSync(PALETTE_CSS, 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
 
 // Colours used for words must pass 4.5:1 (WCAG 1.4.3) on the same backgrounds.
-const TEXT_COLOURS = ['--slogan-color'];
+// Commit Count's red and orange are words too.
+const TEXT_COLOURS = ['--slogan-color', '--limit-far', '--limit-near'];
+
+// The flags on priority 1, 2 and 3 are marks (3:1). On the light page the yellow and the orange
+// fills are too pale, so the dark outline carries the flag. On the dark page the outline and pole
+// take the page's text colour, so the pole shows; the outline and each fill pass on their own.
+const FLAG_FILLS = ['--flag-1', '--flag-2', '--flag-3'];
+
+for (const [theme, selector, marks] of [
+    ['light', LIGHT, ['--flag-outline']],
+    ['dark', DARK, ['--flag-outline', ...FLAG_FILLS]],
+]) {
+    test(`the flags pass 3:1 on the ${theme} backgrounds through ${marks.join(', ')}`, () => {
+        const vars = cssVarsOf(rules.get(selector) || '');
+        const failures = [];
+        for (const mark of marks) {
+            for (const background of BACKGROUNDS) {
+                const fg = vars.get(mark);
+                if (!fg) { failures.push(`${mark} missing`); continue; }
+                const ratio = contrastRatio(fg, vars.get(background));
+                if (ratio < 3) failures.push(`${mark} ${fg} on ${background}: ${ratio.toFixed(2)}`);
+            }
+        }
+        assert.deepEqual(failures, []);
+    });
+}
 
 for (const [theme, selector] of [['light', LIGHT], ['dark', DARK]]) {
     test(`every summary text colour passes 4.5:1 on the ${theme} backgrounds`, () => {

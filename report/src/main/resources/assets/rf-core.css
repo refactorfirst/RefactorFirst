@@ -174,8 +174,10 @@ h2#FINDINGS_SUMMARY {
     margin-top: 3.75rem;
 }
 
+/* Clear room between the findings summary and the Class Map under it. */
 .rf-summary.rf-box {
-    padding: 1.25rem 1.5rem;
+    padding: 1.25rem 1.5rem 1.6rem;
+    margin-bottom: 3.5rem;
 }
 
 .rf-box,
@@ -442,13 +444,140 @@ h3.rf-kind-heading {
     grid-column: 2;
 }
 
-/* The key is a footnote to the tags: clear space above it. */
+/* The class and method key opens the tags group, above the list, in the
+   ordinary text colour; the note on the summary's links closes it, small. */
 .rf-meaning-key {
-    margin: 1.1rem 0 0;
+    margin: 0 0 0.9rem;
+    font-size: 1.15rem;
 }
 
 .rf-meaning-key .rf-mark {
+    width: 1.2em;
+    height: 1.2em;
+    vertical-align: -0.2em;
+}
+
+/* The flags on priority 1, 2 and 3: a drawing in front of the number, with no text, so his
+   table script still sorts, filters and copies the number. */
+.rf-flag {
+    width: 1em;
+    height: 1em;
+    margin-right: 0.3em;
     vertical-align: -0.15em;
+}
+
+.rf-flag-1 {
+    color: var(--flag-1, #e53935);
+}
+
+.rf-flag-2 {
+    color: var(--flag-2, #fb8c00);
+}
+
+.rf-flag-3 {
+    color: var(--flag-3, #fdd835);
+}
+
+/* Commit Count in red and orange: only the number. */
+.rf-limit-far {
+    color: var(--limit-far, #c62828);
+    font-weight: bold;
+}
+
+.rf-limit-near {
+    color: var(--limit-near, #b45309);
+    font-weight: bold;
+}
+
+/* Named in more than one section: the second part of the findings summary, each class on the
+   left and the kinds it is named under beside it, each kind a link to its section; how many
+   there are sits under the list, in small type. */
+.rf-named {
+    margin-top: 2.4rem;
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--border-color, #dde4ea);
+}
+
+.rf-report .rf-named h3 {
+    margin: 0 0 0.9rem;
+    font-size: 1.1rem;
+    text-align: left;
+}
+
+.rf-named-count {
+    margin: 0.9rem 0 0;
+    font-size: 0.9rem;
+    color: var(--muted-color, #5c6b7a);
+}
+
+.rf-named-list {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 1.5rem;
+    row-gap: 0.6rem;
+    align-items: baseline;
+    margin: 0;
+}
+
+.rf-named-list > div {
+    display: contents;
+}
+
+.rf-named-list dt,
+.rf-named-list dd {
+    margin: 0;
+}
+
+.rf-named-list dt {
+    color: var(--muted-color, #5c6b7a);
+}
+
+.rf-named-list dt strong {
+    color: var(--text-color, #1f2d3d);
+}
+
+.rf-named-list dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.1rem;
+}
+
+.rf-named-list a.rf-kind-label {
+    color: inherit;
+    text-decoration: none;
+}
+
+.rf-named-list a.rf-kind-label:hover,
+.rf-named-list a.rf-kind-label:focus-visible {
+    text-decoration: underline;
+}
+
+@media (max-width: 40rem) {
+    .rf-named-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* A kind as a label, with no box: its shape and icon in its colour, the word in ordinary text. */
+.rf-kind-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    white-space: nowrap;
+}
+
+.rf-meaning-line {
+    margin: 0.75rem 0 0;
+}
+
+.rf-meaning-flags .rf-flag {
+    margin-right: 0.15em;
+}
+
+.rf-meaning-note {
+    margin: 0.9rem 0 0;
+    font-size: 0.9rem;
+    color: var(--muted-color, #5c6b7a);
 }
 
 /* mvp.css keeps table cells on one line and centred; these tables hold sentences. */

@@ -546,6 +546,176 @@ class ViewModelFactoryTest {
                 .build();
     }
 
+    @Test
+    @DisplayName("Priority 1, 2 and 3 carry a flag in a findings table, and nothing else does")
+    void givenAFindingsTable_whenCreateViewModel_thenPriorities1To3CarryAFlag() {
+        // Given: five findings, priorities 1 to 5
+        RefactorFirstReportDTO report =
+                summaryReport(9, 2, List.of(findingsTable(List.of(1, 2, 3, 4, 5), List.of(1, 1, 1, 1, 1))), 0, 0);
+
+        // When
+        List<List<Map<String, Object>>> rows = tableCells(report);
+
+        // Then: the Priority cell (column 1) of the first three rows, and no other cell
+        for (int row = 0; row < 5; row++) {
+            for (int column = 0; column < 3; column++) {
+                Map<String, Object> cell = rows.get(row).get(column);
+                boolean flagged = column == 1 && row < 3;
+                assertEquals(flagged, Boolean.TRUE.equals(cell.get("hasFlag")), "row " + row + " column " + column);
+                if (flagged) {
+                    assertEquals(String.valueOf(row + 1), cell.get("flagLevel"));
+                }
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("Commit Count is red at two thirds of the table's highest, orange at one third")
+    void givenCommitCounts_whenCreateViewModel_thenEachCountGetsItsColourAgainstTheTablesHighest() {
+        // Given: the highest count is 30, so red from 20 and orange from 10
+        RefactorFirstReportDTO report = summaryReport(
+                9, 2, List.of(findingsTable(List.of(1, 2, 3, 4, 5, 6), List.of(30, 20, 19, 10, 9, 0))), 0, 0);
+
+        // When
+        List<List<Map<String, Object>>> rows = tableCells(report);
+
+        // Then: only the Commit Count cell (column 2) is coloured
+        List<String> colours = new java.util.ArrayList<>();
+        for (List<Map<String, Object>> row : rows) {
+            Map<String, Object> count = row.get(2);
+            colours.add(
+                    Boolean.TRUE.equals(count.get("countFar"))
+                            ? "red"
+                            : Boolean.TRUE.equals(count.get("countNear")) ? "orange" : "plain");
+            assertFalse(row.get(0).containsKey("countFar") || row.get(1).containsKey("countFar"), "other cells");
+        }
+        assertEquals(List.of("red", "red", "orange", "orange", "plain", "plain"), colours);
+    }
+
+    @Test
+    @DisplayName("A table with fewer than three rows leaves Commit Count plain; three rows are coloured")
+    void givenTablesOfOneTwoAndThreeRows_whenCreateViewModel_thenOnlyTheThreeRowTableIsColoured() {
+        // Given: the same counts in a one-row, a two-row and a three-row table
+        RefactorFirstReportDTO one = summaryReport(9, 2, List.of(findingsTable(List.of(1), List.of(30))), 0, 0);
+        RefactorFirstReportDTO two = summaryReport(9, 2, List.of(findingsTable(List.of(1, 2), List.of(30, 10))), 0, 0);
+        RefactorFirstReportDTO three =
+                summaryReport(9, 2, List.of(findingsTable(List.of(1, 2, 3), List.of(30, 10, 5))), 0, 0);
+
+        // When / Then: nothing to compare in one or two rows
+        assertEquals(List.of("plain"), countColours(tableCells(one)));
+        assertEquals(List.of("plain", "plain"), countColours(tableCells(two)));
+        assertEquals(List.of("red", "orange", "plain"), countColours(tableCells(three)));
+    }
+
+    private static List<String> countColours(List<List<Map<String, Object>>> rows) {
+        List<String> colours = new java.util.ArrayList<>();
+        for (List<Map<String, Object>> row : rows) {
+            Map<String, Object> count = row.get(2);
+            colours.add(
+                    Boolean.TRUE.equals(count.get("countFar"))
+                            ? "red"
+                            : Boolean.TRUE.equals(count.get("countNear")) ? "orange" : "plain");
+        }
+        return colours;
+    }
+
+    @Test
+    @DisplayName("A table where no file has a commit colours no count")
+    void givenNoCommits_whenCreateViewModel_thenNoCountIsColoured() {
+        // Given
+        RefactorFirstReportDTO report = summaryReport(9, 2, List.of(findingsTable(List.of(1, 2), List.of(0, 0))), 0, 0);
+
+        // When
+        List<List<Map<String, Object>>> rows = tableCells(report);
+
+        // Then
+        for (List<Map<String, Object>> row : rows) {
+            assertFalse(Boolean.TRUE.equals(row.get(2).get("countFar"))
+                    || Boolean.TRUE.equals(row.get(2).get("countNear")));
+        }
+    }
+
+    @Test
+    @DisplayName("Priority 1, 2 and 3 carry a flag in both relationship tables")
+    @SuppressWarnings("unchecked")
+    void givenRelationshipTables_whenCreateViewModel_thenPriorities1To3CarryAFlag() {
+        // Given: four class links and four package links, priorities 1 to 4
+        RefactorFirstReportDTO report = summaryReport(9, 2, List.of(), 0, 0);
+        List<ClassRelationshipDTO> classLinks = new java.util.ArrayList<>();
+        List<org.hjug.refactorfirst.report.model.PackageRelationshipDTO> packageLinks = new java.util.ArrayList<>();
+        for (int priority = 1; priority <= 4; priority++) {
+            classLinks.add(ClassRelationshipDTO.builder()
+                    .sourceClass("com.example.shop.Order")
+                    .targetClass("com.example.shop.Line" + priority)
+                    .priority(priority)
+                    .build());
+            packageLinks.add(org.hjug.refactorfirst.report.model.PackageRelationshipDTO.builder()
+                    .sourcePackage("com.example.shop")
+                    .targetPackage("com.example.stock" + priority)
+                    .priority(priority)
+                    .build());
+        }
+        report.setClassRelationshipsToRemove(ClassRelationshipsToRemoveDTO.builder()
+                .hasRelationships(true)
+                .relationships(classLinks)
+                .build());
+        report.getPackageRelationshipsToRemove().setRelationships(packageLinks);
+
+        // When
+        Map<String, Object> view = viewModelFactory.createViewModel(report);
+
+        // Then
+        for (String table : List.of("classRelationshipsToRemove", "packageRelationshipsToRemove")) {
+            List<Map<String, Object>> rows =
+                    (List<Map<String, Object>>) ((Map<String, Object>) view.get(table)).get("relationships");
+            for (int row = 0; row < 4; row++) {
+                assertEquals(row < 3, Boolean.TRUE.equals(rows.get(row).get("hasFlag")), table + " row " + row);
+            }
+            assertEquals("1", rows.get(0).get("flagLevel"), table);
+            assertEquals("3", rows.get(2).get("flagLevel"), table);
+        }
+    }
+
+    /** A God Class table with the columns Class, Priority and Commit Count. */
+    private static DisharmonySectionDTO findingsTable(List<Integer> priorities, List<Integer> commitCounts) {
+        List<DisharmonyTableRowDTO> rows = new java.util.ArrayList<>();
+        for (int i = 0; i < priorities.size(); i++) {
+            rows.add(DisharmonyTableRowDTO.builder()
+                    .cells(List.of(
+                            org.hjug.refactorfirst.report.model.DisharmonyTableCellDTO.builder()
+                                    .content("Order" + i + ".java")
+                                    .build(),
+                            org.hjug.refactorfirst.report.model.DisharmonyTableCellDTO.builder()
+                                    .content(String.valueOf(priorities.get(i)))
+                                    .build(),
+                            org.hjug.refactorfirst.report.model.DisharmonyTableCellDTO.builder()
+                                    .content(String.valueOf(commitCounts.get(i)))
+                                    .build()))
+                    .build());
+        }
+        return DisharmonySectionDTO.builder()
+                .title("God Classes")
+                .anchorId("GOD")
+                .table(DisharmonyTableDTO.builder()
+                        .headers(List.of("Class", "Priority", "Commit Count"))
+                        .rows(rows)
+                        .build())
+                .build();
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<List<Map<String, Object>>> tableCells(RefactorFirstReportDTO report) {
+        List<Map<String, Object>> sections = (List<Map<String, Object>>)
+                viewModelFactory.createViewModel(report).get("disharmonies");
+        List<Map<String, Object>> rows = (List<Map<String, Object>>)
+                ((Map<String, Object>) sections.get(0).get("table")).get("rows");
+        List<List<Map<String, Object>>> cells = new java.util.ArrayList<>();
+        for (Map<String, Object> row : rows) {
+            cells.add((List<Map<String, Object>>) row.get("cells"));
+        }
+        return cells;
+    }
+
     private static RefactorFirstReportDTO summaryReport(
             int classCount,
             int packageCount,
@@ -576,5 +746,16 @@ class ViewModelFactoryTest {
                         .summary(cycles)
                         .build())
                 .build();
+    }
+
+    @DisplayName("A count too big for whole-number arithmetic is still coloured")
+    @Test
+    void givenCountsNearTheLargestNineDigitNumber_whenColoured_thenTheyAreRedNotMissed() {
+        // Given / When
+        Map<String, Object> view = new java.util.HashMap<>();
+        ViewModelFactory.countColour(view, 999_999_999, 999_999_999);
+
+        // Then: three times the count does not wrap round to a negative number
+        assertEquals(true, view.get("countFar"));
     }
 }

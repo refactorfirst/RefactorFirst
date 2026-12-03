@@ -86,7 +86,7 @@ final class InteractiveTemplateFixture {
                         .build()))
                 .build();
         DisharmonyTableDTO table = DisharmonyTableDTO.builder()
-                .headers(List.of("Class", "Priority"))
+                .headers(List.of("Class", "Priority", "Commit Count"))
                 .rows(List.of(DisharmonyTableRowDTO.builder()
                         .cells(List.of(
                                 DisharmonyTableCellDTO.builder()
@@ -96,6 +96,10 @@ final class InteractiveTemplateFixture {
                                         .build(),
                                 DisharmonyTableCellDTO.builder()
                                         .content("1")
+                                        .align("right")
+                                        .build(),
+                                DisharmonyTableCellDTO.builder()
+                                        .content("7")
                                         .align("right")
                                         .build()))
                         .build()))
@@ -183,9 +187,34 @@ final class InteractiveTemplateFixture {
                 .build();
     }
 
+    /**
+     * "Named in more than one section" for the fixture: OrderLedger is a God Class with Feature Envy in
+     * two of its methods. The page gets it from the report builder's findings, not from the DTO.
+     */
+    static Map<String, Object> namedInMore() {
+        return NamedInMore.view(rankedByAnchor());
+    }
+
+    /** The fixture's findings as the report builder holds them while a report is built. */
+    static Map<String, List<org.hjug.cbc.RankedDisharmony>> rankedByAnchor() {
+        Map<String, List<org.hjug.cbc.RankedDisharmony>> byAnchor = new java.util.LinkedHashMap<>();
+        String path = "src/main/java/com/example/shop/OrderLedger.java";
+        for (String[] finding :
+                new String[][] {{"GOD", null}, {"FEATURE_ENVY", "total()"}, {"FEATURE_ENVY", "post()"}}) {
+            org.hjug.metrics.DisharmonyInstance instance = new org.hjug.metrics.DisharmonyInstance(
+                    finding[0], "com.example.shop.OrderLedger", path, "com.example.shop", finding[1], List.of());
+            instance.setOverallRank(1);
+            byAnchor.computeIfAbsent(finding[0], a -> new java.util.ArrayList<>())
+                    .add(new org.hjug.cbc.RankedDisharmony(
+                            instance, new org.hjug.git.ScmLogInfo(path, "OrderLedger", 0, 0, 7)));
+        }
+        return byAnchor;
+    }
+
     /** Translates the fixture DTO into the view model, plus the pipeline-provided rf-data payload. */
     static Map<String, Object> viewModel() {
         Map<String, Object> view = new ViewModelFactory().createViewModel(reportDto());
+        view.put("namedInMore", namedInMore());
         // The rf-data JSON block is pipeline-provided; the fixture pins an inert payload.
         view.put("rfDataBlock", "{\"project\":{\"name\":\"TestProject\"},\"graphs\":{\"classGraph\":\"digraph {}\"}}");
         return view;

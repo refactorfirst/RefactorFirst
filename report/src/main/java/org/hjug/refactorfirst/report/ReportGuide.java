@@ -260,9 +260,13 @@ final class ReportGuide {
 
     /** The section anchor his report uses for each kind that has limits. */
     private static String anchorOf(String disharmonyType) {
+        return specOf(disharmonyType).anchorId();
+    }
+
+    /** His report section for a kind that has limits. */
+    private static SimpleHtmlReport.DisharmonySpec specOf(String disharmonyType) {
         return SimpleHtmlReport.DISHARMONY_SPECS.stream()
                 .filter(spec -> spec.type().equals(disharmonyType))
-                .map(SimpleHtmlReport.DisharmonySpec::anchorId)
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("no report section for " + disharmonyType));
     }
@@ -296,14 +300,21 @@ final class ReportGuide {
         return rows;
     }
 
-    /** The limit rows as the templates read them. */
+    /** The limit rows as the templates read them, each with its kind's shape and icon. */
     static List<Map<String, Object>> limitsView() {
         List<Map<String, Object>> view = new ArrayList<>();
         for (LimitRow row : limitRows()) {
+            SimpleHtmlReport.DisharmonySpec spec = specOf(row.finding());
+            KindStyle style = KindStyle.of(spec.anchorId(), spec.methodLevel());
             Map<String, Object> map = new java.util.LinkedHashMap<>();
             map.put("id", row.id());
             map.put("number", row.number());
             map.put("finding", row.finding());
+            map.put("family", style.family());
+            map.put("shape", style.shape());
+            map.put("icon", style.icon());
+            map.put("hasShape", style.hasShape());
+            map.put("hasIcon", style.hasIcon());
             map.put("normal", row.normal());
             map.put("better", row.better());
             map.put("measures", row.measures());

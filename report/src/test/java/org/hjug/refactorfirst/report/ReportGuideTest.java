@@ -127,13 +127,13 @@ class ReportGuideTest {
         assertEquals("LIMIT_GOD_ATFD", limits.get(0).get("id"));
     }
 
-    @DisplayName("The rows the Node engine renders are the rows Java builds")
+    @DisplayName("The rows the Node engine renders are the rows the Java templates read")
     @Test
     void givenLimitRows_whenSerialised_thenTheyMatchTheSharedFixtureTheNodeEngineReads() throws Exception {
         // When
         String json = new ObjectMapper()
                 .enable(SerializationFeature.INDENT_OUTPUT)
-                .writeValueAsString(ReportGuide.limitRows());
+                .writeValueAsString(ReportGuide.limitsView());
 
         // Then
         try (InputStream in = getClass().getResourceAsStream("/" + LIMITS_JSON)) {
@@ -145,5 +145,43 @@ class ReportGuideTest {
 
     private static ReportGuide.LimitRow row(List<ReportGuide.LimitRow> rows, String id) {
         return rows.stream().filter(r -> r.id().equals(id)).findFirst().orElseThrow(() -> new AssertionError(id));
+    }
+
+    @org.junit.jupiter.api.DisplayName("Each limit row carries its kind's shape and icon, as its tag does")
+    @org.junit.jupiter.api.Test
+    void givenLimits_whenViewBuilt_thenEachRowCarriesItsKindStyle() {
+        // When
+        java.util.List<java.util.Map<String, Object>> rows = ReportGuide.limitsView();
+
+        // Then
+        java.util.Map<String, java.util.Map<String, Object>> byFinding = new java.util.LinkedHashMap<>();
+        for (java.util.Map<String, Object> row : rows) {
+            org.junit.jupiter.api.Assertions.assertNotNull(row.get("family"), String.valueOf(row.get("id")));
+            byFinding.putIfAbsent((String) row.get("finding"), row);
+        }
+        java.util.Map<String, Object> god = byFinding.get("God Class");
+        org.junit.jupiter.api.Assertions.assertEquals(
+                java.util.List.of("god-class", false, "god"),
+                java.util.List.of(god.get("family"), god.get("hasShape"), god.get("icon")));
+        java.util.Map<String, Object> data = byFinding.get("Data Class");
+        org.junit.jupiter.api.Assertions.assertEquals(
+                java.util.List.of("other-smell", "class", "data"),
+                java.util.List.of(data.get("family"), data.get("shape"), data.get("icon")));
+        java.util.Map<String, Object> envy = byFinding.get("Feature Envy");
+        org.junit.jupiter.api.Assertions.assertEquals(
+                java.util.List.of("feature-envy", "method", "magnet"),
+                java.util.List.of(envy.get("family"), envy.get("shape"), envy.get("icon")));
+        // in the same order as the tags in What things mean
+        org.junit.jupiter.api.Assertions.assertEquals(
+                java.util.List.of(
+                        "God Class",
+                        "Data Class",
+                        "Brain Class",
+                        "Brain Method",
+                        "Feature Envy",
+                        "Intensive Coupling",
+                        "Dispersed Coupling",
+                        "Shotgun Surgery"),
+                new java.util.ArrayList<>(byFinding.keySet()));
     }
 }

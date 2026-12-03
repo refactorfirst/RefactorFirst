@@ -46,7 +46,8 @@ class JsonDrawnPageTest {
 
         // Then: the findings sections are drawn, and none of the page-only parts
         assertTrue(html.contains("<h3 id=\"GOD\""), "the findings sections must still be drawn");
-        for (String id : List.of("IN_THIS_REPORT", "FINDINGS_SUMMARY", "WHAT_THINGS_MEAN", "MEANING_LIMITS")) {
+        for (String id :
+                List.of("IN_THIS_REPORT", "FINDINGS_SUMMARY", "WHAT_THINGS_MEAN", "MEANING_LIMITS", "NAMED_IN_MORE")) {
             assertFalse(html.contains("id=\"" + id + "\""), id);
         }
         for (String part : List.of(
@@ -59,7 +60,10 @@ class JsonDrawnPageTest {
                 "rf-heading-marks",
                 "rf-back-top",
                 "rf-kind-",
-                "rf-meaning")) {
+                "rf-meaning",
+                "rf-flag",
+                "rf-limit-",
+                "rf-named")) {
             assertFalse(html.contains(part), part);
         }
         // and every link inside the page has its target

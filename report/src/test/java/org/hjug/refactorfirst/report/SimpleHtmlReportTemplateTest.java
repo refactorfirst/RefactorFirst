@@ -411,7 +411,23 @@ class SimpleHtmlReportTemplateTest {
 
     /** The fixture report, through the real view model: two kinds, a class cycle, the 25 limits. */
     private static Map<String, Object> populatedView() {
-        return new ViewModelFactory().createViewModel(InteractiveTemplateFixture.reportDto());
+        Map<String, Object> view = new ViewModelFactory().createViewModel(InteractiveTemplateFixture.reportDto());
+        view.put("namedInMore", InteractiveTemplateFixture.namedInMore());
+        return view;
+    }
+
+    @DisplayName("The simple page: more than five, the sentence under the list ends without a colon")
+    @Test
+    void givenMoreThanFiveClasses_whenSimpleRendered_thenTheSentenceUnderTheListEndsWithoutAColon() throws Exception {
+        // Given
+        Map<String, Object> view = populatedView();
+        view.put("namedInMore", InteractiveTemplateTest.moreThanFive());
+
+        // When
+        String html = templateEngine.render(TEMPLATE_RESOURCE, view);
+
+        // Then
+        InteractiveTemplateTest.assertMoreThanFiveSentence(html);
     }
 
     @DisplayName("The simple page shows the premise, the index, the summary and What things mean")
@@ -425,7 +441,7 @@ class SimpleHtmlReportTemplateTest {
         int indexHeading = html.indexOf("<h2 id=\"IN_THIS_REPORT\"");
         int index = html.indexOf("<nav class=\"rf-index\" aria-label=\"In this report\">");
         int summary = html.indexOf("<h2 id=\"FINDINGS_SUMMARY\"");
-        int summaryBox = html.indexOf("<div class=\"rf-box\">", summary);
+        int summaryBox = html.indexOf("<div class=\"rf-summary rf-box\">", summary);
         int firstSection = html.indexOf("<section id=\"CLASSEDGES\"");
         assertTrue(
                 premise > 0 && indexHeading > premise && index > indexHeading,
@@ -461,7 +477,33 @@ class SimpleHtmlReportTemplateTest {
         }
         assertEquals(1, html.split("<details", -1).length - 1, "one fold-open part");
         assertEquals(1, html.split(" a method</span>", -1).length - 1, "the key appears once");
+        InteractiveTemplateTest.assertGlossarySecondRound(html);
+        InteractiveTemplateTest.assertNamedInMore(html);
         assertFalse(html.contains("<script"), "no script");
+    }
+
+    @DisplayName("The simple page flags priority 1, colours a marked Commit Count, and explains both")
+    @Test
+    void givenPopulatedView_whenSimpleRendered_thenPriorityOneHasItsFlagAndTheOneRowCountIsPlain() throws Exception {
+        // When
+        String html = templateEngine.render(TEMPLATE_RESOURCE, populatedView());
+
+        // Then
+        String flag =
+                "<svg class=\"rf-flag rf-flag-1\" width=\"16\" height=\"16\" aria-hidden=\"true\" focusable=\"false\">"
+                        + "<use href=\"#rf-icon-flag\"/></svg>";
+        String god = html.substring(html.indexOf("id=\"GOD\""), html.indexOf("id=\"FEATURE_ENVY\""));
+        assertTrue(god.contains("<td align=\"right\">" + flag + "1</td>"), god);
+        assertTrue(god.contains("<td align=\"right\">7</td>"), "one row: nothing to compare");
+        Map<String, Object> marked = populatedView();
+        InteractiveTemplateTest.godCountCell(marked).put("countFar", true);
+        String red = templateEngine.render(TEMPLATE_RESOURCE, marked);
+        assertTrue(red.contains("<td align=\"right\"><span class=\"rf-limit-far\">7</span></td>"), "a marked count");
+        String links = html.substring(html.indexOf("id=\"CLASSEDGES\""), html.indexOf("id=\"GOD\""));
+        assertTrue(links.contains("<td align=\"right\">" + flag + "1</td>"), "relationship table too");
+        assertTrue(html.contains("<symbol id=\"rf-icon-flag\""), "the flag is in the sprite");
+        InteractiveTemplateTest.assertFlagAndCountLines(
+                html.substring(html.indexOf("id=\"MEANING_TAGS\""), html.indexOf("id=\"MEANING_COLUMNS\"")));
     }
 
     @DisplayName("Each section heading on the simple page carries its kind's marks")
@@ -544,8 +586,10 @@ class SimpleHtmlReportTemplateTest {
                     sections.group(1) + " ends with it");
         }
         assertTrue(sectionCount >= 5, "class relationships, two kinds, cycles, cycle map: " + sectionCount);
-        // plus the summary and What things mean
-        assertEquals(sectionCount + 2, count(BACK_TO_TOP, html));
+        // plus What things mean; the findings summary sits at the top, so it has none
+        assertEquals(sectionCount + 1, count(BACK_TO_TOP, html));
+        String summary = html.substring(html.indexOf("id=\"FINDINGS_SUMMARY\""), html.indexOf("<section id="));
+        assertEquals(0, count(BACK_TO_TOP, summary), "none under the findings summary");
     }
 
     @DisplayName("With styles removed every tag still reads as its name")

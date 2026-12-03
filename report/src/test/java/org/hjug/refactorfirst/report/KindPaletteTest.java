@@ -31,7 +31,15 @@ class KindPaletteTest {
             List.of("--kind-coupling", "#7a4a1e", "#c2a184"),
             List.of("--kind-other-smell", "#5c7355", "#93a98b"),
             // The slogan is text, not a mark: kind-palette.test.cjs holds it to 4.5:1.
-            List.of("--slogan-color", "#1f5273", "#8ed0fa"));
+            List.of("--slogan-color", "#1f5273", "#8ed0fa"),
+            // Commit Count in red and orange: text, held to 4.5:1 by kind-palette.test.cjs.
+            List.of("--limit-far", "#c62828", "#e06767"),
+            List.of("--limit-near", "#b45309", "#f0b95a"),
+            // The flags on priority 1, 2 and 3: fills, and the dark outline that carries them on a light page.
+            List.of("--flag-1", "#e53935", "#e53935"),
+            List.of("--flag-2", "#fb8c00", "#fb8c00"),
+            List.of("--flag-3", "#fdd835", "#fdd835"),
+            List.of("--flag-outline", "#1f2d3d", "#e6edf3"));
 
     private static Map<String, String> rules;
 

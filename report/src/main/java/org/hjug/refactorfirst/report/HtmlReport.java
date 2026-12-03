@@ -156,6 +156,10 @@ public class HtmlReport extends SimpleHtmlReport {
         }
 
         Map<String, Object> view = new ViewModelFactory().createViewModel(reportDTO);
+        // Page only: needs the full class names the builder holds; rf-data is built from the DTO alone.
+        view.put(
+                "namedInMore",
+                NamedInMore.view(modelBuilder == null ? null : modelBuilder.getRankedDisharmoniesByAnchor()));
         view.put("rfDataBlock", new RfDataBlock().build(reportDTO));
         return new TemplateEngine().renderWithAssets("templates/refactor-first-report.mustache", view);
     }

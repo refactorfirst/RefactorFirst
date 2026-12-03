@@ -193,7 +193,7 @@ class InteractiveTemplateTest {
         assertTrue(html.contains("href=\"#GOD\" title=\"Go to God Classes\""), "the tag says where it goes");
         assertTrue(html.contains("href=\"#CYCLES\" title=\"Go to Class Cycles\""), "the cycle tag too");
         assertFalse(html.contains("rf-summary-line") || html.contains("Each tag links to its section"), "no line");
-        assertTrue(html.contains("in the summary, each tag links to its section"), "the key still says it");
+        assertTrue(html.contains("In the findings summary, each tag links to its section."), "a note still says it");
         assertTrue(html.contains("1 method"), "method kind count");
         // every drawn mark has its symbol in the sprite
         Matcher uses = Pattern.compile("<use href=\"#(rf-[a-z-]+)\"/>").matcher(html);
@@ -291,12 +291,14 @@ class InteractiveTemplateTest {
                     ? html.indexOf("id=\"" + sections.get(i + 1) + "\"")
                     : html.indexOf("<footer>");
             assertTrue(start > 0 && end > start, sections.get(i) + " is in order");
+            // the findings summary sits at the top, so it has none
+            int expected = sections.get(i).equals("FINDINGS_SUMMARY") ? 0 : 1;
             assertEquals(
-                    1,
+                    expected,
                     count(Pattern.compile("<p class=\"rf-back-top\">"), html.substring(start, end)),
-                    sections.get(i) + " ends with one back-to-top link");
+                    sections.get(i) + " ends with " + expected + " back-to-top link");
         }
-        assertEquals(sections.size(), count(Pattern.compile("<p class=\"rf-back-top\">"), html));
+        assertEquals(sections.size() - 1, count(Pattern.compile("<p class=\"rf-back-top\">"), html));
     }
 
     @DisplayName("Every back-to-top link points at the index")
@@ -434,17 +436,229 @@ class InteractiveTemplateTest {
         assertEquals(25, count(Pattern.compile("<th scope=\"row\" id=\"LIMIT_"), html));
     }
 
-    @DisplayName("Stop A's tags group has no Hotspot and no red or orange line")
+    static final String FLAG_1 =
+            "<svg class=\"rf-flag rf-flag-1\" aria-hidden=\"true\" focusable=\"false\"><use href=\"#rf-icon-flag\"/></svg>";
+
+    @DisplayName("Priority 1 carries its flag before the number; a one-row table's Commit Count is plain")
     @Test
-    void givenFixture_whenRendered_thenTagsGroupHasNoHotspotAndNoRedOrangeLine() throws Exception {
+    void givenFixture_whenRendered_thenPriorityOneHasItsFlagAndTheOneRowCountIsPlain() throws Exception {
+        // Given / When
+        String html = templateEngine.render(TEMPLATE_RESOURCE, InteractiveTemplateFixture.viewModel());
+
+        // Then: the flag sits in the cell, before the number, with no text of its own
+        String god = html.substring(html.indexOf("id=\"GOD\""), html.indexOf("id=\"FEATURE_ENVY\""));
+        assertTrue(god.contains("<td class=\"rf-text-right\">" + FLAG_1 + "1</td>"), god);
+        assertTrue(god.contains("<td class=\"rf-text-right\">7</td>"), "one row: nothing to compare");
+        String envy = html.substring(html.indexOf("id=\"FEATURE_ENVY\""), html.indexOf("id=\"CYCLES\""));
+        assertTrue(envy.contains(FLAG_1 + "1</td>"), "method tables too");
+        String links = html.substring(html.indexOf("id=\"CLASSEDGES\""), html.indexOf("id=\"GOD\""));
+        assertTrue(links.contains("<td class=\"rf-text-right\">" + FLAG_1 + "1</td>"), "relationship table too");
+        String cycles = html.substring(html.indexOf("id=\"CYCLES\""), html.indexOf("id=\"WHAT_THINGS_MEAN\""));
+        assertFalse(cycles.contains("rf-flag"), "the cycles table has none");
+    }
+
+    @DisplayName(
+            "Named in more than one section: the count, then each class with its kinds, each linking to its section")
+    @Test
+    void givenFixture_whenRendered_thenNamedInMoreThanOneSectionShowsTheClassAndItsKinds() throws Exception {
+        // Given / When
+        String html = templateEngine.render(TEMPLATE_RESOURCE, InteractiveTemplateFixture.viewModel());
+
+        // Then
+        assertNamedInMore(html);
+    }
+
+    @DisplayName("No class under two kinds: no Named in more than one section, and no index line for it")
+    @Test
+    void givenNoClassUnderTwoKinds_whenRendered_thenNoNamedInMorePart() throws Exception {
+        // Given
+        Map<String, Object> view = InteractiveTemplateFixture.viewModel();
+        view.put("namedInMore", NamedInMore.view(Map.of()));
+
+        // When
+        String html = templateEngine.render(TEMPLATE_RESOURCE, view);
+
+        // Then
+        assertFalse(html.contains("NAMED_IN_MORE") || html.contains("rf-named"), "no part");
+    }
+
+    @DisplayName("More than five: the sentence under the list is the one worked out, with nothing added")
+    @Test
+    void givenMoreThanFiveClasses_whenRendered_thenTheSentenceUnderTheListEndsWithoutAColon() throws Exception {
+        // Given
+        Map<String, Object> view = InteractiveTemplateFixture.viewModel();
+        view.put("namedInMore", moreThanFive());
+
+        // When
+        String html = templateEngine.render(TEMPLATE_RESOURCE, view);
+
+        // Then
+        assertMoreThanFiveSentence(html);
+    }
+
+    /** The fixture's part as if seven classes were found, five shown. */
+    static Map<String, Object> moreThanFive() {
+        Map<String, Object> named = new java.util.LinkedHashMap<>(InteractiveTemplateFixture.namedInMore());
+        named.put("hasMore", true);
+        named.put(
+                "countText",
+                "The five in the most sections, of 7 classes that come up under two or more kinds of problem.");
+        return named;
+    }
+
+    static void assertMoreThanFiveSentence(String html) {
+        int listEnd = html.indexOf("</dl>", html.indexOf("id=\"NAMED_IN_MORE\""));
+        assertTrue(
+                html.indexOf("<p class=\"rf-named-count\">The five in the most sections, of 7 classes that come up"
+                                + " under two or more kinds of problem.</p>")
+                        > listEnd,
+                "under the list, nothing added");
+        assertFalse(html.contains("sections:"), "no colon pointing down");
+    }
+
+    @DisplayName("A Commit Count marked red or orange has only its number wrapped in that colour")
+    @Test
+    void givenACountMarkedRedOrOrange_whenRendered_thenOnlyTheNumberIsWrapped() throws Exception {
+        for (String[] mark : new String[][] {{"countFar", "rf-limit-far"}, {"countNear", "rf-limit-near"}}) {
+            // Given: the God Class table's Commit Count cell marked, as ViewModelFactory marks it in a longer table
+            Map<String, Object> view = InteractiveTemplateFixture.viewModel();
+            godCountCell(view).put(mark[0], true);
+
+            // When
+            String html = templateEngine.render(TEMPLATE_RESOURCE, view);
+
+            // Then
+            String god = html.substring(html.indexOf("id=\"GOD\""), html.indexOf("id=\"FEATURE_ENVY\""));
+            assertTrue(god.contains("<td class=\"rf-text-right\"><span class=\"" + mark[1] + "\">7</span></td>"), god);
+        }
+    }
+
+    /** The Commit Count cell of the fixture's God Class table, in the page's view. */
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> godCountCell(Map<String, Object> view) {
+        for (Map<String, Object> section : (List<Map<String, Object>>) view.get("disharmonies")) {
+            if ("GOD".equals(section.get("anchorId"))) {
+                Map<String, Object> table = (Map<String, Object>) section.get("table");
+                Map<String, Object> row = ((List<Map<String, Object>>) table.get("rows")).get(0);
+                return ((List<Map<String, Object>>) row.get("cells")).get(2);
+            }
+        }
+        throw new AssertionError("no God Class section in the fixture");
+    }
+
+    /** The part as both pages show it for the fixture (story AC 22). */
+    static void assertNamedInMore(String html) {
+        int summary = html.indexOf("id=\"FINDINGS_SUMMARY\"");
+        int part = html.indexOf("id=\"NAMED_IN_MORE\"");
+        int classMap = html.indexOf("id=\"CLASSMAP\"");
+        assertTrue(summary > 0 && part > summary && (classMap < 0 || part < classMap), "inside the findings summary");
+        int listEnd = html.indexOf("</dl>", part);
+        String block = html.substring(part, listEnd);
+        assertTrue(block.contains(">Named in more than one section</h3>"), block);
+        assertFalse(block.contains("rf-named-count"), "the sentence is not between the heading and the list");
+        String after = html.substring(listEnd, html.indexOf("</div>", listEnd));
+        assertTrue(
+                after.contains("<p class=\"rf-named-count\">1 class comes up under two or more kinds of problem.</p>"),
+                "the sentence sits under the list: " + after);
+        assertFalse(after.contains("most sections"), "one class: no words about the first five");
+        assertTrue(block.contains("<dt><strong>OrderLedger</strong> class</dt>"), block);
+        assertTrue(
+                block.contains(
+                        "<a class=\"rf-kind-label rf-kind-god-class\" href=\"#GOD\" title=\"Go to God Classes\">"),
+                block);
+        assertTrue(block.contains(" Feature Envy &#215;2</a>"), block);
+        assertTrue(block.indexOf("href=\"#GOD\"") < block.indexOf("href=\"#FEATURE_ENVY\""), "his section order");
+        String words = block.replaceAll("<[^>]+>", "").replace("&#215;", "x");
+        assertTrue(
+                words.contains("OrderLedger class God Class Feature Envy x2"),
+                "reads as words without styles: " + words);
+        assertTrue(html.contains("<a href=\"#NAMED_IN_MORE\">Named in more than one section</a>"), "index line");
+    }
+
+    @DisplayName("What things mean names the book, puts the key first and explains the relationship tables")
+    @Test
+    void givenFixture_whenRendered_thenWhatThingsMeanHasTheBookTheKeyAndTheRelationshipColumns() throws Exception {
+        // Given / When
+        String html = templateEngine.render(TEMPLATE_RESOURCE, InteractiveTemplateFixture.viewModel());
+
+        // Then
+        assertGlossarySecondRound(html);
+    }
+
+    /** The flag line and the Commit Count line under the tags, the same on both pages (story AC 12). */
+    static void assertFlagAndCountLines(String tags) {
+        for (int level = 1; level <= 3; level++) {
+            assertTrue(tags.contains("rf-flag rf-flag-" + level), "flag " + level);
+        }
+        assertTrue(tags.contains("priority 1, 2 and 3"), "what the flags mark");
+        assertTrue(tags.contains("<span class=\"rf-limit-far\">red</span>"), "red count");
+        assertTrue(tags.contains("<span class=\"rf-limit-near\">orange</span>"), "orange count");
+        assertTrue(tags.contains("two thirds of the highest count in that table"), "the red rule");
+        assertTrue(tags.contains("fewer than three rows"), "short tables stay plain");
+        assertTrue(tags.contains("different things"), "a red flag and a red count are different");
+        assertTrue(tags.indexOf("rf-flag rf-flag-1") > tags.indexOf("</dl>"), "under the list");
+        assertTrue(tags.indexOf("rf-meaning-note") > tags.indexOf("rf-limit-near"), "before the note");
+    }
+
+    /** The second round of What things mean, the same on both pages (story AC 12). */
+    static void assertGlossarySecondRound(String html) {
+        String tags = html.substring(html.indexOf("id=\"MEANING_TAGS\""), html.indexOf("id=\"MEANING_COLUMNS\""));
+        // the class and method key comes first, above the list, in ordinary text colour, without the ring
+        int key = tags.indexOf("<p class=\"rf-meaning-key\">");
+        assertTrue(key > 0 && key < tags.indexOf("<dl class=\"rf-meaning-tags\">"), "key above the list");
+        String keyLine = tags.substring(key, tags.indexOf("</p>", key));
+        assertTrue(keyLine.contains("#rf-shape-class") && keyLine.contains("a class"), keyLine);
+        assertTrue(keyLine.contains("#rf-shape-method") && keyLine.contains("a method"), keyLine);
+        assertFalse(keyLine.contains("rf-kind-") || keyLine.contains("a cycle"), keyLine);
+        // the links sentence is a small note under the list
+        int note = tags.indexOf(
+                "<p class=\"rf-meaning-note\">In the findings summary, each tag links to its section.</p>");
+        assertTrue(note > tags.indexOf("</dl>"), "note under the list");
+        // the relationship tables' numbers
+        String columns = html.substring(html.indexOf("id=\"MEANING_COLUMNS\""), html.indexOf("id=\"MEANING_LIMITS\""));
+        for (String column : List.of("In Class Cycles", "In Package Cycles", "Relationship Strength")) {
+            assertTrue(columns.contains(">" + column + "</t"), column);
+        }
+        assertTrue(columns.contains("cutting it breaks more"), "higher In Cycles breaks more");
+        assertTrue(columns.contains("the price of the cut"), "strength is the price");
+        assertTrue(columns.contains("neither good nor bad"), "strength alone is neither");
+        assertTrue(columns.contains("in the most cycles first"), "his order: most cycles first");
+        assertTrue(columns.contains("the weakest link first"), "then the weakest link");
+        assertTrue(columns.contains("There is no normal number of cycles: the aim is none."), "no normal number");
+        // each limit row's Finding carries its kind's shape and icon before the name, as a label
+        assertTrue(
+                html.contains(
+                        "<td><span class=\"rf-kind-label rf-kind-god-class\">"
+                                + "<svg class=\"rf-mark\""
+                                + (html.contains("width=\"16\" height=\"16\" aria")
+                                        ? " width=\"16\" height=\"16\""
+                                        : "")
+                                + " aria-hidden=\"true\" focusable=\"false\"><use href=\"#rf-icon-god\"/></svg> God Class</span></td>"),
+                "God Class row");
+        String envyRow = html.substring(html.indexOf("id=\"LIMIT_FEATURE_ENVY_"));
+        envyRow = envyRow.substring(0, envyRow.indexOf("</tr>"));
+        assertTrue(
+                envyRow.indexOf("#rf-shape-method") < envyRow.indexOf("#rf-icon-magnet")
+                        && envyRow.indexOf("#rf-icon-magnet") < envyRow.indexOf(" Feature Envy</span>"),
+                envyRow);
+        // the book, named as his README names it
+        String limits = html.substring(html.indexOf("id=\"MEANING_LIMITS\""));
+        assertTrue(
+                limits.contains("<a href=\"https://link.springer.com/book/10.1007/3-540-39538-5\">"
+                        + "<cite>Object Oriented Metrics in Practice</cite></a> by Michele Lanza and Radu Marinescu"),
+                "the book");
+    }
+
+    @DisplayName("The tags group says what the flags and the red and orange counts mean, and has no Hotspot")
+    @Test
+    void givenFixture_whenRendered_thenTagsGroupExplainsFlagsAndCountsAndHasNoHotspot() throws Exception {
         // Given / When
         String html = templateEngine.render(TEMPLATE_RESOURCE, InteractiveTemplateFixture.viewModel());
 
         // Then
         String tags = html.substring(html.indexOf("id=\"MEANING_TAGS\""), html.indexOf("id=\"MEANING_COLUMNS\""));
         assertFalse(tags.contains("Hotspot"), tags);
-        assertFalse(tags.toLowerCase(java.util.Locale.ROOT).contains("red"), tags);
-        assertFalse(tags.toLowerCase(java.util.Locale.ROOT).contains("orange"), tags);
+        assertFlagAndCountLines(tags);
         for (String name : List.of(
                 "Cycle",
                 "God Class",
@@ -458,7 +672,7 @@ class InteractiveTemplateTest {
                 "Other kinds")) {
             assertTrue(tags.contains(" " + name + "</span>"), name);
         }
-        assertTrue(tags.contains("a class") && tags.contains("a method") && tags.contains("a cycle"), "the key");
+        assertTrue(tags.contains("a class") && tags.contains("a method"), "the key");
         assertEquals(1, tags.split(" a method</span>", -1).length - 1, "the key appears once");
     }
 

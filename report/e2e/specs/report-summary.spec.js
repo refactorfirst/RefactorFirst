@@ -92,9 +92,11 @@ for (const [name, reportPath] of PAGES) {
                 expect(g).toBeGreaterThan(0);
                 expect(g).toBeLessThanOrEqual(Math.min(...gaps) * 2 + 2);
             }
-            // the key line comes after the list
+            // the class and method key comes before the list, the note on the summary's links after it
             const key = await page.locator('.rf-meaning-key').boundingBox();
-            expect(key.y).toBeGreaterThan(bottoms[bottoms.length - 1]);
+            expect(key.y + key.height).toBeLessThanOrEqual(tops[0]);
+            const note = await page.locator('.rf-meaning-note').boundingBox();
+            expect(note.y).toBeGreaterThan(bottoms[bottoms.length - 1]);
         });
 
         test('on a narrow window the meanings still start at one edge', async ({ page }) => {
@@ -205,3 +207,68 @@ for (const [name, reportPath] of PAGES) {
         });
     });
 }
+
+// AC 20: a flag sits in the Priority cell of priority 1, 2 and 3, and stays with its row when his
+// table script sorts, filters and pages the rows (it clones the rows, and the flag carries no text).
+const JUNIT_PAGE = path.join(E2E_DIR, 'refactor-first-report.junit4.html');
+
+test.describe('priority flags on the class relationships table', () => {
+    const TABLE = 'table[data-rf-table="class-relationships"]';
+
+    // Each shown row: its priority number and the flag level it carries ('' for none).
+    async function shownRows(page) {
+        return page.evaluate((selector) => {
+            const table = document.querySelector(selector);
+            const column = [...table.querySelectorAll('thead th')].findIndex(th => th.textContent.trim().startsWith('Priority'));
+            return [...table.querySelectorAll('tbody tr')].map(row => {
+                const cell = row.querySelectorAll('td')[column];
+                const flag = cell.querySelector('svg.rf-flag');
+                const level = flag ? [...flag.classList].find(c => /^rf-flag-\d$/.test(c)) : null;
+                return { priority: Number(cell.textContent.trim()), flag: level ? level.slice('rf-flag-'.length) : '', text: row.textContent };
+            });
+        }, TABLE);
+    }
+
+    function expectEachFlagMatchesItsRow(rows) {
+        expect(rows.length).toBeGreaterThan(0);
+        for (const row of rows) {
+            expect(row.flag, `priority ${row.priority}`).toBe(row.priority <= 3 ? String(row.priority) : '');
+        }
+    }
+
+    test('the flag stays with its row through sort, filter and paging', async ({ page }) => {
+        // Given the JUnit page, as drawn
+        await page.goto(pathToFileURL(JUNIT_PAGE).href);
+        await page.waitForTimeout(400);
+        const first = await shownRows(page);
+        expectEachFlagMatchesItsRow(first);
+        expect(first.filter(row => row.flag).map(row => row.flag)).toEqual(['1', '2', '3']);
+
+        // When sorted by Priority, highest first, Then the flags are on the last page, still on their rows
+        const header = page.locator(`${TABLE} thead th`).filter({ hasText: 'Priority' }).first();
+        await header.locator('button').click();
+        await page.waitForTimeout(200);
+        if ((await header.getAttribute('aria-sort')) !== 'descending') {
+            await header.locator('button').click();
+            await page.waitForTimeout(200);
+        }
+        await expect(header).toHaveAttribute('aria-sort', 'descending');
+        expectEachFlagMatchesItsRow(await shownRows(page));
+        const next = page.locator('[data-rf-page="class-relationships"][data-page-dir="next"]');
+        while (await next.isEnabled()) {
+            await next.click();
+            await page.waitForTimeout(150);
+            expectEachFlagMatchesItsRow(await shownRows(page));
+        }
+        const last = await shownRows(page);
+        expect(last.filter(row => row.flag).map(row => row.flag).sort()).toEqual(['1', '2', '3']);
+
+        // When filtered down to the priority 1 row's classes, Then that row keeps its red flag
+        const word = first[0].text.trim().split(/\s+/)[0];
+        await page.locator('#rf-search-class-relationships').fill(word);
+        await page.waitForTimeout(500);
+        const filtered = await shownRows(page);
+        expectEachFlagMatchesItsRow(filtered);
+        expect(filtered.some(row => row.priority === 1 && row.flag === '1')).toBe(true);
+    });
+});

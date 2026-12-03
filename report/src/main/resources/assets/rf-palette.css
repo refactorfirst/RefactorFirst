@@ -63,6 +63,14 @@
   --kind-other-smell: #5c7355;
   /* The slogan at the top of the page (text, 4.5:1). */
   --slogan-color: #1f5273;
+  /* Commit Count in red and orange (text, 4.5:1). */
+  --limit-far: #c62828;
+  --limit-near: #b45309;
+  /* The flags on priority 1, 2 and 3: fills, and the dark outline that carries them on a light page (marks, 3:1). */
+  --flag-1: #e53935;
+  --flag-2: #fb8c00;
+  --flag-3: #fdd835;
+  --flag-outline: #1f2d3d;
 }
 
 /* mvp.css re-declares its variables on :root AFTER this bundle loads, so
@@ -146,6 +154,14 @@ html:root {
   --kind-other-smell: #93a98b;
   /* The slogan at the top of the page (text, 4.5:1). */
   --slogan-color: #8ed0fa;
+  /* Commit Count in red and orange (text, 4.5:1). */
+  --limit-far: #e06767;
+  --limit-near: #f0b95a;
+  /* The flags: on a dark page the outline and pole take the page text colour, so the pole shows; it and each fill pass 3:1 on their own. */
+  --flag-1: #e53935;
+  --flag-2: #fb8c00;
+  --flag-3: #fdd835;
+  --flag-outline: #e6edf3;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -211,6 +227,14 @@ html:root {
   --kind-other-smell: #93a98b;
   /* The slogan at the top of the page (text, 4.5:1). */
   --slogan-color: #8ed0fa;
+  /* Commit Count in red and orange (text, 4.5:1). */
+  --limit-far: #e06767;
+  --limit-near: #f0b95a;
+  /* The flags: on a dark page the outline and pole take the page text colour, so the pole shows; it and each fill pass 3:1 on their own. */
+  --flag-1: #e53935;
+  --flag-2: #fb8c00;
+  --flag-3: #fdd835;
+  --flag-outline: #e6edf3;
 
   }
 }
