@@ -113,13 +113,16 @@ class ProjectLabelTest {
     }
 
     @Test
-    void aGivenNameWinsOverTheSolution_andKeepsItsVersion(@TempDir Path tempDir) throws Exception {
+    void aGivenNameWinsOverTheSolution_andShowsNoVersionUnlessOneIsGiven(@TempDir Path tempDir) throws Exception {
         Files.createFile(tempDir.resolve("Acme.sln"));
 
-        ProjectLabel label = ProjectLabel.of("North", "1", tempDir.toFile());
+        // With no pom.xml the Maven goals hand on no version (PomVersion), so a given name comes alone
+        ProjectLabel label = ProjectLabel.of("North", null, tempDir.toFile());
 
         assertEquals("North", label.name());
-        assertEquals("1", label.version());
+        assertEquals("", label.version());
+        // a version that was given is kept, even "1"
+        assertEquals("1", ProjectLabel.of("North", "1", tempDir.toFile()).version());
     }
 
     @Test

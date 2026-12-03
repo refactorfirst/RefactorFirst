@@ -1,6 +1,7 @@
 package org.hjug.mavenreport;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -30,12 +31,13 @@ class ProjectNameParameterTest {
     }
 
     @Test
-    void everyGoalTakesProjectVersionFromTheCommandLine_andDefaultsToThePom() throws Exception {
+    void everyGoalTakesProjectVersionFromTheCommandLine_withNoDefault() throws Exception {
         List<String> settings = settingsNamed("projectVersion");
 
         assertEquals(5, settings.size(), settings.toString());
         for (String setting : settings) {
-            assertTrue(setting.contains("default-value=\"${project.version}\""), setting);
+            // no default: the goal takes the pom.xml's version itself, and only when there is a pom.xml
+            assertFalse(setting.contains("default-value"), setting);
             assertTrue(setting.endsWith(">${projectVersion}</projectVersion>"), setting);
         }
     }
