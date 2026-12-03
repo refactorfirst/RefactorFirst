@@ -188,6 +188,10 @@ public class SimpleHtmlReport {
             File baseDir,
             String outputDirectory) {
 
+        ProjectLabel label = ProjectLabel.of(projectName, projectVersion, baseDir);
+        projectName = label.name();
+        projectVersion = label.version();
+
         String filename = getOutputName() + ".html";
         log.info("Generating {} for {} - {}", filename, projectName, projectVersion);
 
@@ -221,6 +225,10 @@ public class SimpleHtmlReport {
             String projectVersion,
             File baseDir)
             throws Exception {
+
+        ProjectLabel label = ProjectLabel.of(projectName, projectVersion, baseDir);
+        projectName = label.name();
+        projectVersion = label.version();
 
         File effectiveBaseDir = baseDir != null
                 ? baseDir

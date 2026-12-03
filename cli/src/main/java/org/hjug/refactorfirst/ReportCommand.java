@@ -92,7 +92,6 @@ public class ReportCommand implements Callable<Integer> {
 
         // TODO: add support for inferring arguments from gradle properties
         inferArgumentsFromMavenProject();
-        populateDefaultArguments();
         try {
             outputDirectory = ReportWriter.containReportDirectory(baseDir, outputDirectory);
             switch (reportType) {
@@ -139,15 +138,6 @@ public class ReportCommand implements Callable<Integer> {
         }
 
         return 1;
-    }
-
-    private void populateDefaultArguments() {
-        if (projectName == null || projectName.isEmpty()) {
-            projectName = "my-project";
-        }
-        if (projectVersion == null || projectVersion.isEmpty()) {
-            projectVersion = "0.0.0";
-        }
     }
 
     private void inferArgumentsFromMavenProject() {

@@ -46,10 +46,10 @@ public class RefactorFirstMavenReport extends AbstractMavenReport {
     @Parameter(property = "testSourceDirectory")
     private String testSourceDirectory;
 
-    @Parameter(defaultValue = "${project.name}")
+    @Parameter(property = "projectName", defaultValue = "${project.name}")
     private String projectName;
 
-    @Parameter(defaultValue = "${project.version}")
+    @Parameter(property = "projectVersion", defaultValue = "${project.version}")
     private String projectVersion;
 
     public String getOutputName() {

@@ -21,10 +21,10 @@ public class RefactorFirstMavenCsvReport extends AbstractMojo {
     @Parameter(property = "showDetails")
     private boolean showDetails;
 
-    @Parameter(defaultValue = "${project.name}")
+    @Parameter(property = "projectName", defaultValue = "${project.name}")
     private String projectName;
 
-    @Parameter(defaultValue = "${project.version}")
+    @Parameter(property = "projectVersion", defaultValue = "${project.version}")
     private String projectVersion;
 
     @Parameter(readonly = true, defaultValue = "${project}")
