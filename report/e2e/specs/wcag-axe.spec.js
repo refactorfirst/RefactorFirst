@@ -76,6 +76,10 @@ test.describe('wcag axe', () => {
     });
 
     test('Kotlin interactive report with the report summary (light and dark): zero violations', async ({ page }) => {
+        // Answer the GitHub star-count call here, so this test does not use up the hourly limit.
+        await page.route('https://api.github.com/**', (route) =>
+            route.fulfill({ status: 200, contentType: 'application/json', body: '{"stargazers_count":0}' }),
+        );
         page.emulateMedia({colorScheme: 'light'});
         const consoleErrors = await open(page, KOTLIN_INTERACTIVE_PATH);
         await expect(page.locator('#FINDINGS_SUMMARY')).toBeVisible();

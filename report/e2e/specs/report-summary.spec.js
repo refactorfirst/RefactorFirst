@@ -12,6 +12,15 @@ const PAGES = [
     ['simple page', path.join(E2E_DIR, 'refactor-first-report.kt.simple.html')],
 ];
 
+// The full page's GitHub buttons ask api.github.com for the star count each time it opens, and
+// GitHub answers only 60 such calls an hour from one address. These tests answer that call
+// themselves, so they do not use up the calls the other browser tests share.
+test.beforeEach(async ({ page }) => {
+    await page.route('https://api.github.com/**', (route) =>
+        route.fulfill({ status: 200, contentType: 'application/json', body: '{"stargazers_count":0}' }),
+    );
+});
+
 for (const [name, reportPath] of PAGES) {
     test.describe(`report summary, ${name}`, () => {
         test.beforeEach(async ({ page }) => {
