@@ -46,7 +46,7 @@
         .rf-box h2, nav.rf-index h2 { margin: 0 0 0.25rem 0; font-size: 1.2rem; }
         .rf-target { display: block; scroll-margin-top: var(--rf-header-height); }
         .rf-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: 0.6rem 1rem; list-style: none; margin: 0; padding: 0; }
-        .rf-kinds li { white-space: nowrap; }
+        .rf-kinds .rf-tag, .rf-kinds .rf-count { white-space: nowrap; }
         .rf-kind-cycle { --kind: #c2188f; }
         .rf-kind-god-class { --kind: #a67c00; }
         .rf-kind-brain-class { --kind: #6a3fa0; }
@@ -55,7 +55,7 @@
         .rf-kind-coupling { --kind: #7a4a1e; }
         .rf-kind-other-smell { --kind: #5c7355; }
         .rf-tag { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.1rem 0.6rem; border: 2px solid var(--kind); border-radius: 999px; color: #1f2d3d; font-weight: bold; text-decoration: none; white-space: nowrap; }
-        @media (max-width: 30rem) { .rf-kinds li, .rf-kinds .rf-tag { white-space: normal; } .rf-kinds .rf-count { white-space: nowrap; } }
+        @media (max-width: 30rem) { .rf-kinds .rf-tag { white-space: normal; } }
         .rf-mark { width: 1em; height: 1em; color: var(--kind); vertical-align: -0.15em; }
         .rf-back-top { text-align: center; }
         .rf-heading-marks { display: inline-flex; align-items: center; gap: 0.25rem; margin-right: 0.5rem; vertical-align: -0.1em; }

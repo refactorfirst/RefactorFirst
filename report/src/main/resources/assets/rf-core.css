@@ -313,19 +313,19 @@ h2#FINDINGS_SUMMARY {
 
 .rf-kinds li {
     margin: 0;
+}
+
+/* The tag and the count each stay whole. When the two do not fit side by side in
+   their column, the count moves under its tag rather than run into the next column. */
+.rf-kinds .rf-tag,
+.rf-kinds .rf-count {
     white-space: nowrap;
 }
 
-/* On a phone the count moves under its tag, whole, and a long tag breaks onto a
-   second line, rather than run out of the box. */
+/* On a phone a long tag breaks onto a second line, rather than run out of the box. */
 @media (max-width: 30rem) {
-    .rf-kinds li,
     .rf-kinds .rf-tag {
         white-space: normal;
-    }
-
-    .rf-kinds .rf-count {
-        white-space: nowrap;
     }
 }
 
