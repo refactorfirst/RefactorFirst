@@ -136,6 +136,10 @@ class SimpleReportWcagTest {
         view.put("hasDisharmonies", true);
         view.put("disharmonies", List.of(disharmonySection()));
         view.put("classCycles", classCycles());
+        // The findings summary and the limits of "What things mean", as the view model builds them.
+        Map<String, Object> built = new ViewModelFactory().createViewModel(InteractiveTemplateFixture.reportDto());
+        view.put("summary", built.get("summary"));
+        view.put("guide", built.get("guide"));
         return view;
     }
 

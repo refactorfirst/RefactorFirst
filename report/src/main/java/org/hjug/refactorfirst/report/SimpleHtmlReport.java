@@ -188,6 +188,10 @@ public class SimpleHtmlReport {
             File baseDir,
             String outputDirectory) {
 
+        ProjectLabel label = ProjectLabel.of(projectName, projectVersion, baseDir);
+        projectName = label.name();
+        projectVersion = label.version();
+
         String filename = getOutputName() + ".html";
         log.info("Generating {} for {} - {}", filename, projectName, projectVersion);
 
@@ -222,6 +226,10 @@ public class SimpleHtmlReport {
             File baseDir)
             throws Exception {
 
+        ProjectLabel label = ProjectLabel.of(projectName, projectVersion, baseDir);
+        projectName = label.name();
+        projectVersion = label.version();
+
         File effectiveBaseDir = baseDir != null
                 ? baseDir
                 : new File(Path.of("").toAbsolutePath().toString());
@@ -247,6 +255,8 @@ public class SimpleHtmlReport {
             }
 
             viewModel = new ViewModelFactory().createViewModel(reportDTO);
+            // Page only: needs the full class names the builder holds.
+            viewModel.put("namedInMore", NamedInMore.view(modelBuilder.getRankedDisharmoniesByAnchor()));
         }
 
         return new TemplateEngine().render("templates/refactor-first-simple-report.mustache", viewModel);

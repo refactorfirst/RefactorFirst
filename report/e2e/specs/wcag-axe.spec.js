@@ -10,6 +10,7 @@ const path = require('node:path');
 
 const INTERACTIVE_PATH = path.resolve(__dirname, '..', '..', 'target', 'e2e', 'refactor-first-report.junit4.html');
 const SIMPLE_PATH = path.resolve(__dirname, '..', '..', 'target', 'e2e', 'refactor-first-report.simple.html');
+const KOTLIN_INTERACTIVE_PATH = path.resolve(__dirname, '..', '..', 'target', 'e2e', 'refactor-first-report.kt.html');
 
 function loadAxeSource() {
     return readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -46,6 +47,9 @@ test.describe('wcag axe', () => {
         page.emulateMedia({colorScheme: 'light'});
         const consoleErrors = await open(page, INTERACTIVE_PATH);
 
+        // The scan covers the report summary's parts too.
+        await expect(page.locator('#FINDINGS_SUMMARY')).toBeVisible();
+        await expect(page.locator('#WHAT_THINGS_MEAN')).toBeVisible();
         expectNoViolations(await scan(page), 'interactive light, before interaction');
 
         // Interact: apply a filter, sort, open a popup.
@@ -68,6 +72,22 @@ test.describe('wcag axe', () => {
         await page.locator('#rf-theme-dark').check();
         await page.waitForTimeout(500);
         expectNoViolations(await scan(page), 'interactive dark, theme switched');
+        expect(consoleErrors).toEqual([]);
+    });
+
+    test('Kotlin interactive report with the report summary (light and dark): zero violations', async ({ page }) => {
+        // Answer the GitHub star-count call here, so this test does not use up the hourly limit.
+        await page.route('https://api.github.com/**', (route) =>
+            route.fulfill({ status: 200, contentType: 'application/json', body: '{"stargazers_count":0}' }),
+        );
+        page.emulateMedia({colorScheme: 'light'});
+        const consoleErrors = await open(page, KOTLIN_INTERACTIVE_PATH);
+        await expect(page.locator('#FINDINGS_SUMMARY')).toBeVisible();
+        expectNoViolations(await scan(page), 'kotlin interactive light');
+
+        await page.locator('#rf-theme-dark').check();
+        await page.waitForTimeout(500);
+        expectNoViolations(await scan(page), 'kotlin interactive dark');
         expect(consoleErrors).toEqual([]);
     });
 

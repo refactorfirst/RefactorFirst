@@ -122,6 +122,7 @@
                         <li><a href="#DISHARMONIES">Disharmonies</a>
                             <ul>
                                     <li><a href="#GOD">God Classes</a></li>
+                                    <li><a href="#FEATURE_ENVY">Feature Envy</a></li>
                             </ul>
                         </li>
                         <li><a href="#CYCLES">Cycles</a>
@@ -137,16 +138,62 @@
         <div id="report-content" tabindex="-1"></div>
 
 
+        <!-- Icon sprite: one symbol per shape and icon; each tag draws one with <use>. -->
+        <svg class="rf-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+            <symbol id="rf-shape-class" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" fill="currentColor"/></symbol>
+            <symbol id="rf-shape-method" viewBox="0 0 24 24"><path d="M12 2 L22 12 L12 22 L2 12 Z" fill="currentColor"/></symbol>
+            <symbol id="rf-icon-god" viewBox="0 0 24 24"><path d="M12 3 L22 21 H2 Z" fill="currentColor"/></symbol>
+            <symbol id="rf-icon-data" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6 V18 A8 3 0 0 0 20 18 V6"/><path d="M4 12 A8 3 0 0 0 20 12"/></g></symbol>
+            <symbol id="rf-icon-brain" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5 C9 2.5 4 4.5 5 9 C2 10.5 2.5 15.5 5.5 16.5 C6 20 10.5 20.5 12 18.5 Z"/><path d="M12 5 C15 2.5 20 4.5 19 9 C22 10.5 21.5 15.5 18.5 16.5 C18 20 13.5 20.5 12 18.5"/><path d="M8 9 q2 1.2 1.2 3.2 M16 9 q-2 1.2 -1.2 3.2" stroke-width="1.5"/></g></symbol>
+            <symbol id="rf-icon-magnet" viewBox="0 0 24 24"><path d="M6 3.5 V12 A6 6 0 0 0 18 12 V3.5" fill="none" stroke="currentColor" stroke-width="4.2"/><path class="rf-magnet-gap" d="M3.9 7 H8.1 M15.9 7 H20.1" stroke="#ffffff" stroke-width="1.4"/></symbol>
+            <symbol id="rf-icon-links-tight" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="6" cy="12" rx="4.6" ry="3.4"/><ellipse cx="12" cy="12" rx="4.6" ry="3.4"/><ellipse cx="18" cy="12" rx="4.6" ry="3.4"/></g></symbol>
+            <symbol id="rf-icon-links-apart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="5" cy="6" rx="3.8" ry="2.8"/><ellipse cx="19" cy="9" rx="3.8" ry="2.8"/><ellipse cx="9" cy="19" rx="3.8" ry="2.8"/></g></symbol>
+            <symbol id="rf-icon-shotgun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M2 9 H16" stroke-width="2.6"/><path d="M4 12.3 H11.5" stroke-width="1.8"/><path d="M15 7.6 H17 L22 11 V16 H19.6 L17 12.6 H15 Z" fill="currentColor" stroke="none"/><path d="M12.6 12.6 q1.2 3 2.6 0" stroke-width="1.4"/></g></symbol>
+            <symbol id="rf-icon-ring" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 9.5 A8 8 0 1 0 20 13"/><path d="M20.5 4.5 V9.8 H15.2"/></g></symbol>
+            <symbol id="rf-icon-flag" viewBox="0 0 24 24"><g style="stroke: var(--flag-outline, #1f2d3d)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 V21" fill="none"/><path d="M6 4 H19 L15.5 8.5 L19 13 H6 Z" fill="currentColor"/></g></symbol>
+        </svg>
+
+        <p class="rf-premise"><span class="rf-slogan">Bad code costs the most in files that change often.</span> This report finds the bad code and ranks it by how often its file changes.</p>
+
+        <!-- Index: a plain outline of what this page holds; a line only for a part the page has. -->
+        <h2 id="IN_THIS_REPORT" class="rf-box-heading">In this report</h2>
+        <nav class="rf-index" aria-label="In this report">
+            <ul>
+                <li><a href="#FINDINGS_SUMMARY">Findings summary</a><ul><li><a href="#NAMED_IN_MORE">Named in more than one section</a></li></ul></li>
+                <li><a href="#CLASSMAP">Classes</a><ul><li><a href="#CLASSMAP">Class map</a> 2D and 3D</li><li><a href="#CLASSEDGES">Class relationship removal priority</a></li></ul></li>
+                
+                <li><a href="#DISHARMONIES">Code disharmonies</a><ul><li><a href="#GOD">God Classes</a></li><li><a href="#FEATURE_ENVY">Feature Envy</a></li></ul></li>
+                <li><a href="#CYCLES">Class cycles</a><ul><li><a href="#CYCLEMAP">Largest class cycle</a> drawn in 2D and 3D</li></ul></li>
+                <li><a href="#WHAT_THINGS_MEAN">What things mean</a><ul><li><a href="#MEANING_TAGS">The tags</a></li><li><a href="#MEANING_COLUMNS">The columns in the tables</a></li><li><a href="#MEANING_LIMITS">The limits</a></li></ul></li>
+            </ul>
+        </nav>
+
+        <!-- Findings summary: facts about the whole codebase; one tag per kind of problem found. -->
+        <h2 id="FINDINGS_SUMMARY" class="rf-box-heading">Findings summary</h2>
+        <div class="rf-summary rf-box">
+            <ul class="rf-counters"><li><span class="rf-counter-number">10</span> <span class="rf-counter-label">classes analysed</span></li><li><span class="rf-counter-number">0</span> <span class="rf-counter-label">packages analysed</span></li></ul>
+            <ul class="rf-kinds">
+                <li><a class="rf-tag rf-kind-cycle" href="#CYCLES" title="Go to Class Cycles"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-ring"/></svg> Class cycles <span aria-hidden="true">&#8595;</span></a> <span class="rf-count">1 cycle</span></li><li><a class="rf-tag rf-kind-god-class" href="#GOD" title="Go to God Classes"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-god"/></svg> God Class <span aria-hidden="true">&#8595;</span></a> <span class="rf-count">1 of 10 classes</span></li><li><a class="rf-tag rf-kind-feature-envy" href="#FEATURE_ENVY" title="Go to Feature Envy"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-magnet"/></svg> Feature Envy <span aria-hidden="true">&#8595;</span></a> <span class="rf-count">1 method</span></li>
+            </ul>
+            <div class="rf-named">
+                <h3 id="NAMED_IN_MORE">Named in more than one section</h3>
+                <dl class="rf-named-list"><div><dt><strong>OrderLedger</strong> class</dt><dd><a class="rf-kind-label rf-kind-god-class" href="#GOD" title="Go to God Classes"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-god"/></svg> God Class</a><a class="rf-kind-label rf-kind-feature-envy" href="#FEATURE_ENVY" title="Go to Feature Envy"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-magnet"/></svg> Feature Envy &#215;2</a></dd></div></dl>
+                <p class="rf-named-count">1 class comes up under two or more kinds of problem.</p>
+            </div>
+        </div>
+
         <!-- Class Map Section -->
         <h2 id="CLASSMAP" class="rf-text-center">Class Map</h2>
-        <button style="display: block; margin: 0 auto;" type="button"
+        <div class="rf-map-buttons">
+        <button type="button"
                 data-popup-3d data-popup="popup-classGraph" data-container="graph-container-classGraph"
                 data-dot-var="classGraph_dot" aria-label="Show classGraph 3D Popup (3D class map)">Show classGraph 3D Popup
         </button>
-        <button style="display: block; margin: 0 auto;" type="button"
+        <button type="button"
                 data-popup-2d data-popup="popup-classGraph" data-container="graph-container-classGraph"
                 data-dot-var="classGraph_dot" aria-label="Show classGraph 2D Popup (2D class map)">Show classGraph 2D Popup
         </button>
+        </div>
 
         <div class="popup" id="popup-classGraph">
             <button type="button" class="close-btn" data-popup-close="true" aria-label="Close graph popup">&times;</button>
@@ -162,6 +209,7 @@
         </div>
 
             <div id="classGraph" style="width: 95%; height: 70vh; margin: auto; border: thin solid black"></div>
+        <p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>
 
         <br>
         <hr>
@@ -169,7 +217,7 @@
         <br>
 
         <!-- Class Relationships To Remove Table -->
-            <h2 id="CLASSEDGES" class="rf-text-center">Class Relationship Removal Priority</h2>
+            <h2 id="CLASSEDGES" class="rf-text-center rf-kind-cycle"><span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-icon-ring"/></svg></span>Class Relationship Removal Priority</h2>
             <h3 class="rf-text-center">Refactor Starting with Priority 1</h3>
             <div class="rf-text-center">
                 Current Class Cycle Count: 1<br>
@@ -203,7 +251,7 @@
                     <tbody>
                         <tr>
                             <td class="rf-text-left"><a href="https://github.com/test/test/blob/src/main/java/com/example/A.java" target="_blank" rel="noopener">A</a><strong>*</strong> &#8594; <a href="https://github.com/test/test/blob/src/main/java/com/example/B.java" target="_blank" rel="noopener">B</a> : 5</td>
-                            <td class="rf-text-right">1</td>
+                            <td class="rf-text-right"><svg class="rf-flag rf-flag-1" aria-hidden="true" focusable="false"><use href="#rf-icon-flag"/></svg>1</td>
                             <td class="rf-text-right">3</td>
                             <td class="rf-text-right">2</td>
                             <td class="rf-text-left">false</td>
@@ -218,6 +266,7 @@
                 <button type="button" class="rf-page-btn" data-rf-page="class-relationships" data-page-dir="next">Next</button>
             </nav>
             </div>
+            <p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>
 
         <br>
         <hr>
@@ -241,7 +290,7 @@
             <hr>
             <br>
             <br>
-            <h3 id="GOD" class="rf-text-center">God Classes</h3>
+            <h3 id="GOD" class="rf-text-center rf-kind-heading rf-kind-god-class"><span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-icon-god"/></svg></span>God Classes</h3>
             <div class="rf-text-center">
                 <table class="rf-data-table">
                     <caption>Problem and recommended solution for God Classes</caption>
@@ -286,12 +335,14 @@
                     <tr>
                             <th scope="col" aria-sort="none"><button type="button" class="rf-sort-btn" data-rf-sort="disharmony-GOD" data-sort-key="Class">Class <span class="rf-sort-indicator" aria-hidden="true"></span></button></th>
                             <th scope="col" aria-sort="none"><button type="button" class="rf-sort-btn" data-rf-sort="disharmony-GOD" data-sort-key="Priority">Priority <span class="rf-sort-indicator" aria-hidden="true"></span></button></th>
+                            <th scope="col" aria-sort="none"><button type="button" class="rf-sort-btn" data-rf-sort="disharmony-GOD" data-sort-key="Commit Count">Commit Count <span class="rf-sort-indicator" aria-hidden="true"></span></button></th>
                     </tr>
                     </thead>
                     <tbody>
                         <tr>
                                 <td class="rf-text-left"><a href="https://github.com/test/test/blob/src/main/java/TestClass.java" target="_blank" rel="noopener">TestClass.java</a></td>
-                                <td class="rf-text-right">1</td>
+                                <td class="rf-text-right"><svg class="rf-flag rf-flag-1" aria-hidden="true" focusable="false"><use href="#rf-icon-flag"/></svg>1</td>
+                                <td class="rf-text-right">7</td>
                         </tr>
                     </tbody>
                 </table>
@@ -302,6 +353,75 @@
                     <button type="button" class="rf-page-btn" data-rf-page="disharmony-GOD" data-page-dir="next">Next</button>
                 </nav>
             </div>
+            <p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>
+            <br>
+            <hr>
+            <br>
+            <br>
+            <h3 id="FEATURE_ENVY" class="rf-text-center rf-kind-heading rf-kind-feature-envy"><span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-icon-magnet"/></svg></span>Feature Envy<span class="rf-heading-marks rf-heading-sign" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-shape-method"/></svg></span></h3>
+            <div class="rf-text-center">
+                <table class="rf-data-table">
+                    <caption>Problem and recommended solution for Feature Envy</caption>
+                    <tbody>
+                    <tr>
+                        <th scope="row">Problem:</th>
+                        <td>Method is more interested in data in other classes than its own class.</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Solution:</th>
+                        <td>Move the method to the class whose data it uses.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Chart.js Canvas -->
+            <div class="chart-container rf-text-center">
+                <div style="position: relative; height: 500px; width: 100%; margin: 0 auto;">
+                    <canvas id="chart_FEATURE_ENVY" role="img"
+                            aria-label="Bubble chart ranking Feature Envy findings by priority and effort">Bubble chart visualizing the Feature Envy findings: one bubble per class, ranked by priority and estimated effort.</canvas>
+                </div>
+            </div>
+
+            <br>
+
+            <h4 class="rf-text-center">Feature Envy by the numbers: (Refactor Starting with Priority 1)</h4>
+            <div class="rf-text-center rf-table-block">
+                <div class="rf-table-toolbar" data-rf-toolbar="disharmony-FEATURE_ENVY">
+                    <span class="rf-table-match" role="status" data-rf-match="disharmony-FEATURE_ENVY"></span>
+                    <span class="rf-copy-hint">Click a cell (or press Enter on it) to copy its text.</span>
+                    <div class="rf-table-actions">
+                    <div class="rf-table-search" data-rf-search-slot="disharmony-FEATURE_ENVY"></div>
+                    <button type="button" class="rf-export-btn" data-rf-export="disharmony-FEATURE_ENVY"
+                            aria-label="Export CSV: the Feature Envy findings table as CSV">Export CSV</button>
+                    </div>
+                </div>
+                <div class="rf-table-scroll" data-rf-scroll="disharmony-FEATURE_ENVY">
+                <table class="rf-data-table" data-rf-table="disharmony-FEATURE_ENVY">
+                    <caption>Feature Envy findings, in priority order</caption>
+                    <thead>
+                    <tr>
+                            <th scope="col" aria-sort="none"><button type="button" class="rf-sort-btn" data-rf-sort="disharmony-FEATURE_ENVY" data-sort-key="Class">Class <span class="rf-sort-indicator" aria-hidden="true"></span></button></th>
+                            <th scope="col" aria-sort="none"><button type="button" class="rf-sort-btn" data-rf-sort="disharmony-FEATURE_ENVY" data-sort-key="Method">Method <span class="rf-sort-indicator" aria-hidden="true"></span></button></th>
+                            <th scope="col" aria-sort="none"><button type="button" class="rf-sort-btn" data-rf-sort="disharmony-FEATURE_ENVY" data-sort-key="Priority">Priority <span class="rf-sort-indicator" aria-hidden="true"></span></button></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                                <td class="rf-text-left"><a href="https://github.com/test/test/blob/src/main/java/com/example/shop/OrderLedger.java" target="_blank" rel="noopener">OrderLedger.java</a></td>
+                                <td class="rf-text-left">total()</td>
+                                <td class="rf-text-right"><svg class="rf-flag rf-flag-1" aria-hidden="true" focusable="false"><use href="#rf-icon-flag"/></svg>1</td>
+                        </tr>
+                    </tbody>
+                </table>
+                </div>
+                <nav class="rf-table-pagination" data-rf-pagination="disharmony-FEATURE_ENVY" aria-label="Pages of the Feature Envy findings table" hidden>
+                    <button type="button" class="rf-page-btn" data-rf-page="disharmony-FEATURE_ENVY" data-page-dir="prev">Previous</button>
+                    <span class="rf-page-status" data-rf-page-status="disharmony-FEATURE_ENVY"></span>
+                    <button type="button" class="rf-page-btn" data-rf-page="disharmony-FEATURE_ENVY" data-page-dir="next">Next</button>
+                </nav>
+            </div>
+            <p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>
 
         <br>
         <hr>
@@ -309,7 +429,7 @@
         <br>
 
         <!-- Cycles Summary Table & Cycle Map -->
-            <h2 id="CYCLES" class="rf-text-center">Class Cycles</h2>
+            <h2 id="CYCLES" class="rf-text-center rf-kind-cycle"><span class="rf-heading-marks" aria-hidden="true"><svg class="rf-mark" focusable="false"><use href="#rf-icon-ring"/></svg></span>Class Cycles</h2>
             <h3 class="rf-text-center">Class Cycles by the numbers:</h3>
             <div class="rf-text-center rf-table-block">
                 <div class="rf-table-toolbar" data-rf-toolbar="class-cycles-summary">
@@ -352,16 +472,18 @@
                 <h3 id="CYCLEMAP" class="rf-text-center">Largest Class Cycle : A -&gt; B -&gt; C -&gt; A</h3>
                 <h4 class="rf-text-center">Limiting number of cycles displayed to 1 to keep page load time fast</h4>
 
-                <button style="display: block; margin: 0 auto;" type="button"
+                <div class="rf-map-buttons">
+                <button type="button"
                         data-popup-3d data-popup="popup-graph_cycle" data-container="graph-container-graph_cycle" data-dot-var="graph_cycle_dot"
                     aria-label="Show A -&gt; B -&gt; C -&gt; A 3D Popup (3D cycle map for A -&gt; B -&gt; C -&gt; A)">
                     Show A -&gt; B -&gt; C -&gt; A 3D Popup
                 </button>
-                <button style="display: block; margin: 0 auto;" type="button"
+                <button type="button"
                         data-popup-2d data-popup="popup-graph_cycle" data-container="graph-container-graph_cycle" data-dot-var="graph_cycle_dot"
                     aria-label="Show A -&gt; B -&gt; C -&gt; A 2D Popup (2D cycle map for A -&gt; B -&gt; C -&gt; A)">
                     Show A -&gt; B -&gt; C -&gt; A 2D Popup
                 </button>
+                </div>
 
                 <div class="popup" id="popup-graph_cycle">
                     <button type="button" class="close-btn" data-popup-close="true" aria-label="Close graph popup">&times;</button>
@@ -406,6 +528,75 @@
                 <button type="button" class="rf-page-btn" data-rf-page="largest-cycle-breakdown" data-page-dir="next">Next</button>
             </nav>
                 </div>
+            <p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>
+
+        <!-- What things mean: fixed words, the same in every report; the limits are read from the tool. -->
+        <div class="rf-meaning rf-box">
+            <h2 id="WHAT_THINGS_MEAN">What things mean</h2>
+
+            <h3 id="MEANING_TAGS">The tags</h3>
+            <p class="rf-meaning-key"><span><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-class"/></svg> a class</span> &#183; <span><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg> a method</span></p>
+            <dl class="rf-meaning-tags">
+                <div><dt><span class="rf-tag rf-kind-cycle"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-ring"/></svg> Cycle</span></dt><dd>classes, or packages, that use each other in a loop, so none can change or be tested alone</dd></div>
+                <div><dt><span class="rf-tag rf-kind-god-class"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-god"/></svg> God Class</span></dt><dd>a class that does too much and reaches into other classes' data</dd></div>
+                <div><dt><span class="rf-tag rf-kind-other-smell"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-class"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-data"/></svg> Data Class</span></dt><dd>a class that holds data while other classes do the work on it</dd></div>
+                <div><dt><span class="rf-tag rf-kind-brain-class"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-class"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-brain"/></svg> Brain Class</span></dt><dd>a class that is too complex</dd></div>
+                <div><dt><span class="rf-tag rf-kind-brain-method"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-brain"/></svg> Brain Method</span></dt><dd>a method that is too complex</dd></div>
+                <div><dt><span class="rf-tag rf-kind-feature-envy"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-magnet"/></svg> Feature Envy</span></dt><dd>a method that works on another class's data</dd></div>
+                <div><dt><span class="rf-tag rf-kind-coupling"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-links-tight"/></svg> Intensive Coupling</span></dt><dd>a method that makes many calls into a few other classes</dd></div>
+                <div><dt><span class="rf-tag rf-kind-coupling"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-links-apart"/></svg> Dispersed Coupling</span></dt><dd>a method that makes calls into many other classes</dd></div>
+                <div><dt><span class="rf-tag rf-kind-coupling"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-shotgun"/></svg> Shotgun Surgery</span></dt><dd>a method that many methods in many classes call, so one change to it spreads</dd></div>
+                <div><dt><span class="rf-tag rf-kind-other-smell"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-class"/></svg> Other kinds</span></dt><dd>the kinds with no icon yet show their shape and their name</dd></div>
+            </dl>
+            <p class="rf-meaning-line"><span class="rf-meaning-flags"><svg class="rf-flag rf-flag-1" aria-hidden="true" focusable="false"><use href="#rf-icon-flag"/></svg><svg class="rf-flag rf-flag-2" aria-hidden="true" focusable="false"><use href="#rf-icon-flag"/></svg><svg class="rf-flag rf-flag-3" aria-hidden="true" focusable="false"><use href="#rf-icon-flag"/></svg></span> The flags mark priority 1, 2 and 3 in each table: red, orange and yellow, the tool's first three picks there.</p>
+            <p class="rf-meaning-line">Commit Count in <span class="rf-limit-far">red</span>: at least two thirds of the highest count in that table; in <span class="rf-limit-near">orange</span>: at least one third. A table with fewer than three rows leaves it plain: there is nothing to compare. A red flag (priority 1, the best return) and a red Commit Count (the most-changed file) are different things, and often on different rows.</p>
+            <p class="rf-meaning-note">In the findings summary, each tag links to its section.</p>
+
+            <h3 id="MEANING_COLUMNS">The columns in the tables</h3>
+            <p>Each findings table is worked out among the findings of one kind, not across the whole report.</p>
+            <table class="rf-data-table rf-meaning-table">
+                <caption>What each column of a findings table tells you</caption>
+                <thead>
+                <tr><th scope="col">Column</th><th scope="col">What it tells you</th></tr>
+                </thead>
+                <tbody>
+                <tr><th scope="row">Priority</th><td>The order to work in within one kind of problem: 1 is first. It is the Change Proneness Rank minus the Effort Rank, biggest first, so priority 1 changes the most for the least work.</td></tr>
+                <tr><th scope="row">Change Proneness Rank</th><td>How often the file changes, compared with the other findings of its kind: its commits as a share of all commits made since it first appeared. Higher means it changes more.</td></tr>
+                <tr><th scope="row">Effort Rank</th><td>How big the problem is, compared with the other findings of its kind: each number is ranked mildest first and the ranks are added up. 1 is the mildest case, so likely the least work.</td></tr>
+                <tr><th scope="row">Commit Count</th><td>How many commits touched the file.</td></tr>
+                <tr><th scope="row">Most Recent Commit Date</th><td>When the file last changed.</td></tr>
+                </tbody>
+            </table>
+            <p>The two relationship tables list the links to cut so the cycles break: the links in the most cycles first, then the weakest link first, then the links whose cut also removes a package link. There is no normal number of cycles: the aim is none.</p>
+            <table class="rf-data-table rf-meaning-table">
+                <caption>What each column of a relationship table tells you</caption>
+                <thead>
+                <tr><th scope="col">Column</th><th scope="col">What it tells you</th></tr>
+                </thead>
+                <tbody>
+                <tr><th scope="row">In Class Cycles</th><td>How many class cycles the link is part of. Higher means cutting it breaks more cycles at once.</td></tr>
+                <tr><th scope="row">In Package Cycles</th><td>The same for package cycles: in the package table (there "In Pkg Cycles") the link itself, in the class table the link between the two classes' packages.</td></tr>
+                <tr><th scope="row">Relationship Strength</th><td>How much one class uses the other: the places in its code that name the other class (a field, a parameter, a call, a new object). For two packages, those uses added up over their classes. Here it is the price of the cut: lower is easier. On its own it is neither good nor bad.</td></tr>
+                </tbody>
+            </table>
+
+            <h3 id="MEANING_LIMITS">The limits</h3>
+            <p>These are the tool's limits, taken from <a href="https://link.springer.com/book/10.1007/3-540-39538-5"><cite>Object Oriented Metrics in Practice</cite></a> by Michele Lanza and Radu Marinescu. They are not an industry standard: another tool may draw the lines elsewhere.</p>
+            <table class="rf-data-table rf-meaning-table">
+                <caption>The limit of each number a finding is judged by</caption>
+                <thead>
+                <tr><th scope="col">Number</th><th scope="col">Finding</th><th scope="col">Normal</th><th scope="col">Better</th></tr>
+                </thead>
+                <tbody>
+                <tr><th scope="row" id="LIMIT_GOD_ATFD">uses of other classes&#39; data</th><td><span class="rf-kind-label rf-kind-god-class"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-god"/></svg> God Class</span></td><td>up to 5</td><td>lower</td></tr><tr><th scope="row" id="LIMIT_GOD_TCC">cohesion (0 to 1)</th><td><span class="rf-kind-label rf-kind-god-class"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-god"/></svg> God Class</span></td><td>0.33 or more</td><td>higher</td></tr><tr><th scope="row" id="LIMIT_GOD_WMC">complexity of all its methods</th><td><span class="rf-kind-label rf-kind-god-class"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-god"/></svg> God Class</span></td><td>under 47</td><td>lower</td></tr><tr><th scope="row" id="LIMIT_DATA_CLASS_PublicAttrsAndAccessors">public fields and accessors</th><td><span class="rf-kind-label rf-kind-other-smell"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-class"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-data"/></svg> Data Class</span></td><td>up to 5</td><td>lower</td></tr><tr><th scope="row" id="LIMIT_DATA_CLASS_WMC">complexity of all its methods</th><td><span class="rf-kind-label rf-kind-other-smell"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-class"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-data"/></svg> Data Class</span></td><td>counts when under 47</td><td>neither</td></tr><tr><th scope="row" id="LIMIT_DATA_CLASS_WOC">share of methods that do real work (0 to 1)</th><td><span class="rf-kind-label rf-kind-other-smell"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-class"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-data"/></svg> Data Class</span></td><td>0.33 or more</td><td>higher</td></tr><tr><th scope="row" id="LIMIT_BRAIN_CLASS_BrainMethods">brain methods</th><td><span class="rf-kind-label rf-kind-brain-class"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-class"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-brain"/></svg> Brain Class</span></td><td>counts when 1 or more</td><td>lower</td></tr><tr><th scope="row" id="LIMIT_BRAIN_CLASS_LOC">lines of code</th><td><span class="rf-kind-label rf-kind-brain-class"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-class"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-brain"/></svg> Brain Class</span></td><td>under 195</td><td>lower</td></tr><tr><th scope="row" id="LIMIT_BRAIN_CLASS_TCC">cohesion (0 to 1)</th><td><span class="rf-kind-label rf-kind-brain-class"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-class"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-brain"/></svg> Brain Class</span></td><td>0.5 or more</td><td>higher</td></tr><tr><th scope="row" id="LIMIT_BRAIN_CLASS_WMC">complexity of all its methods</th><td><span class="rf-kind-label rf-kind-brain-class"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-class"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-brain"/></svg> Brain Class</span></td><td>under 47</td><td>lower</td></tr><tr><th scope="row" id="LIMIT_BRAIN_METHOD_CYCLO">branching</th><td><span class="rf-kind-label rf-kind-brain-method"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-brain"/></svg> Brain Method</span></td><td>under 4</td><td>lower</td></tr><tr><th scope="row" id="LIMIT_BRAIN_METHOD_LOC">lines of code</th><td><span class="rf-kind-label rf-kind-brain-method"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-brain"/></svg> Brain Method</span></td><td>up to 65</td><td>lower</td></tr><tr><th scope="row" id="LIMIT_BRAIN_METHOD_MAXNESTING">nesting depth</th><td><span class="rf-kind-label rf-kind-brain-method"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-brain"/></svg> Brain Method</span></td><td>under 5</td><td>lower</td></tr><tr><th scope="row" id="LIMIT_BRAIN_METHOD_NOAV">variables used</th><td><span class="rf-kind-label rf-kind-brain-method"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-brain"/></svg> Brain Method</span></td><td>up to 7</td><td>lower</td></tr><tr><th scope="row" id="LIMIT_FEATURE_ENVY_ATFD">uses of other classes&#39; data</th><td><span class="rf-kind-label rf-kind-feature-envy"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-magnet"/></svg> Feature Envy</span></td><td>up to 5</td><td>lower</td></tr><tr><th scope="row" id="LIMIT_FEATURE_ENVY_FDP">other classes whose data it uses</th><td><span class="rf-kind-label rf-kind-feature-envy"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-magnet"/></svg> Feature Envy</span></td><td>counts when 5 or fewer</td><td>neither</td></tr><tr><th scope="row" id="LIMIT_FEATURE_ENVY_LAA">share of the data it uses that is its own (0 to 1)</th><td><span class="rf-kind-label rf-kind-feature-envy"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-magnet"/></svg> Feature Envy</span></td><td>0.33 or more</td><td>higher</td></tr><tr><th scope="row" id="LIMIT_INTENSIVE_COUPLING_CDISP">spread of those calls across classes (0 to 1)</th><td><span class="rf-kind-label rf-kind-coupling"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-links-tight"/></svg> Intensive Coupling</span></td><td>counts when under 0.5</td><td>neither</td></tr><tr><th scope="row" id="LIMIT_INTENSIVE_COUPLING_CINT">calls to other classes&#39; methods</th><td><span class="rf-kind-label rf-kind-coupling"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-links-tight"/></svg> Intensive Coupling</span></td><td>up to 5</td><td>lower</td></tr><tr><th scope="row" id="LIMIT_INTENSIVE_COUPLING_MAXNESTING">nesting depth</th><td><span class="rf-kind-label rf-kind-coupling"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-links-tight"/></svg> Intensive Coupling</span></td><td>up to 1</td><td>lower</td></tr><tr><th scope="row" id="LIMIT_DISPERSED_COUPLING_CDISP">spread of those calls across classes (0 to 1)</th><td><span class="rf-kind-label rf-kind-coupling"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-links-apart"/></svg> Dispersed Coupling</span></td><td>counts when 0.5 or more</td><td>neither</td></tr><tr><th scope="row" id="LIMIT_DISPERSED_COUPLING_CINT">calls to other classes&#39; methods</th><td><span class="rf-kind-label rf-kind-coupling"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-links-apart"/></svg> Dispersed Coupling</span></td><td>up to 7</td><td>lower</td></tr><tr><th scope="row" id="LIMIT_DISPERSED_COUPLING_MAXNESTING">nesting depth</th><td><span class="rf-kind-label rf-kind-coupling"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-links-apart"/></svg> Dispersed Coupling</span></td><td>up to 1</td><td>lower</td></tr><tr><th scope="row" id="LIMIT_SHOTGUN_SURGERY_CC">classes that call it</th><td><span class="rf-kind-label rf-kind-coupling"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-shotgun"/></svg> Shotgun Surgery</span></td><td>up to 7</td><td>lower</td></tr><tr><th scope="row" id="LIMIT_SHOTGUN_SURGERY_CM">methods that call it</th><td><span class="rf-kind-label rf-kind-coupling"><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-method"/></svg><svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-shotgun"/></svg> Shotgun Surgery</span></td><td>up to 7</td><td>lower</td></tr>
+                </tbody>
+            </table>
+            <details class="rf-more">
+                <summary>More about each number</summary>
+                <p><strong>uses of other classes&#39; data</strong>, God Class. How many other classes this class takes data from, by using their fields. Flagged when it is over 5. <em>Why that value:</em> Using the data of a few other classes is normal. Past a handful, the class is working on data it does not own. <em>What a flag may signal:</em> The class does other classes&#39; work for them. That work probably belongs with the data.</p><p><strong>cohesion (0 to 1)</strong>, God Class. The share of method pairs in a class that use at least one field in common. 1 means every method works on the same data; 0 means none do. Here lower is worse. Flagged when it is under 0.33. <em>Why that value:</em> Below a third, fewer than one pair of methods in three shares any data: the class&#39;s methods mostly work apart. <em>What a flag may signal:</em> Several unrelated classes are sharing one file. The groups of methods that do share fields are candidates to split out.</p><p><strong>complexity of all its methods</strong>, God Class. Each method counts 1, then 1 more for each branch point (if, loop, case) in it, added up over every method of the class. A rough count of the paths someone has to keep in their head. Flagged when it is 47 or more. <em>Why that value:</em> The source names three levels for this measure: average, high and very high. A class is only flagged at the top one, so an ordinary large class is left alone. <em>What a flag may signal:</em> The class is doing several jobs at once. A change to one job risks breaking another, and it is hard to test in pieces.</p><p><strong>public fields and accessors</strong>, Data Class. How many public fields and plain get or set methods a class has. Flagged when it is over 5. <em>Why that value:</em> A few exposed values is normal. More than that, and the class is offering its insides to everyone. <em>What a flag may signal:</em> Other classes are doing this class&#39;s work for it.</p><p><strong>complexity of all its methods</strong>, Data Class. Each method counts 1, then 1 more for each branch point (if, loop, case) in it, added up over every method of the class. A rough count of the paths someone has to keep in their head. Part of the finding when it is under 47; on its own it does not make one. <em>Why that value:</em> A Data Class holds data, so it is simple. The rule has two branches: a few more exposed values than normal with complexity below the high level, or many more below the very high level. The table gives the looser limit, the one every Data Class is under. <em>What a flag may signal:</em> Nothing on its own: low complexity is good. Here it shows the class holds data and leaves the work on that data to other classes.</p><p><strong>share of methods that do real work (0 to 1)</strong>, Data Class. Of the class&#39;s methods, the share that are not plain get or set methods. Here lower is worse. Flagged when it is under 0.33. <em>Why that value:</em> Under a third, the class is mostly exposed data. <em>What a flag may signal:</em> The logic for this data lives in other classes. Often harmless for a plain record of data; worth a look when those other classes are also flagged.</p><p><strong>brain methods</strong>, Brain Class. How many of the class&#39;s methods are Brain Methods. Part of the finding when it is 1 or more; on its own it does not make one. <em>Why that value:</em> A Brain Class holds at least one Brain Method; its size and complexity decide whether one is enough. <em>What a flag may signal:</em> The class&#39;s complexity sits in a few long methods. Splitting those is the first step.</p><p><strong>lines of code</strong>, Brain Class. Lines of code in the whole class. Flagged when it is 195 or more. <em>Why that value:</em> This is the source&#39;s very high number of lines for a class. A class with only one Brain Method must be twice as long, and twice as complex, to count. <em>What a flag may signal:</em> The class is too big to read as a whole. Its Brain Methods are where to start cutting it down.</p><p><strong>cohesion (0 to 1)</strong>, Brain Class. The share of method pairs in a class that use at least one field in common. 1 means every method works on the same data; 0 means none do. Here lower is worse. Flagged when it is under 0.5. <em>Why that value:</em> Below half, fewer than half of the pairs of methods have data in common. The line is looser than a God Class&#39;s third, because a Brain Class is judged mainly by its size, its complexity and its Brain Methods. <em>What a flag may signal:</em> The class&#39;s methods work on different data. Groups of methods that share fields may each be a class of their own.</p><p><strong>complexity of all its methods</strong>, Brain Class. Each method counts 1, then 1 more for each branch point (if, loop, case) in it, added up over every method of the class. A rough count of the paths someone has to keep in their head. Flagged when it is 47 or more. <em>Why that value:</em> The source&#39;s very high level, the same as for a God Class. A class with only one Brain Method must reach twice this. <em>What a flag may signal:</em> The class&#39;s logic is too much to follow as a whole. Most of it sits in its Brain Methods.</p><p><strong>branching</strong>, Brain Method. How many decisions a method makes: one, plus one for every if, loop, case and similar decision. Each one is a branch that needs its own test. Flagged when it is 4 or more. <em>Why that value:</em> The limit is the source&#39;s high level for an average method, rounded up. It is strict on its own, which is why a method must also be long, deeply nested and use many variables before it is flagged. <em>What a flag may signal:</em> Too many cases handled in one place. Each branch needs its own test, and they rarely all have one.</p><p><strong>lines of code</strong>, Brain Method. Lines of code in the method. Flagged when it is over 65. <em>Why that value:</em> The limit is half of what the source counts as a high number of lines for a whole class: one method should not be half a large class. <em>What a flag may signal:</em> The method does several steps that could each be named and tested alone.</p><p><strong>nesting depth</strong>, Brain Method. How many blocks deep the code goes: an if inside a loop inside an if is three. Flagged when it is 5 or more. <em>Why that value:</em> This is the source&#39;s &quot;deep&quot; level. Each level is one more condition a reader has to remember to know when a line runs. <em>What a flag may signal:</em> Tangled conditions. Returning early, or moving the inner block into its own method, usually flattens it.</p><p><strong>variables used</strong>, Brain Method. How many different variables a method reads or writes: its parameters, its locals and the fields it touches. Flagged when it is over 7. <em>Why that value:</em> The source ties its word &quot;many&quot; to how much a person can hold in short-term memory. <em>What a flag may signal:</em> The method is keeping track of too many things at once, often because it does more than one job.</p><p><strong>uses of other classes&#39; data</strong>, Feature Envy. How many different fields of other classes the method uses. Flagged when it is over 5. <em>Why that value:</em> Using a few outside values is normal. Past a handful, the method is working on data it does not own. <em>What a flag may signal:</em> The behaviour lives in the wrong place. It probably belongs with the data it keeps reading.</p><p><strong>other classes whose data it uses</strong>, Feature Envy. How many different classes the outside data comes from. Part of the finding when it is 5 or fewer; on its own it does not make one. <em>Why that value:</em> Envy is aimed at something: when the outside data comes from only a few classes, there is a clear place the method could move to. <em>What a flag may signal:</em> Together with the other two numbers of Feature Envy, a method that would be at home in one of those classes.</p><p><strong>share of the data it uses that is its own (0 to 1)</strong>, Feature Envy. Of all the fields a method reads, the share that belong to its own class. Here lower is worse. Flagged when it is under 0.33. <em>Why that value:</em> Under a third means most of what the method works with belongs to someone else. <em>What a flag may signal:</em> The method is in the wrong class.</p><p><strong>spread of those calls across classes (0 to 1)</strong>, Intensive Coupling. Whether the outside calls go to a few classes (near 0) or to many (near 1). Part of the finding when it is under 0.5; on its own it does not make one. <em>Why that value:</em> Under half means the calls bunch on a few classes. When there are only a few more calls than normal, they must bunch tighter, under a quarter. <em>What a flag may signal:</em> Nothing on its own. Here it shows the method is tied tightly to a few classes and may belong with them.</p><p><strong>calls to other classes&#39; methods</strong>, Intensive Coupling. How many different methods of other classes a method calls. Flagged when it is over 5. <em>Why that value:</em> The rule has two branches: just past a handful of calls when they bunch very tightly on a few classes, or more calls than a person can keep in mind when they bunch less. The table gives the lower of the two limits. <em>What a flag may signal:</em> The method leans hard on a few classes. A change in any of their methods can break this one.</p><p><strong>nesting depth</strong>, Intensive Coupling. How many blocks deep the code goes: an if inside a loop inside an if is three. Flagged when it is over 1. <em>Why that value:</em> Over 1 asks only that the method has some nesting: its calls sit inside decisions or loops. Without that, a run of calls is usually a simple hand-off. <em>What a flag may signal:</em> The calls into those few classes are mixed into the method&#39;s own decisions, so changing either means reading both.</p><p><strong>spread of those calls across classes (0 to 1)</strong>, Dispersed Coupling. Whether the outside calls go to a few classes (near 0) or to many (near 1). Part of the finding when it is 0.5 or more; on its own it does not make one. <em>Why that value:</em> Half is the line between calls bunched on a few classes and calls scattered across many. From half up, they are scattered. <em>What a flag may signal:</em> Nothing on its own. Here it shows the method reaches across the system and is touched by changes almost anywhere.</p><p><strong>calls to other classes&#39; methods</strong>, Dispersed Coupling. How many different methods of other classes a method calls. Flagged when it is over 7. <em>Why that value:</em> More calls than a person can keep in mind: the source sets &quot;many&quot; at the limit of short-term memory. <em>What a flag may signal:</em> The method depends on a lot it does not control. A change in any of those methods can break this one.</p><p><strong>nesting depth</strong>, Dispersed Coupling. How many blocks deep the code goes: an if inside a loop inside an if is three. Flagged when it is over 1. <em>Why that value:</em> Over 1 asks only that the method has some nesting: its calls sit inside decisions or loops. Without that, a run of calls is usually a simple hand-off. <em>What a flag may signal:</em> The calls scattered across the system are mixed into the method&#39;s own decisions, so a change almost anywhere means reading this method again.</p><p><strong>classes that call it</strong>, Shotgun Surgery. How many different classes the method&#39;s outside callers are in. Flagged when it is over 7. <em>Why that value:</em> Many callers in one class is one conversation. The same callers spread over many classes is many. <em>What a flag may signal:</em> One change here fans out across the codebase.</p><p><strong>methods that call it</strong>, Shotgun Surgery. How many methods outside its own class call this method. Flagged when it is over 7. <em>Why that value:</em> Past what a person can hold in mind, nobody can check every caller by hand. <em>What a flag may signal:</em> Changing this method means changing, or at least re-testing, all of them.</p>
+            </details>
+            <p class="rf-back-top"><a href="#IN_THIS_REPORT">&#8593; Back to top</a></p>
+        </div>
 
         <footer>
             <div class="clear">

@@ -50,6 +50,10 @@ public class HtmlReport extends SimpleHtmlReport {
             File baseDir,
             String outputDirectory) {
 
+        ProjectLabel label = ProjectLabel.of(projectName, projectVersion, baseDir);
+        projectName = label.name();
+        projectVersion = label.version();
+
         String filename = getOutputName() + ".html";
         log.info("Generating {} for {} - {}", filename, projectName, projectVersion);
 
@@ -100,6 +104,10 @@ public class HtmlReport extends SimpleHtmlReport {
             String projectVersion,
             File baseDir)
             throws Exception {
+
+        ProjectLabel label = ProjectLabel.of(projectName, projectVersion, baseDir);
+        projectName = label.name();
+        projectVersion = label.version();
 
         File effectiveBaseDir = baseDir != null
                 ? baseDir
@@ -156,6 +164,10 @@ public class HtmlReport extends SimpleHtmlReport {
         }
 
         Map<String, Object> view = new ViewModelFactory().createViewModel(reportDTO);
+        // Page only: needs the full class names the builder holds; rf-data is built from the DTO alone.
+        view.put(
+                "namedInMore",
+                NamedInMore.view(modelBuilder == null ? null : modelBuilder.getRankedDisharmoniesByAnchor()));
         view.put("rfDataBlock", new RfDataBlock().build(reportDTO));
         return new TemplateEngine().renderWithAssets("templates/refactor-first-report.mustache", view);
     }

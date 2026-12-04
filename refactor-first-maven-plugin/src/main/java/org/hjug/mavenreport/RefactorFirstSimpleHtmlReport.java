@@ -41,10 +41,11 @@ public class RefactorFirstSimpleHtmlReport extends AbstractMojo {
     @Parameter(property = "testSourceDirectory")
     private String testSourceDirectory;
 
-    @Parameter(defaultValue = "${project.name}")
+    @Parameter(property = "projectName", defaultValue = "${project.name}")
     private String projectName;
 
-    @Parameter(defaultValue = "${project.version}")
+    /** Given on the command line; without it the goal takes the pom.xml's version (see {@link PomVersion}). */
+    @Parameter(property = "projectVersion")
     private String projectVersion;
 
     @Parameter(readonly = true, defaultValue = "${project}")
@@ -65,7 +66,7 @@ public class RefactorFirstSimpleHtmlReport extends AbstractMojo {
                 excludeTests,
                 testSourceDirectory,
                 projectName,
-                projectVersion,
+                PomVersion.of(projectVersion, project),
                 project.getBasedir(),
                 MavenReportOutputDirectory.resolve(project, outputDirectory));
     }

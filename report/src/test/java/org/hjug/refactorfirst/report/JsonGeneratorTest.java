@@ -3,11 +3,21 @@ package org.hjug.refactorfirst.report;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import com.fasterxml.jackson.databind.BeanDescription;
+import com.fasterxml.jackson.databind.JavaType;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.introspect.BeanPropertyDefinition;
 import java.io.File;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import org.hjug.refactorfirst.report.model.ChartJsBubbleDTO;
 import org.hjug.refactorfirst.report.model.ClassRelationshipDTO;
 import org.hjug.refactorfirst.report.model.CycleBreakdownRowDTO;
@@ -15,6 +25,7 @@ import org.hjug.refactorfirst.report.model.PackageRelationshipDTO;
 import org.hjug.refactorfirst.report.model.RefactorFirstReportDTO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class JsonGeneratorTest {
@@ -682,5 +693,194 @@ class JsonGeneratorTest {
         assertTrue(generator.isClassInPackage("com.example.Outer$1", "com.example", null));
         assertFalse(generator.isClassInPackage("com.example.Foo", "com.example.other", null));
         assertFalse(generator.isClassInPackage("com.example.Foo", "com", null));
+    }
+
+    private static final String JSON_SHAPE = "golden/json/report-json-shape.txt";
+
+    /**
+     * The page-only decision: what the report page adds is never written into {@code refactor-first.json}
+     * or the page's {@code rf-data} block. Pins every property of the report DTO, every key both outputs
+     * write for a small real project, and every findings table's headers.
+     */
+    @DisplayName("refactor-first.json and rf-data keep main's keys and table headers")
+    @Test
+    void givenGitRepoFixture_whenReportDataSerialised_thenJsonFileAndRfDataHaveMainsKeysAndHeaders() throws Exception {
+        // Given: a small shop project in a git repository, with a cycle, a package cycle and a Data Class
+        File repoDir = tempDir.toFile();
+        writeShopProject(repoDir);
+        commitAll(repoDir);
+
+        // When: both outputs are written
+        JsonGenerator generator = new JsonGenerator();
+        generator.execute(50, true, false, true, "src/test", "ShopProject", "1.0.0", repoDir, null);
+        JsonNode jsonFile = objectMapper.readTree(
+                tempDir.resolve(".refactorfirst").resolve("refactor-first.json").toFile());
+        RefactorFirstReportDTO dto =
+                generator.generateReportData(false, 50, true, true, "src/test", "ShopProject", "1.0.0", repoDir);
+        JsonNode rfData = objectMapper.readTree(new RfDataBlock().build(dto).replace("<\\/", "</"));
+
+        // Then: both outputs write the same keys and headers, and the DTO's properties, those keys and
+        // those headers are main's
+        assertEquals(keyPaths(jsonFile), keyPaths(rfData), "rf-data and refactor-first.json differ");
+        assertEquals(headers(jsonFile), headers(rfData), "rf-data and refactor-first.json headers differ");
+        String shape = "# Properties of RefactorFirstReportDTO\n"
+                + String.join("\n", dtoProperties()) + "\n"
+                + "# Keys in refactor-first.json and rf-data for the shop project\n"
+                + String.join("\n", keyPaths(jsonFile)) + "\n"
+                + "# Findings table headers\n"
+                + String.join("\n", headers(jsonFile)) + "\n";
+        assertEquals(readShape(), shape);
+    }
+
+    private static void writeShopProject(File repoDir) throws Exception {
+        File shop = new File(repoDir, "src/main/java/com/example/shop");
+        File billing = new File(shop, "billing");
+        billing.mkdirs();
+        Files.writeString(
+                new File(shop, "Order.java").toPath(),
+                """
+                package com.example.shop;
+
+                import com.example.shop.billing.Invoice;
+
+                public class Order {
+                    private OrderLine firstLine;
+                    private Invoice invoice;
+
+                    public Invoice bill() {
+                        return invoice;
+                    }
+
+                    public OrderLine line() {
+                        return firstLine;
+                    }
+                }
+                """);
+        Files.writeString(
+                new File(shop, "OrderLine.java").toPath(),
+                """
+                package com.example.shop;
+
+                public class OrderLine {
+                    private Order order;
+
+                    public Order order() {
+                        return order;
+                    }
+                }
+                """);
+        Files.writeString(
+                new File(billing, "Invoice.java").toPath(),
+                """
+                package com.example.shop.billing;
+
+                import com.example.shop.Order;
+
+                public class Invoice {
+                    private Order order;
+
+                    public Order order() {
+                        return order;
+                    }
+                }
+                """);
+        Files.writeString(
+                new File(shop, "Customer.java").toPath(),
+                """
+                package com.example.shop;
+
+                public class Customer {
+                    public String name;
+                    public String street;
+                    public String city;
+                    public String postcode;
+                    public String country;
+                    public String email;
+                    public String phone;
+                }
+                """);
+    }
+
+    private static void commitAll(File repoDir) throws Exception {
+        for (String[] command : new String[][] {
+            {"git", "init"},
+            {"git", "config", "user.email", "test@test.com"},
+            {"git", "config", "user.name", "Test"},
+            {"git", "add", "."},
+            {"git", "commit", "-m", "initial"}
+        }) {
+            ProcessBuilder pb = new ProcessBuilder(command);
+            pb.directory(repoDir);
+            pb.start().waitFor();
+        }
+    }
+
+    /** Every property Jackson writes for the report DTO, as paths; lists are {@code []}. */
+    private List<String> dtoProperties() {
+        Set<String> paths = new TreeSet<>();
+        collectProperties(
+                objectMapper.constructType(RefactorFirstReportDTO.class), "", paths, new java.util.HashSet<>());
+        return new ArrayList<>(paths);
+    }
+
+    private void collectProperties(JavaType type, String prefix, Set<String> paths, Set<Class<?>> onPath) {
+        if (type.isContainerType()) {
+            collectProperties(type.getContentType(), prefix + (type.isMapLikeType() ? "{}" : "[]"), paths, onPath);
+            return;
+        }
+        Class<?> raw = type.getRawClass();
+        if (raw.isEnum() || !raw.getName().startsWith("org.hjug")) {
+            return;
+        }
+        if (!onPath.add(raw)) {
+            paths.add(prefix + " (again " + raw.getSimpleName() + ")");
+            return;
+        }
+        BeanDescription description = objectMapper.getSerializationConfig().introspect(type);
+        for (BeanPropertyDefinition property : description.findProperties()) {
+            if (property.couldSerialize()) {
+                String path = prefix.isEmpty() ? property.getName() : prefix + "." + property.getName();
+                paths.add(path);
+                collectProperties(property.getPrimaryType(), path, paths, onPath);
+            }
+        }
+        onPath.remove(raw);
+    }
+
+    /** Every key path in a JSON tree; array elements are {@code []}. */
+    private static List<String> keyPaths(JsonNode root) {
+        Set<String> paths = new TreeSet<>();
+        collectKeys(root, "", paths);
+        return new ArrayList<>(paths);
+    }
+
+    private static void collectKeys(JsonNode node, String prefix, Set<String> paths) {
+        if (node.isArray()) {
+            node.forEach(child -> collectKeys(child, prefix + "[]", paths));
+        } else if (node.isObject()) {
+            node.fieldNames().forEachRemaining(name -> {
+                String path = prefix.isEmpty() ? name : prefix + "." + name;
+                paths.add(path);
+                collectKeys(node.get(name), path, paths);
+            });
+        }
+    }
+
+    /** Each findings table's headers, one line per table: its anchor, then its headers. */
+    private static List<String> headers(JsonNode root) {
+        List<String> lines = new ArrayList<>();
+        root.path("disharmonies").forEach(section -> {
+            List<String> names = new ArrayList<>();
+            section.path("table").path("headers").forEach(header -> names.add(header.asText()));
+            lines.add(section.path("anchorId").asText() + ": " + String.join(" | ", names));
+        });
+        return lines;
+    }
+
+    private String readShape() throws Exception {
+        try (InputStream in = getClass().getResourceAsStream("/" + JSON_SHAPE)) {
+            assertNotNull(in, "missing /" + JSON_SHAPE);
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
+        }
     }
 }

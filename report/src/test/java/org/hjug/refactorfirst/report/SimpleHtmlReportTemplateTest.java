@@ -1,5 +1,6 @@
 package org.hjug.refactorfirst.report;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -401,5 +402,270 @@ class SimpleHtmlReportTemplateTest {
         section.put("chart", chart);
         section.put("table", table);
         return section;
+    }
+
+    // ---- Both parts on the simple page ----
+
+    private static final java.util.regex.Pattern BACK_TO_TOP = java.util.regex.Pattern.compile(
+            "<p class=\"rf-back-top\"><a href=\"#IN_THIS_REPORT\">&#8593; Back to top</a></p>");
+
+    /** The fixture report, through the real view model: two kinds, a class cycle, the 25 limits. */
+    private static Map<String, Object> populatedView() {
+        Map<String, Object> view = new ViewModelFactory().createViewModel(InteractiveTemplateFixture.reportDto());
+        view.put("namedInMore", InteractiveTemplateFixture.namedInMore());
+        return view;
+    }
+
+    @DisplayName("The simple page: more than five, the sentence under the list ends without a colon")
+    @Test
+    void givenMoreThanFiveClasses_whenSimpleRendered_thenTheSentenceUnderTheListEndsWithoutAColon() throws Exception {
+        // Given
+        Map<String, Object> view = populatedView();
+        view.put("namedInMore", InteractiveTemplateTest.moreThanFive());
+
+        // When
+        String html = templateEngine.render(TEMPLATE_RESOURCE, view);
+
+        // Then
+        InteractiveTemplateTest.assertMoreThanFiveSentence(html);
+    }
+
+    @DisplayName("The simple page shows the premise, the index, the summary and What things mean")
+    @Test
+    void givenPopulatedView_whenSimpleRendered_thenPremiseIndexSummaryAndWhatThingsMeanRender() throws Exception {
+        // When
+        String html = templateEngine.render(TEMPLATE_RESOURCE, populatedView());
+
+        // Then: premise, index, summary, in that order, before the first findings section
+        int premise = html.indexOf(InteractiveTemplateTest.PREMISE);
+        int indexHeading = html.indexOf("<h2 id=\"IN_THIS_REPORT\"");
+        int index = html.indexOf("<nav class=\"rf-index\" aria-label=\"In this report\">");
+        int summary = html.indexOf("<h2 id=\"FINDINGS_SUMMARY\"");
+        int summaryBox = html.indexOf("<div class=\"rf-summary rf-box\">", summary);
+        int firstSection = html.indexOf("<section id=\"CLASSEDGES\"");
+        assertTrue(
+                premise > 0 && indexHeading > premise && index > indexHeading,
+                "slogan, then the index heading above its box");
+        assertTrue(
+                summary > index && summaryBox > summary && firstSection > summaryBox,
+                "the summary heading above its box");
+        assertTrue(
+                html.contains(InteractiveTemplateTest.counter(10, "classes analysed"))
+                        && html.contains(InteractiveTemplateTest.counter(0, "packages analysed")),
+                "counters");
+        // each tag leads to a section that exists on this page
+        java.util.regex.Matcher tags = java.util.regex.Pattern.compile(
+                        "<a class=\"rf-tag rf-kind-[a-z-]+\" href=\"#([A-Z_]+)\" title=\"Go to [^\"]+\">")
+                .matcher(html);
+        int tagCount = 0;
+        while (tags.find()) {
+            tagCount++;
+            assertTrue(html.contains("id=\"" + tags.group(1) + "\""), "target " + tags.group(1));
+        }
+        assertEquals(3, tagCount, "class cycles, God Class, Feature Envy");
+        assertFalse(html.contains("rf-summary-line") || html.contains("Each tag links to its section"), "no line");
+        // What things mean, after the last findings section, with the 25 limit rows and one fold-open part
+        int meaning = html.indexOf("<h2 id=\"WHAT_THINGS_MEAN\"");
+        assertTrue(meaning > html.indexOf("id=\"CYCLEMAP\""), "at the bottom");
+        assertTrue(
+                html.contains("<h3 id=\"MEANING_TAGS\">")
+                        && html.contains("<h3 id=\"MEANING_COLUMNS\">")
+                        && html.contains("<h3 id=\"MEANING_LIMITS\">"),
+                "three groups");
+        for (ReportGuide.LimitRow row : ReportGuide.limitRows()) {
+            assertTrue(html.contains("<td id=\"" + row.id() + "\">"), row.id());
+        }
+        assertEquals(1, html.split("<details", -1).length - 1, "one fold-open part");
+        assertEquals(1, html.split(" a method</span>", -1).length - 1, "the key appears once");
+        InteractiveTemplateTest.assertGlossaryKeyAndFlags(html);
+        InteractiveTemplateTest.assertNamedInMore(html);
+        assertFalse(html.contains("<script"), "no script");
+    }
+
+    @DisplayName("The simple page flags priority 1, colours a marked Commit Count, and explains both")
+    @Test
+    void givenPopulatedView_whenSimpleRendered_thenPriorityOneHasItsFlagAndTheOneRowCountIsPlain() throws Exception {
+        // When
+        String html = templateEngine.render(TEMPLATE_RESOURCE, populatedView());
+
+        // Then
+        String flag =
+                "<svg class=\"rf-flag rf-flag-1\" width=\"16\" height=\"16\" aria-hidden=\"true\" focusable=\"false\">"
+                        + "<use href=\"#rf-icon-flag\"/></svg>";
+        String god = html.substring(html.indexOf("id=\"GOD\""), html.indexOf("id=\"FEATURE_ENVY\""));
+        assertTrue(god.contains("<td align=\"right\">" + flag + "1</td>"), god);
+        assertTrue(god.contains("<td align=\"right\">7</td>"), "one row: nothing to compare");
+        Map<String, Object> marked = populatedView();
+        InteractiveTemplateTest.godCountCell(marked).put("countFar", true);
+        String red = templateEngine.render(TEMPLATE_RESOURCE, marked);
+        assertTrue(red.contains("<td align=\"right\"><span class=\"rf-limit-far\">7</span></td>"), "a marked count");
+        String links = html.substring(html.indexOf("id=\"CLASSEDGES\""), html.indexOf("id=\"GOD\""));
+        assertTrue(links.contains("<td align=\"right\">" + flag + "1</td>"), "relationship table too");
+        assertTrue(html.contains("<symbol id=\"rf-icon-flag\""), "the flag is in the sprite");
+        InteractiveTemplateTest.assertFlagAndCountLines(
+                html.substring(html.indexOf("id=\"MEANING_TAGS\""), html.indexOf("id=\"MEANING_COLUMNS\"")));
+    }
+
+    @DisplayName("Each section heading on the simple page carries its kind's marks")
+    @Test
+    void givenPopulatedView_whenSimpleRendered_thenEachSectionHeadingCarriesItsKindMarks() throws Exception {
+        // When
+        String html = templateEngine.render(TEMPLATE_RESOURCE, populatedView());
+
+        // Then
+        String god = InteractiveTemplateTest.headingAt(html, "<h2 id=\"GOD-title\"");
+        assertTrue(god.contains("<use href=\"#rf-icon-god\"/>") && !god.contains("rf-shape-"), god);
+        String envy = InteractiveTemplateTest.headingAt(html, "<h2 id=\"FEATURE_ENVY-title\"");
+        // the icon sits left of the words and the class or method sign right of them
+        assertTrue(
+                envy.indexOf("rf-icon-magnet") < envy.indexOf("Feature Envy")
+                        && envy.indexOf("Feature Envy") < envy.indexOf("rf-shape-method"),
+                envy);
+        assertTrue(envy.contains("<span class=\"rf-heading-marks rf-heading-sign\" aria-hidden=\"true\">"), envy);
+        assertTrue(
+                envy.contains("<use href=\"#rf-shape-method\"/>") && envy.contains("<use href=\"#rf-icon-magnet\"/>"),
+                envy);
+        for (String id : List.of("CLASSEDGES-title", "CYCLES-title")) {
+            String heading = InteractiveTemplateTest.headingAt(html, "<h2 id=\"" + id + "\"");
+            assertTrue(heading.contains("<use href=\"#rf-icon-ring\"/>"), heading);
+        }
+        // the marks keep a small size of their own where styles are stripped, and are hidden from readers
+        java.util.regex.Matcher marks = java.util.regex.Pattern.compile(
+                        "<span class=\"rf-heading-marks[^\"]*\" aria-hidden=\"true\">(.*?)</span>",
+                        java.util.regex.Pattern.DOTALL)
+                .matcher(html);
+        int found = 0;
+        while (marks.find()) {
+            found++;
+            assertTrue(marks.group(1).contains("width=\"20\" height=\"20\""), marks.group(1));
+        }
+        assertEquals(5, found, "God Class icon; Feature Envy icon and sign; class relationships; class cycles");
+        assertEquals("God Classes", InteractiveTemplateTest.headingWords(god));
+        assertEquals("Feature Envy", InteractiveTemplateTest.headingWords(envy));
+    }
+
+    @DisplayName("The simple page's index has no map lines")
+    @Test
+    void givenPopulatedView_whenSimpleRendered_thenIndexHasNoMapLines() throws Exception {
+        // When
+        String html = templateEngine.render(TEMPLATE_RESOURCE, populatedView());
+
+        // Then
+        int start = html.indexOf("<nav class=\"rf-index\"");
+        String index = html.substring(start, html.indexOf("</nav>", start));
+        assertFalse(index.contains("CLASSMAP") || index.contains("PACKAGEMAP"), index);
+        assertFalse(index.contains("2D and 3D"), index);
+        assertTrue(index.contains("<a href=\"#CLASSEDGES\">Class relationship removal priority</a>"), index);
+        assertTrue(index.contains("<a href=\"#CYCLEMAP\">Largest class cycle</a>"), index);
+        assertTrue(index.contains("<a href=\"#WHAT_THINGS_MEAN\">What things mean</a>"), index);
+        // every line is a link to something on the page
+        java.util.regex.Matcher links =
+                java.util.regex.Pattern.compile("href=\"#([A-Z_]+)\"").matcher(index);
+        while (links.find()) {
+            assertTrue(html.contains("id=\"" + links.group(1) + "\""), "index target " + links.group(1));
+        }
+    }
+
+    @DisplayName("Every part of the simple page ends with a link back to the top")
+    @Test
+    void givenPopulatedView_whenSimpleRendered_thenEverySectionEndsWithBackToTop() throws Exception {
+        // When
+        String html = templateEngine.render(TEMPLATE_RESOURCE, populatedView());
+
+        // Then: each findings section holds exactly one, as its last element
+        java.util.regex.Matcher sections = java.util.regex.Pattern.compile(
+                        "<section id=\"([A-Z_]+)\"(.*?)</section>", java.util.regex.Pattern.DOTALL)
+                .matcher(html);
+        int sectionCount = 0;
+        while (sections.find()) {
+            sectionCount++;
+            String body = sections.group(2);
+            assertEquals(1, count(BACK_TO_TOP, body), sections.group(1));
+            assertTrue(
+                    body.strip().endsWith("</p>") && body.lastIndexOf("rf-back-top") > body.lastIndexOf("</table>"),
+                    sections.group(1) + " ends with it");
+        }
+        assertTrue(sectionCount >= 5, "class relationships, two kinds, cycles, cycle map: " + sectionCount);
+        // plus What things mean; the findings summary sits at the top, so it has none
+        assertEquals(sectionCount + 1, count(BACK_TO_TOP, html));
+        String summary = html.substring(html.indexOf("id=\"FINDINGS_SUMMARY\""), html.indexOf("<section id="));
+        assertEquals(0, count(BACK_TO_TOP, summary), "none under the findings summary");
+    }
+
+    @DisplayName("With styles removed every tag still reads as its name")
+    @Test
+    void givenPopulatedView_whenStylesRemoved_thenEveryTagStillReadsAsItsName() throws Exception {
+        // Given: the page as GitHub's step summary shows it, with the style block stripped
+        String html =
+                templateEngine.render(TEMPLATE_RESOURCE, populatedView()).replaceAll("(?s)<style>.*?</style>", "");
+
+        // When: each tag is read as plain text
+        java.util.regex.Matcher tags = java.util.regex.Pattern.compile("<a class=\"rf-tag[^\"]*\"[^>]*>(.*?)</a>")
+                .matcher(html);
+        List<String> words = new ArrayList<>();
+        while (tags.find()) {
+            words.add(tags.group(1)
+                    .replaceAll("<[^>]+>", "")
+                    .replace("&#8595;", "")
+                    .strip());
+        }
+
+        // Then: the words are the kinds' names, and every mark has its own small size
+        assertEquals(List.of("Class cycles", "God Class", "Feature Envy"), words);
+        java.util.regex.Matcher marks =
+                java.util.regex.Pattern.compile("<svg class=\"rf-mark\"[^>]*>").matcher(html);
+        while (marks.find()) {
+            assertTrue(marks.group().matches(".*width=\"\\d+\" height=\"\\d+\".*"), marks.group());
+        }
+    }
+
+    @DisplayName("A simple page with no findings shows none of the new parts")
+    @Test
+    void givenNoFindings_whenSimpleRendered_thenNoIndexSummaryOrMeaning() throws Exception {
+        // Given
+        Map<String, Object> view = populatedView();
+        ((Map<String, Object>) view.get("project")).put("hasAnyDisharmony", false);
+
+        // When
+        String html = templateEngine.render(TEMPLATE_RESOURCE, view);
+
+        // Then
+        assertFalse(html.contains("IN_THIS_REPORT"), "no index");
+        assertFalse(html.contains("WHAT_THINGS_MEAN"), "no What things mean");
+    }
+
+    /** Shared with mustache.dual-engine.test.cjs, which checks the same bytes on mustache.js. */
+    private static final String SIMPLE_PARTS = "golden/mustache/simple-report-new-parts.html";
+
+    /** The new parts of the simple page: premise, index and summary, then What things mean. */
+    static String simpleNewParts(String html) {
+        String top = html.substring(html.indexOf("<p class=\"rf-premise\">"), html.indexOf("<section "));
+        String meaning = html.substring(html.indexOf("<h2 id=\"WHAT_THINGS_MEAN\""), html.indexOf("</main>"));
+        return top + meaning;
+    }
+
+    @DisplayName("The simple page's new parts are the bytes the Node engine checks")
+    @Test
+    void givenSameView_whenSimpleRendered_thenMatchesTheNodeExpectations() throws Exception {
+        // Given: the fixture view both engines render
+        Map<String, Object> view = InteractiveTemplateFixture.viewModel();
+
+        // When
+        String parts = simpleNewParts(templateEngine.render(TEMPLATE_RESOURCE, view));
+
+        // Then
+        try (java.io.InputStream in = getClass().getResourceAsStream("/" + SIMPLE_PARTS)) {
+            org.junit.jupiter.api.Assertions.assertNotNull(in, "missing /" + SIMPLE_PARTS);
+            assertEquals(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8), parts);
+        }
+    }
+
+    private static int count(java.util.regex.Pattern pattern, String text) {
+        int found = 0;
+        java.util.regex.Matcher matcher = pattern.matcher(text);
+        while (matcher.find()) {
+            found++;
+        }
+        return found;
     }
 }
