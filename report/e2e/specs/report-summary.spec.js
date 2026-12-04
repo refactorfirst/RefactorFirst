@@ -134,6 +134,28 @@ for (const [name, reportPath] of PAGES) {
             expect((await tracks(400)).columns).toBe(1);
         });
 
+        test('on a 320px phone screen the tags and their counts stay inside the findings summary', async ({ page }) => {
+            await page.setViewportSize({ width: 320, height: 800 });
+            await page.goto(pathToFileURL(reportPath).href);
+            const box = await page.locator('.rf-summary').evaluate(el => {
+                const rect = el.getBoundingClientRect();
+                const style = getComputedStyle(el);
+                return { left: rect.left + parseFloat(style.paddingLeft) + parseFloat(style.borderLeftWidth),
+                         right: rect.right - parseFloat(style.paddingRight) - parseFloat(style.borderRightWidth) };
+            });
+            const kinds = page.locator('.rf-kinds');
+            const overflow = await kinds.evaluate(el => el.scrollWidth - el.clientWidth);
+            expect(overflow).toBeLessThanOrEqual(0);
+            for (const item of await page.locator('.rf-kinds li').all()) {
+                const rect = await item.evaluate(el => {
+                    const r = el.getBoundingClientRect();
+                    return { left: r.left, right: Math.max(r.right, el.scrollWidth + r.left) };
+                });
+                expect(rect.left).toBeGreaterThanOrEqual(box.left - 0.5);
+                expect(rect.right).toBeLessThanOrEqual(box.right + 0.5);
+            }
+        });
+
         test('kind headings are a step bigger but stay below the section headings', async ({ page }) => {
             await page.goto(pathToFileURL(reportPath).href);
             const kindHeading = page.locator('.rf-kind-heading').first();

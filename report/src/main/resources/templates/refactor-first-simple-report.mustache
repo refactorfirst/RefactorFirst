@@ -45,7 +45,7 @@
         nav.rf-index li ul { padding-left: 1.75rem; }
         .rf-box h2, nav.rf-index h2 { margin: 0 0 0.25rem 0; font-size: 1.2rem; }
         .rf-target { display: block; scroll-margin-top: var(--rf-header-height); }
-        .rf-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0.6rem 1rem; list-style: none; margin: 0; padding: 0; }
+        .rf-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); gap: 0.6rem 1rem; list-style: none; margin: 0; padding: 0; }
         .rf-kinds li { white-space: nowrap; }
         .rf-kind-cycle { --kind: #c2188f; }
         .rf-kind-god-class { --kind: #a67c00; }
@@ -55,6 +55,7 @@
         .rf-kind-coupling { --kind: #7a4a1e; }
         .rf-kind-other-smell { --kind: #5c7355; }
         .rf-tag { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.1rem 0.6rem; border: 2px solid var(--kind); border-radius: 999px; color: #1f2d3d; font-weight: bold; text-decoration: none; white-space: nowrap; }
+        @media (max-width: 30rem) { .rf-kinds li, .rf-kinds .rf-tag { white-space: normal; } .rf-kinds .rf-count { white-space: nowrap; } }
         .rf-mark { width: 1em; height: 1em; color: var(--kind); vertical-align: -0.15em; }
         .rf-back-top { text-align: center; }
         .rf-heading-marks { display: inline-flex; align-items: center; gap: 0.25rem; margin-right: 0.5rem; vertical-align: -0.1em; }
@@ -157,7 +158,7 @@
     <h2 id="FINDINGS_SUMMARY" class="rf-box-heading">Findings summary</h2>
     <div class="rf-summary rf-box">
         <ul class="rf-counters"><li><span class="rf-counter-number">{{summary.classCount}}</span> <span class="rf-counter-label">classes analysed</span></li><li><span class="rf-counter-number">{{summary.packageCount}}</span> <span class="rf-counter-label">packages analysed</span></li></ul>
-        {{#summary.hasKinds}}<ul class="rf-kinds">{{#summary.kinds}}<li><a class="rf-tag rf-kind-{{family}}" href="#{{anchorId}}" title="Go to {{target}}">{{#hasShape}}<svg class="rf-mark" width="16" height="16" aria-hidden="true" focusable="false"><use href="#rf-shape-{{shape}}"/></svg>{{/hasShape}}{{#hasIcon}}<svg class="rf-mark" width="16" height="16" aria-hidden="true" focusable="false"><use href="#rf-icon-{{icon}}"/></svg>{{/hasIcon}} {{name}} <span aria-hidden="true">&#8595;</span></a> {{countText}}</li>{{/summary.kinds}}</ul>{{/summary.hasKinds}}
+        {{#summary.hasKinds}}<ul class="rf-kinds">{{#summary.kinds}}<li><a class="rf-tag rf-kind-{{family}}" href="#{{anchorId}}" title="Go to {{target}}">{{#hasShape}}<svg class="rf-mark" width="16" height="16" aria-hidden="true" focusable="false"><use href="#rf-shape-{{shape}}"/></svg>{{/hasShape}}{{#hasIcon}}<svg class="rf-mark" width="16" height="16" aria-hidden="true" focusable="false"><use href="#rf-icon-{{icon}}"/></svg>{{/hasIcon}} {{name}} <span aria-hidden="true">&#8595;</span></a> <span class="rf-count">{{countText}}</span></li>{{/summary.kinds}}</ul>{{/summary.hasKinds}}
         {{#namedInMore.hasClasses}}
         <div class="rf-named">
             <h3 id="NAMED_IN_MORE">Named in more than one section</h3>

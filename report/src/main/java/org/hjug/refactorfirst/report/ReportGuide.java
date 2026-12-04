@@ -45,8 +45,9 @@ final class ReportGuide {
     /** What a number measures, why its limit sits where it does, and what a flag may signal. */
     private record Words(String measures, String why, String mayMean) {}
 
-    private static final String WMC_MEASURES = "Every branch point (if, loop, case) in every method of the class, added"
-            + " up. A rough count of the paths someone has to keep in their head.";
+    private static final String WMC_MEASURES = "Each method counts 1, then 1 more for each branch point (if, loop,"
+            + " case) in it, added up over every method of the class. A rough count of the paths someone has to"
+            + " keep in their head.";
     private static final String TCC_MEASURES = "The share of method pairs in a class that use at least one field in"
             + " common. 1 means every method works on the same data; 0 means none do. Here lower is worse.";
     private static final String NESTING_MEASURES =

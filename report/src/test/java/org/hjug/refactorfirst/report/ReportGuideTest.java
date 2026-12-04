@@ -149,6 +149,20 @@ class ReportGuideTest {
         }
     }
 
+    @DisplayName("Weighted method count: each method counts 1, then 1 more for each branch point")
+    @Test
+    void weightedMethodCount_saysEachMethodStartsAtOne() {
+        // Given: a class of methods with no branches still has a WMC of one per method
+        List<ReportGuide.LimitRow> rows = ReportGuide.limitRows();
+
+        // Then: every row for WMC says so, not only that branch points are added up
+        for (String id : List.of("LIMIT_GOD_WMC", "LIMIT_DATA_CLASS_WMC", "LIMIT_BRAIN_CLASS_WMC")) {
+            String measures = row(rows, id).measures();
+            assertTrue(measures.contains("Each method counts 1"), id + ": " + measures);
+            assertTrue(measures.contains("1 more for each branch point"), id + ": " + measures);
+        }
+    }
+
     private static ReportGuide.LimitRow row(List<ReportGuide.LimitRow> rows, String id) {
         return rows.stream().filter(r -> r.id().equals(id)).findFirst().orElseThrow(() -> new AssertionError(id));
     }

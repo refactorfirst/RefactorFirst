@@ -303,7 +303,8 @@ h2#FINDINGS_SUMMARY {
 
 .rf-kinds {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+    /* min(): on a phone narrower than one track, the one column shrinks to fit. */
+    grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
     gap: 0.5rem 1rem;
     list-style: none;
     margin: 0;
@@ -313,6 +314,19 @@ h2#FINDINGS_SUMMARY {
 .rf-kinds li {
     margin: 0;
     white-space: nowrap;
+}
+
+/* On a phone the count moves under its tag, whole, and a long tag breaks onto a
+   second line, rather than run out of the box. */
+@media (max-width: 30rem) {
+    .rf-kinds li,
+    .rf-kinds .rf-tag {
+        white-space: normal;
+    }
+
+    .rf-kinds .rf-count {
+        white-space: nowrap;
+    }
 }
 
 /* A tag: the kind's colour on the outline, the shape and the icon; the word

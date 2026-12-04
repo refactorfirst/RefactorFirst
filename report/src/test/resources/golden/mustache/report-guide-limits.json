@@ -39,7 +39,7 @@
   "hasIcon" : true,
   "normal" : "under 47",
   "better" : "lower",
-  "measures" : "Every branch point (if, loop, case) in every method of the class, added up. A rough count of the paths someone has to keep in their head.",
+  "measures" : "Each method counts 1, then 1 more for each branch point (if, loop, case) in it, added up over every method of the class. A rough count of the paths someone has to keep in their head.",
   "flaggedWhen" : "Flagged when it is 47 or more.",
   "why" : "The source names three levels for this measure: average, high and very high. A class is only flagged at the top one, so an ordinary large class is left alone.",
   "mayMean" : "The class is doing several jobs at once. A change to one job risks breaking another, and it is hard to test in pieces."
@@ -69,7 +69,7 @@
   "hasIcon" : true,
   "normal" : "counts when under 47",
   "better" : "neither",
-  "measures" : "Every branch point (if, loop, case) in every method of the class, added up. A rough count of the paths someone has to keep in their head.",
+  "measures" : "Each method counts 1, then 1 more for each branch point (if, loop, case) in it, added up over every method of the class. A rough count of the paths someone has to keep in their head.",
   "flaggedWhen" : "Part of the finding when it is under 47; on its own it does not make one.",
   "why" : "A Data Class holds data, so it is simple. The rule has two branches: a few more exposed values than normal with complexity below the high level, or many more below the very high level. The table gives the looser limit, the one every Data Class is under.",
   "mayMean" : "Nothing on its own: low complexity is good. Here it shows the class holds data and leaves the work on that data to other classes."
@@ -144,7 +144,7 @@
   "hasIcon" : true,
   "normal" : "under 47",
   "better" : "lower",
-  "measures" : "Every branch point (if, loop, case) in every method of the class, added up. A rough count of the paths someone has to keep in their head.",
+  "measures" : "Each method counts 1, then 1 more for each branch point (if, loop, case) in it, added up over every method of the class. A rough count of the paths someone has to keep in their head.",
   "flaggedWhen" : "Flagged when it is 47 or more.",
   "why" : "The source's very high level, the same as for a God Class. A class with only one Brain Method must reach twice this.",
   "mayMean" : "The class's logic is too much to follow as a whole. Most of it sits in its Brain Methods."
