@@ -20,9 +20,6 @@ public final class ProjectLabel {
     /** What Maven calls the project when a goal is run in a folder with no pom.xml. */
     static final String MAVEN_STUB_NAME = "Maven Stub Project (No POM)";
 
-    /** The version Maven gives that stand-in project. */
-    static final String MAVEN_STUB_VERSION = "1";
-
     private final String name;
     private final String version;
 
@@ -33,14 +30,14 @@ public final class ProjectLabel {
 
     /**
      * @param givenName the name from the pom.xml or the command line; may be missing
-     * @param givenVersion the version from the pom.xml or the command line; may be missing
+     * @param givenVersion the version from the pom.xml or the command line; may be missing. The Maven goals
+     *     pass none when there is no pom.xml, so a version that arrives here was given
      * @param baseDir the analysed folder; the folder the command was started in when null
      */
     public static ProjectLabel of(String givenName, String givenVersion, File baseDir) {
         boolean mavenStandIn = givenName != null && MAVEN_STUB_NAME.equals(givenName.trim());
         String name = isGiven(givenName) && !mavenStandIn ? givenName : nameFromFolder(baseDir);
-        boolean noRealVersion = !isGiven(givenVersion) || (mavenStandIn && MAVEN_STUB_VERSION.equals(givenVersion));
-        return new ProjectLabel(name, noRealVersion ? "" : givenVersion);
+        return new ProjectLabel(name, isGiven(givenVersion) ? givenVersion : "");
     }
 
     public String name() {

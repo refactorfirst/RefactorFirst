@@ -20,13 +20,14 @@ import org.junit.jupiter.api.io.TempDir;
  */
 class ProjectNameInReportsTest {
 
+    /** With no pom.xml a goal passes Maven's stand-in name and no version (see PomVersion). */
     private static final String MAVEN_STUB = "Maven Stub Project (No POM)";
 
     @Test
     void htmlReport_noPom_showsTheSolutionNameAndNoVersion(@TempDir Path tempDir) throws Exception {
         File folder = dotnetFolder(tempDir);
 
-        String html = new HtmlReport().renderInteractivePage(false, 50, true, false, "", MAVEN_STUB, "1", folder);
+        String html = new HtmlReport().renderInteractivePage(false, 50, true, false, "", MAVEN_STUB, null, folder);
 
         assertTrue(html.contains("<title>Refactor First Report for Acme.Shop </title>"), titleOf(html));
         assertFalse(html.contains("Maven Stub Project"));
@@ -36,7 +37,7 @@ class ProjectNameInReportsTest {
     void simpleHtmlReport_noPom_showsTheSolutionNameAndNoVersion(@TempDir Path tempDir) throws Exception {
         File folder = dotnetFolder(tempDir);
 
-        String html = new SimpleHtmlReport().renderSimpleReport(false, 50, true, false, "", MAVEN_STUB, "1", folder);
+        String html = new SimpleHtmlReport().renderSimpleReport(false, 50, true, false, "", MAVEN_STUB, null, folder);
 
         assertTrue(html.contains("<title>Refactor First Report for Acme.Shop </title>"), titleOf(html));
         assertFalse(html.contains("Maven Stub Project"));
@@ -74,7 +75,7 @@ class ProjectNameInReportsTest {
         File folder = dotnetFolder(tempDir);
         Path out = tempDir.resolve("out");
 
-        new CsvReport().execute(false, MAVEN_STUB, "1", out.toString(), folder);
+        new CsvReport().execute(false, MAVEN_STUB, null, out.toString(), folder);
 
         Path csv = onlyFileIn(out);
         assertTrue(csv.getFileName().toString().startsWith("RefFirst_PAcme.Shop_PV_PD"), csv.toString());
@@ -101,9 +102,9 @@ class ProjectNameInReportsTest {
         File folder = javaGitFolder(tempDir, "acme-shop");
 
         RefactorFirstReportDTO viaBuilder =
-                new ReportModelBuilder().build(false, 50, true, false, "src/test", MAVEN_STUB, "1", folder);
+                new ReportModelBuilder().build(false, 50, true, false, "src/test", MAVEN_STUB, null, folder);
         RefactorFirstReportDTO viaJson =
-                new JsonGenerator().generateReportData(false, 50, true, false, "src/test", MAVEN_STUB, "1", folder);
+                new JsonGenerator().generateReportData(false, 50, true, false, "src/test", MAVEN_STUB, null, folder);
 
         assertEquals("acme-shop", viaBuilder.getProject().getName());
         assertEquals("", viaBuilder.getProject().getVersion());

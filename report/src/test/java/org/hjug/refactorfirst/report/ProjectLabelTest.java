@@ -99,7 +99,8 @@ class ProjectLabelTest {
 
     @Test
     void noPom_showsNoVersion(@TempDir Path tempDir) {
-        assertEquals("", ProjectLabel.of(MAVEN_STUB, "1", tempDir.toFile()).version());
+        // with no pom.xml the Maven goals pass the stand-in name and no version (PomVersion)
+        assertEquals("", ProjectLabel.of(MAVEN_STUB, null, tempDir.toFile()).version());
         assertEquals("", ProjectLabel.of(null, null, tempDir.toFile()).version());
         assertEquals("", ProjectLabel.of(null, " ", tempDir.toFile()).version());
     }
@@ -110,6 +111,8 @@ class ProjectLabelTest {
                 "2026.12",
                 ProjectLabel.of(MAVEN_STUB, "2026.12", tempDir.toFile()).version());
         assertEquals("7", ProjectLabel.of(null, "7", tempDir.toFile()).version());
+        // a version that arrives was given, so even "1" is kept
+        assertEquals("1", ProjectLabel.of(MAVEN_STUB, "1", tempDir.toFile()).version());
     }
 
     @Test
@@ -128,7 +131,7 @@ class ProjectLabelTest {
     @Test
     void askingTwiceGivesTheSameAnswer(@TempDir Path tempDir) throws Exception {
         Files.createFile(tempDir.resolve("Acme.sln"));
-        ProjectLabel first = ProjectLabel.of(MAVEN_STUB, "1", tempDir.toFile());
+        ProjectLabel first = ProjectLabel.of(MAVEN_STUB, null, tempDir.toFile());
 
         ProjectLabel second = ProjectLabel.of(first.name(), first.version(), tempDir.toFile());
 

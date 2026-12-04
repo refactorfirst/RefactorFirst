@@ -29,6 +29,15 @@ class PomVersionTest {
     }
 
     @Test
+    void noPomFileAtAll_handsOnOnlyAGivenVersion() {
+        MavenProject noFile = new MavenProject(new Model());
+        noFile.getModel().setVersion("1");
+
+        assertNull(PomVersion.of(null, noFile));
+        assertEquals("1", PomVersion.of("1", noFile));
+    }
+
+    @Test
     void aPom_handsOnItsVersion(@TempDir Path folder) throws Exception {
         assertEquals("2.3", PomVersion.of(null, withPom(folder, "2.3")));
     }
