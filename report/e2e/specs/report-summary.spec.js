@@ -234,6 +234,44 @@ for (const [name, reportPath] of PAGES) {
             expect(Math.abs(firstKinds.x - secondKinds.x)).toBeLessThan(1);
             expect(secondKinds.x).toBeGreaterThan(longName.x + longName.width);
         });
+
+        test('a line between classes keeps each class with its kinds, even when the kinds wrap', async ({ page }) => {
+            // Given three classes, the first with more kinds than fit on one line
+            await page.setViewportSize({ width: 700, height: 900 });
+            await page.goto(pathToFileURL(reportPath).href);
+            await page.evaluate(() => {
+                const kinds = (n) => Array.from({ length: n }, () => '<a class="rf-kind-label" href="#GOD"> Intensive Coupling</a>').join('');
+                const list = document.createElement('dl');
+                list.className = 'rf-named-list';
+                list.innerHTML =
+                    '<div><dt><strong>OrderLedger</strong> class</dt><dd>' + kinds(8) + '</dd></div>' +
+                    '<div><dt><strong>Cart</strong> class</dt><dd>' + kinds(2) + '</dd></div>' +
+                    '<div><dt><strong>Till</strong> class</dt><dd>' + kinds(1) + '</dd></div>';
+                const named = document.createElement('div');
+                named.className = 'rf-named';
+                named.appendChild(list);
+                document.querySelector('.rf-summary').appendChild(named);
+            });
+            const rows = await page.locator('.rf-named-list > div').all();
+            const lineAbove = (row) => row.evaluate((r) => {
+                const style = getComputedStyle(r);
+                return { width: parseFloat(style.borderTopWidth), style: style.borderTopStyle };
+            });
+
+            // Then the first class has no line above it, and each later class has one
+            expect((await lineAbove(rows[0])).width).toBe(0);
+            for (const row of rows.slice(1)) {
+                const line = await lineAbove(row);
+                expect(line.width).toBeGreaterThanOrEqual(1);
+                expect(line.style).toBe('solid');
+            }
+            // and the wrapped kinds of the first class end above the line under it, with room to spare
+            const firstKinds = await rows[0].locator('dd').boundingBox();
+            const firstKindLine = await rows[0].locator('a').first().boundingBox();
+            const secondRow = await rows[1].boundingBox();
+            expect(firstKinds.height).toBeGreaterThan(firstKindLine.height * 1.5);
+            expect(secondRow.y).toBeGreaterThanOrEqual(firstKinds.y + firstKinds.height + 4);
+        });
     });
 }
 

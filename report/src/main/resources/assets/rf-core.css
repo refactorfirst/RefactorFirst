@@ -514,18 +514,27 @@ h3.rf-kind-heading {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
     column-gap: 1.5rem;
-    row-gap: 0.6rem;
     align-items: baseline;
     margin: 0;
 }
 
 /* Each row stays a real box, so a screen reader keeps a class with its kinds;
-   subgrid keeps the names and the kinds in the list's two shared columns. */
+   subgrid keeps the names and the kinds in the list's two shared columns.
+   A line between classes keeps each class with its kinds when they wrap. */
 .rf-named-list > div {
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
     align-items: baseline;
+    padding: 0.6rem 0;
+}
+
+.rf-named-list > div:first-child {
+    padding-top: 0;
+}
+
+.rf-named-list > div + div {
+    border-top: 1px solid var(--border-color, #dde4ea);
 }
 
 .rf-named-list dt,

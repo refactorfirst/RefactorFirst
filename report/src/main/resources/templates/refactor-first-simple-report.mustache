@@ -78,8 +78,10 @@
         .rf-named { margin-top: 2.4rem; padding-top: 1.6rem; border-top: 1px solid #cccccc; }
         .rf-named h3 { margin: 0 0 0.9rem; font-size: 1.1rem; }
         .rf-named-count { margin: 0.9rem 0 0; font-size: 0.9rem; color: #555555; }
-        .rf-named-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 1.5rem; row-gap: 0.6rem; align-items: baseline; margin: 0; }
-        .rf-named-list > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; }
+        .rf-named-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 1.5rem; align-items: baseline; margin: 0; }
+        .rf-named-list > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; padding: 0.6rem 0; }
+        .rf-named-list > div:first-child { padding-top: 0; }
+        .rf-named-list > div + div { border-top: 1px solid #cccccc; }
         .rf-named-list dt, .rf-named-list dd { margin: 0; }
         .rf-named-list dt { color: #555555; }
         .rf-named-list dt strong { color: #1f2d3d; }
@@ -154,7 +156,7 @@
     </nav>
     <h2 id="FINDINGS_SUMMARY" class="rf-box-heading">Findings summary</h2>
     <div class="rf-summary rf-box">
-        <ul class="rf-counters"><li><span class="rf-counter-number">{{summary.classCount}}</span> <span class="rf-counter-label">classes analysed</span></li><li><span class="rf-counter-number">{{summary.packageCount}}</span> <span class="rf-counter-label">packages</span></li></ul>
+        <ul class="rf-counters"><li><span class="rf-counter-number">{{summary.classCount}}</span> <span class="rf-counter-label">classes analysed</span></li><li><span class="rf-counter-number">{{summary.packageCount}}</span> <span class="rf-counter-label">packages analysed</span></li></ul>
         {{#summary.hasKinds}}<ul class="rf-kinds">{{#summary.kinds}}<li><a class="rf-tag rf-kind-{{family}}" href="#{{anchorId}}" title="Go to {{target}}">{{#hasShape}}<svg class="rf-mark" width="16" height="16" aria-hidden="true" focusable="false"><use href="#rf-shape-{{shape}}"/></svg>{{/hasShape}}{{#hasIcon}}<svg class="rf-mark" width="16" height="16" aria-hidden="true" focusable="false"><use href="#rf-icon-{{icon}}"/></svg>{{/hasIcon}} {{name}} <span aria-hidden="true">&#8595;</span></a> {{countText}}</li>{{/summary.kinds}}</ul>{{/summary.hasKinds}}
         {{#namedInMore.hasClasses}}
         <div class="rf-named">

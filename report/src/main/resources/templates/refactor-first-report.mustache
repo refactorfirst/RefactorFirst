@@ -197,7 +197,7 @@
         <!-- Findings summary: facts about the whole codebase; one tag per kind of problem found. -->
         <h2 id="FINDINGS_SUMMARY" class="rf-box-heading">Findings summary</h2>
         <div class="rf-summary rf-box">
-            <ul class="rf-counters"><li><span class="rf-counter-number">{{summary.classCount}}</span> <span class="rf-counter-label">classes analysed</span></li><li><span class="rf-counter-number">{{summary.packageCount}}</span> <span class="rf-counter-label">packages</span></li></ul>
+            <ul class="rf-counters"><li><span class="rf-counter-number">{{summary.classCount}}</span> <span class="rf-counter-label">classes analysed</span></li><li><span class="rf-counter-number">{{summary.packageCount}}</span> <span class="rf-counter-label">packages analysed</span></li></ul>
             {{#summary.hasKinds}}
             <ul class="rf-kinds">
                 {{#summary.kinds}}<li><a class="rf-tag rf-kind-{{family}}" href="#{{anchorId}}" title="Go to {{target}}">{{#hasShape}}<svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-shape-{{shape}}"/></svg>{{/hasShape}}{{#hasIcon}}<svg class="rf-mark" aria-hidden="true" focusable="false"><use href="#rf-icon-{{icon}}"/></svg>{{/hasIcon}} {{name}} <span aria-hidden="true">&#8595;</span></a> <span class="rf-count">{{countText}}</span></li>{{/summary.kinds}}

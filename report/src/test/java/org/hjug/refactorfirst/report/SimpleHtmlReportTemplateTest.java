@@ -451,7 +451,7 @@ class SimpleHtmlReportTemplateTest {
                 "the summary heading above its box");
         assertTrue(
                 html.contains(InteractiveTemplateTest.counter(10, "classes analysed"))
-                        && html.contains(InteractiveTemplateTest.counter(0, "packages")),
+                        && html.contains(InteractiveTemplateTest.counter(0, "packages analysed")),
                 "counters");
         // each tag leads to a section that exists on this page
         java.util.regex.Matcher tags = java.util.regex.Pattern.compile(

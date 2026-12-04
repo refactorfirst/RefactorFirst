@@ -167,7 +167,9 @@ class InteractiveTemplateTest {
         assertTrue(indexHeading > premise && index > indexHeading, "the index heading sits above its box");
         assertTrue(
                 summary > index && summaryBox > summary && summaryBox < classMap, "the summary heading above its box");
-        assertTrue(html.contains(counter(10, "classes analysed")) && html.contains(counter(0, "packages")), "counters");
+        assertTrue(
+                html.contains(counter(10, "classes analysed")) && html.contains(counter(0, "packages analysed")),
+                "counters");
         assertTrue(html.indexOf(counter(10, "classes analysed")) > summaryBox, "counters in the summary box");
         assertFalse(html.contains("Start here"), "no Start here heading");
     }
