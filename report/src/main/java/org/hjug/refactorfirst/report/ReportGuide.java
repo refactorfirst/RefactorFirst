@@ -152,8 +152,8 @@ final class ReportGuide {
             words(
                     DisharmonyTypes.BRAIN_METHOD,
                     "CYCLO",
-                    "The number of separate paths through a method: one, plus one for every if, loop, case and"
-                            + " similar decision.",
+                    "How many decisions a method makes: one, plus one for every if, loop, case and similar"
+                            + " decision. Each one is a branch that needs its own test.",
                     "The limit is the source's high level for an average method, rounded up. It is strict on its own,"
                             + " which is why a method must also be long, deeply nested and use many variables before"
                             + " it is flagged.",

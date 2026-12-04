@@ -163,6 +163,18 @@ class ReportGuideTest {
         }
     }
 
+    @DisplayName("Cyclomatic complexity: one plus each decision, never the number of paths")
+    @Test
+    void cyclomaticComplexity_countsDecisionsNotPaths() {
+        // Given: two ifs one after the other make four paths, but the number is three
+        String measures =
+                row(ReportGuide.limitRows(), "LIMIT_BRAIN_METHOD_CYCLO").measures();
+
+        // Then
+        assertTrue(measures.contains("one, plus one for every if, loop, case"), measures);
+        assertFalse(measures.contains("number of separate paths"), measures);
+    }
+
     private static ReportGuide.LimitRow row(List<ReportGuide.LimitRow> rows, String id) {
         return rows.stream().filter(r -> r.id().equals(id)).findFirst().orElseThrow(() -> new AssertionError(id));
     }

@@ -159,7 +159,7 @@
   "hasIcon" : true,
   "normal" : "under 4",
   "better" : "lower",
-  "measures" : "The number of separate paths through a method: one, plus one for every if, loop, case and similar decision.",
+  "measures" : "How many decisions a method makes: one, plus one for every if, loop, case and similar decision. Each one is a branch that needs its own test.",
   "flaggedWhen" : "Flagged when it is 4 or more.",
   "why" : "The limit is the source's high level for an average method, rounded up. It is strict on its own, which is why a method must also be long, deeply nested and use many variables before it is flagged.",
   "mayMean" : "Too many cases handled in one place. Each branch needs its own test, and they rarely all have one."
