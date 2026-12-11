@@ -86,7 +86,7 @@ final class InteractiveTemplateFixture {
                         .build()))
                 .build();
         DisharmonyTableDTO table = DisharmonyTableDTO.builder()
-                .headers(List.of("Class", "Priority"))
+                .headers(List.of("Class", "Priority", "Commit Count"))
                 .rows(List.of(DisharmonyTableRowDTO.builder()
                         .cells(List.of(
                                 DisharmonyTableCellDTO.builder()
@@ -96,6 +96,10 @@ final class InteractiveTemplateFixture {
                                         .build(),
                                 DisharmonyTableCellDTO.builder()
                                         .content("1")
+                                        .align("right")
+                                        .build(),
+                                DisharmonyTableCellDTO.builder()
+                                        .content("7")
                                         .align("right")
                                         .build()))
                         .build()))
@@ -110,6 +114,35 @@ final class InteractiveTemplateFixture {
                 .maxPriority(5)
                 .chart(chart)
                 .table(table)
+                .build();
+        // A method-level kind, so the summary shows both "N of N classes" and "N methods".
+        DisharmonySectionDTO envySection = DisharmonySectionDTO.builder()
+                .type("Feature Envy")
+                .anchorId("FEATURE_ENVY")
+                .title("Feature Envy")
+                .methodLevel(true)
+                .problem("Method is more interested in data in other classes than its own class.")
+                .solution("Move the method to the class whose data it uses.")
+                .maxPriority(1)
+                .table(DisharmonyTableDTO.builder()
+                        .headers(List.of("Class", "Method", "Priority"))
+                        .rows(List.of(DisharmonyTableRowDTO.builder()
+                                .cells(List.of(
+                                        DisharmonyTableCellDTO.builder()
+                                                .content("OrderLedger.java")
+                                                .path("src/main/java/com/example/shop/OrderLedger.java")
+                                                .align("left")
+                                                .build(),
+                                        DisharmonyTableCellDTO.builder()
+                                                .content("total()")
+                                                .align("left")
+                                                .build(),
+                                        DisharmonyTableCellDTO.builder()
+                                                .content("1")
+                                                .align("right")
+                                                .build()))
+                                .build()))
+                        .build())
                 .build();
 
         CycleSummaryDTO cycleSummary = CycleSummaryDTO.builder()
@@ -149,14 +182,39 @@ final class InteractiveTemplateFixture {
                         .hasRelationships(false)
                         .build())
                 .hasDisharmonies(true)
-                .disharmonies(List.of(section))
+                .disharmonies(List.of(section, envySection))
                 .classCycles(classCycles)
                 .build();
+    }
+
+    /**
+     * "Named in more than one section" for the fixture: OrderLedger is a God Class with Feature Envy in
+     * two of its methods. The page gets it from the report builder's findings, not from the DTO.
+     */
+    static Map<String, Object> namedInMore() {
+        return NamedInMore.view(rankedByAnchor());
+    }
+
+    /** The fixture's findings as the report builder holds them while a report is built. */
+    static Map<String, List<org.hjug.cbc.RankedDisharmony>> rankedByAnchor() {
+        Map<String, List<org.hjug.cbc.RankedDisharmony>> byAnchor = new java.util.LinkedHashMap<>();
+        String path = "src/main/java/com/example/shop/OrderLedger.java";
+        for (String[] finding :
+                new String[][] {{"GOD", null}, {"FEATURE_ENVY", "total()"}, {"FEATURE_ENVY", "post()"}}) {
+            org.hjug.metrics.DisharmonyInstance instance = new org.hjug.metrics.DisharmonyInstance(
+                    finding[0], "com.example.shop.OrderLedger", path, "com.example.shop", finding[1], List.of());
+            instance.setOverallRank(1);
+            byAnchor.computeIfAbsent(finding[0], a -> new java.util.ArrayList<>())
+                    .add(new org.hjug.cbc.RankedDisharmony(
+                            instance, new org.hjug.git.ScmLogInfo(path, "OrderLedger", 0, 0, 7)));
+        }
+        return byAnchor;
     }
 
     /** Translates the fixture DTO into the view model, plus the pipeline-provided rf-data payload. */
     static Map<String, Object> viewModel() {
         Map<String, Object> view = new ViewModelFactory().createViewModel(reportDto());
+        view.put("namedInMore", namedInMore());
         // The rf-data JSON block is pipeline-provided; the fixture pins an inert payload.
         view.put("rfDataBlock", "{\"project\":{\"name\":\"TestProject\"},\"graphs\":{\"classGraph\":\"digraph {}\"}}");
         return view;

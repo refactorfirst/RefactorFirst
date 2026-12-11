@@ -46,10 +46,11 @@ public class RefactorFirstMavenReport extends AbstractMavenReport {
     @Parameter(property = "testSourceDirectory")
     private String testSourceDirectory;
 
-    @Parameter(defaultValue = "${project.name}")
+    @Parameter(property = "projectName", defaultValue = "${project.name}")
     private String projectName;
 
-    @Parameter(defaultValue = "${project.version}")
+    /** Given on the command line; without it the goal takes the pom.xml's version (see {@link PomVersion}). */
+    @Parameter(property = "projectVersion")
     private String projectVersion;
 
     public String getOutputName() {
@@ -94,7 +95,7 @@ public class RefactorFirstMavenReport extends AbstractMavenReport {
                 excludeTests,
                 testSourceDirectory,
                 projectName,
-                projectVersion,
+                PomVersion.of(projectVersion, project),
                 project.getBasedir());
 
         ReportWriter.writeReportToDisk(getReportOutputDirectory().getAbsolutePath(), getOutputName() + ".html", report);

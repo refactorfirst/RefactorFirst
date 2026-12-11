@@ -18,6 +18,10 @@ public class CsvReport {
 
     public void execute(
             boolean showDetails, String projectName, String projectVersion, String outputDirectory, File baseDir) {
+        ProjectLabel label = ProjectLabel.of(projectName, projectVersion, baseDir);
+        projectName = label.name();
+        projectVersion = label.version();
+
         StringBuilder fileNameSB = new StringBuilder();
         String publishedDate = createFileDateTimeFormatter().format(Instant.now());
 
@@ -31,10 +35,6 @@ public class CsvReport {
                 .append(publishedDate)
                 .append(".csv");
         String filename = fileNameSB.toString();
-
-        if (Objects.equals(projectName, "Maven Stub Project (No POM)")) {
-            projectName = new File(Path.of("").toAbsolutePath().toString()).getName();
-        }
 
         log.info("Generating {} for {} - {} date: {}", filename, projectName, projectVersion, publishedDate);
 

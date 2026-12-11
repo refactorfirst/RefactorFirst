@@ -68,6 +68,7 @@ public class ViewModelFactory {
                     row.put("targetMarked", relationship.isTargetMarked());
                     row.put("weight", relationship.getWeight());
                     row.put("priority", relationship.getPriority());
+                    flag(row, relationship.getPriority());
                     row.put("cycleCount", relationship.getCycleCount());
                     row.put("effortRank", relationship.getEffortRank());
                     row.put("alsoRemovesPackageRelationship", relationship.isAlsoRemovesPackageRelationship());
@@ -116,6 +117,7 @@ public class ViewModelFactory {
                     row.put("targetMarked", relationship.isTargetMarked());
                     row.put("weight", relationship.getWeight());
                     row.put("priority", relationship.getPriority());
+                    flag(row, relationship.getPriority());
                     row.put("cycleCount", relationship.getCycleCount());
                     row.put("effortRank", relationship.getEffortRank());
                     List<Map<String, Object>> brokenClassRelationships = new ArrayList<>();
@@ -161,6 +163,13 @@ public class ViewModelFactory {
                 disharmony.put("problem", section.getProblem());
                 disharmony.put("solution", section.getSolution());
                 disharmony.put("maxPriority", section.getMaxPriority());
+                // The kind's colour, shape and icon, drawn in front of its section heading.
+                KindStyle style = KindStyle.of(section.getAnchorId(), section.isMethodLevel());
+                disharmony.put("family", style.family());
+                disharmony.put("shape", style.shape());
+                disharmony.put("icon", style.icon());
+                disharmony.put("hasShape", style.hasShape());
+                disharmony.put("hasIcon", style.hasIcon());
 
                 DisharmonyChartDTO chart = section.getChart();
                 Map<String, Object> chartView = new LinkedHashMap<>();
@@ -196,16 +205,33 @@ public class ViewModelFactory {
                         table != null && table.getHeaders() != null ? table.getHeaders() : new ArrayList<>());
                 List<Map<String, Object>> rows = new ArrayList<>();
                 if (table != null && table.getRows() != null) {
+                    // The flags on priority 1 to 3 and the colour on Commit Count are worked out here
+                    // only, so refactor-first.json and the rf-data block never carry them.
+                    List<String> headers = table.getHeaders() != null ? table.getHeaders() : List.of();
+                    int priorityColumn = headers.indexOf("Priority");
+                    int commitColumn = headers.indexOf("Commit Count");
+                    // With fewer than three rows there is nothing to compare, so the counts stay plain.
+                    int highestCount = table.getRows().size() < FEWEST_ROWS_TO_COMPARE
+                            ? 0
+                            : highestNumber(table.getRows(), commitColumn);
                     for (DisharmonyTableRowDTO row : table.getRows()) {
                         Map<String, Object> rowView = new LinkedHashMap<>();
                         List<Map<String, Object>> cells = new ArrayList<>();
                         if (row.getCells() != null) {
-                            for (org.hjug.refactorfirst.report.model.DisharmonyTableCellDTO cell : row.getCells()) {
+                            for (int column = 0; column < row.getCells().size(); column++) {
+                                org.hjug.refactorfirst.report.model.DisharmonyTableCellDTO cell =
+                                        row.getCells().get(column);
                                 Map<String, Object> cellView = new LinkedHashMap<>();
                                 cellView.put("content", cell.getContent());
                                 cellView.put("align", cell.getAlign());
                                 cellView.put("path", cell.getPath());
                                 cellView.put("sourceUrl", ReportModelBuilder.sourceUrl(repoUrl, cell.getPath()));
+                                if (column == priorityColumn) {
+                                    flag(cellView, number(cell.getContent()));
+                                }
+                                if (column == commitColumn) {
+                                    countColour(cellView, number(cell.getContent()), highestCount);
+                                }
                                 cells.add(cellView);
                             }
                         }
@@ -274,6 +300,145 @@ public class ViewModelFactory {
         view.put("hasDisharmonies", report.isHasDisharmonies());
         view.put("disharmonies", disharmonies);
         view.put("classCycles", classCycles);
+        // Set here only, never written to refactor-first.json: the template draws the index, the findings
+        // summary, "What things mean" and the kind marks only when it is set, so a page the viewer draws
+        // from the JSON leaves them out cleanly.
+        view.put(
+                "hasPageParts",
+                report.getProject() != null && report.getProject().isHasAnyDisharmony());
+        view.put("summary", summary(report));
+        Map<String, Object> guide = new LinkedHashMap<>();
+        guide.put("limits", ReportGuide.limitsView());
+        view.put("guide", guide);
         return view;
+    }
+
+    /** A findings table needs at least this many rows before its Commit Counts are coloured. */
+    static final int FEWEST_ROWS_TO_COMPARE = 3;
+
+    /** Priority 1, 2 and 3 carry a flag in front of the number: red, orange, yellow. */
+    static void flag(Map<String, Object> view, int priority) {
+        if (priority >= 1 && priority <= 3) {
+            view.put("hasFlag", true);
+            view.put("flagLevel", String.valueOf(priority));
+        }
+    }
+
+    /**
+     * Commit Count in red when it is at least two thirds of the highest count in its table, orange
+     * when at least one third; a table where no file has a commit colours nothing.
+     */
+    static void countColour(Map<String, Object> view, int count, int highestCount) {
+        if (highestCount <= 0 || count <= 0) {
+            return;
+        }
+        if (3L * count >= 2L * highestCount) {
+            view.put("countFar", true);
+        } else if (3L * count >= highestCount) {
+            view.put("countNear", true);
+        }
+    }
+
+    private static int highestNumber(List<DisharmonyTableRowDTO> rows, int column) {
+        int highest = 0;
+        if (column < 0) {
+            return highest;
+        }
+        for (DisharmonyTableRowDTO row : rows) {
+            if (row.getCells() != null && column < row.getCells().size()) {
+                highest = Math.max(highest, number(row.getCells().get(column).getContent()));
+            }
+        }
+        return highest;
+    }
+
+    /** A cell's whole number, or 0 when it holds none. */
+    private static int number(String content) {
+        if (content == null || !content.matches("\\d{1,9}")) {
+            return 0;
+        }
+        return Integer.parseInt(content);
+    }
+
+    /**
+     * The "Findings summary": how many classes and packages were analysed, and one entry per kind of
+     * problem that has a finding, cycles first, then the findings sections in the report's order. Worked out
+     * from the report DTO alone; nothing here is written into the JSON outputs.
+     */
+    static Map<String, Object> summary(RefactorFirstReportDTO report) {
+        int classCount = report.getClassMap() == null ? 0 : report.getClassMap().getClassCount();
+        int packageCount =
+                report.getPackageMap() == null ? 0 : report.getPackageMap().getClassCount();
+        List<Map<String, Object>> kinds = new ArrayList<>();
+
+        if (report.getClassCycles() != null
+                && report.getClassCycles().isHasCycles()
+                && report.getClassCycles().getSummary() != null
+                && !report.getClassCycles().getSummary().isEmpty()) {
+            kinds.add(kind(
+                    "CYCLES",
+                    "Class cycles",
+                    "Class Cycles",
+                    false,
+                    counted(report.getClassCycles().getSummary().size(), "cycle")));
+        }
+        if (report.getPackageRelationshipsToRemove() != null
+                && report.getPackageRelationshipsToRemove().isHasRelationships()
+                && report.getPackageRelationshipsToRemove().getCycleCount() > 0) {
+            kinds.add(kind(
+                    "PACKAGEEDGES",
+                    "Package cycles",
+                    "Package Relationship Removal Priority",
+                    false,
+                    counted(report.getPackageRelationshipsToRemove().getCycleCount(), "cycle")));
+        }
+        if (report.getDisharmonies() != null) {
+            for (DisharmonySectionDTO section : report.getDisharmonies()) {
+                int findings = section.getTable() == null || section.getTable().getRows() == null
+                        ? 0
+                        : section.getTable().getRows().size();
+                if (findings == 0) {
+                    continue;
+                }
+                String countText = section.isMethodLevel()
+                        ? counted(findings, "method")
+                        : findings + " of " + classCount + " classes";
+                kinds.add(kind(
+                        section.getAnchorId(),
+                        section.getType(),
+                        section.getTitle(),
+                        section.isMethodLevel(),
+                        countText));
+            }
+        }
+
+        Map<String, Object> summary = new LinkedHashMap<>();
+        summary.put("classCount", classCount);
+        summary.put("packageCount", packageCount);
+        summary.put("hasKinds", !kinds.isEmpty());
+        summary.put("kinds", kinds);
+        return summary;
+    }
+
+    /** One kind: its tag, its count, and the heading of the section its tag goes to. */
+    private static Map<String, Object> kind(
+            String anchorId, String name, String target, boolean methodLevel, String countText) {
+        KindStyle style = KindStyle.of(anchorId, methodLevel);
+        Map<String, Object> kind = new LinkedHashMap<>();
+        kind.put("anchorId", anchorId);
+        kind.put("name", name);
+        kind.put("family", style.family());
+        kind.put("shape", style.shape());
+        kind.put("icon", style.icon());
+        kind.put("hasShape", style.hasShape());
+        kind.put("hasIcon", style.hasIcon());
+        kind.put("countText", countText);
+        kind.put("target", target);
+        return kind;
+    }
+
+    /** "1 cycle", "8 cycles". */
+    private static String counted(int count, String noun) {
+        return count + " " + noun + (count == 1 ? "" : "s");
     }
 }

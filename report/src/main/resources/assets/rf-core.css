@@ -142,3 +142,505 @@ main {
 .rf-report nav ul li:focus-within ul {
     display: block;
 }
+
+/* Top of the page: premise line, the index "In this report" and the findings
+   summary. A box is a plain card; colour sits only on the tags' marks. */
+.rf-premise {
+    max-width: 60rem;
+    margin: 2rem auto 1.25rem;
+    text-align: center;
+}
+
+/* The tool's premise, read as the project's slogan. */
+.rf-slogan {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 1.6rem;
+    font-weight: bold;
+    letter-spacing: -0.01em;
+    color: var(--slogan-color, var(--text-color));
+}
+
+/* The headings of the index and the summary sit above their boxes, centred
+   like the section headings. */
+.rf-box-heading {
+    margin: 1.5rem 0 0.5rem;
+    font-size: 1.5rem;
+    text-align: center;
+}
+
+/* The report proper starts at the findings summary: clear room under the index. */
+h2#FINDINGS_SUMMARY {
+    margin-top: 3.75rem;
+}
+
+/* Clear room between the findings summary and the Class Map under it. */
+.rf-summary.rf-box {
+    padding: 1.25rem 1.5rem 1.6rem;
+    margin-bottom: 3.5rem;
+}
+
+.rf-box,
+.rf-report nav.rf-index {
+    box-sizing: border-box;
+    max-width: 70rem;
+    margin: 0.75rem auto;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid var(--border-color, #dde4ea);
+    border-radius: 8px;
+    background: var(--bg-color, #ffffff);
+    text-align: left;
+}
+
+.rf-box h2,
+.rf-index h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.25rem;
+}
+
+/* mvp.css folds any nav ul li ul into a hover dropdown and lays nav out as a
+   bar; the index is a plain outline that is always open. */
+.rf-report nav.rf-index {
+    display: block;
+    padding: 0.75rem 1.25rem;
+    margin: 0.75rem auto;
+    font-weight: normal;
+}
+
+.rf-report nav.rf-index ul,
+.rf-report nav.rf-index ul li ul {
+    display: block;
+    position: static;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    white-space: normal;
+    width: auto;
+    z-index: auto;
+}
+
+.rf-report nav.rf-index ul li {
+    display: block;
+    position: static;
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+}
+
+.rf-report nav.rf-index ul li ul {
+    padding-left: 1.75rem;
+}
+
+/* Three columns of groups, so the findings summary still shows on the first
+   screen; a group never splits across two columns. */
+.rf-report nav.rf-index > ul {
+    columns: 3 16rem;
+    column-gap: 2rem;
+}
+
+.rf-report nav.rf-index > ul > li {
+    break-inside: avoid;
+    margin-bottom: 0.4rem;
+}
+
+/* mvp.css shows nested nav links as blocks; here "2D and 3D" follows its link. */
+.rf-report nav.rf-index a {
+    display: inline;
+}
+
+.rf-report nav.rf-index ul li ul a {
+    font-weight: normal;
+}
+
+.rf-report nav.rf-index ul li ul::before {
+    content: none;
+}
+
+/* Classes and packages analysed, as counters: a big number, a small label. */
+.rf-counters {
+    display: flex;
+    justify-content: center;
+    gap: 4rem;
+    list-style: none;
+    margin: 0.25rem 0 1.5rem;
+    padding: 0;
+    text-align: center;
+}
+
+.rf-counters li {
+    margin: 0;
+}
+
+.rf-counter-number {
+    display: block;
+    font-size: 2.25rem;
+    font-weight: bold;
+    line-height: 1.1;
+    color: var(--text-color, #1f2d3d);
+}
+
+.rf-counter-label {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--muted-color, #5c6b7a);
+}
+
+/* Each map's 3D and 2D buttons side by side, with a gap. */
+.rf-map-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+    margin: 0.75rem auto;
+}
+
+.rf-map-buttons button {
+    margin: 0;
+}
+
+.rf-kinds {
+    display: grid;
+    /* min(): on a phone narrower than one track, the one column shrinks to fit. */
+    grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+    gap: 0.5rem 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.rf-kinds li {
+    margin: 0;
+}
+
+/* The tag and the count each stay whole. When the two do not fit side by side in
+   their column, the count moves under its tag rather than run into the next column. */
+.rf-kinds .rf-tag,
+.rf-kinds .rf-count {
+    white-space: nowrap;
+}
+
+/* On a phone a long tag breaks onto a second line, rather than run out of the box. */
+@media (max-width: 30rem) {
+    .rf-kinds .rf-tag {
+        white-space: normal;
+    }
+}
+
+/* A tag: the kind's colour on the outline, the shape and the icon; the word
+   stays ordinary text. */
+.rf-kind-cycle { --kind: var(--kind-cycle); }
+.rf-kind-god-class { --kind: var(--kind-god-class); }
+.rf-kind-brain-class { --kind: var(--kind-brain-class); }
+.rf-kind-brain-method { --kind: var(--kind-brain-method); }
+.rf-kind-feature-envy { --kind: var(--kind-feature-envy); }
+.rf-kind-coupling { --kind: var(--kind-coupling); }
+.rf-kind-other-smell { --kind: var(--kind-other-smell); }
+
+.rf-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.1rem 0.6rem;
+    border: 2px solid var(--kind, var(--text-color));
+    border-radius: 999px;
+    color: var(--text-color, #1f2d3d);
+    font-weight: bold;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* A summary tag is a link: hovering or focusing it fills it lightly with its
+   kind's colour and thickens its outline. The word stays ordinary text. */
+a.rf-tag {
+    cursor: pointer;
+}
+
+a.rf-tag:hover,
+a.rf-tag:focus-visible {
+    background: color-mix(in srgb, var(--kind) 14%, transparent);
+    box-shadow: inset 0 0 0 1px var(--kind);
+    text-decoration: none;
+}
+
+.rf-label {
+    color: var(--text-color, #1f2d3d);
+}
+
+.rf-mark {
+    width: 1em;
+    height: 1em;
+    flex: none;
+    color: var(--kind, currentColor);
+}
+
+/* A section heading shows its kind's shape and icon in front of its words,
+   with no box: a heading is a label, not a link. The marks are hidden from
+   screen readers, so the heading reads as its words. */
+.rf-heading-marks {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-right: 0.5rem;
+    vertical-align: -0.1em;
+}
+
+.rf-heading-marks .rf-mark {
+    width: 0.85em;
+    height: 0.85em;
+}
+
+/* The class or method sign sits after the words, with the same gap. */
+.rf-heading-sign {
+    margin: 0 0 0 0.5rem;
+}
+
+/* A kind's heading is a step bigger than the other h3 headings, and still
+   below the section headings (h2), so the order of importance reads. */
+h3.rf-kind-heading {
+    font-size: 1.4rem;
+}
+
+/* The sprite only holds symbols; it takes no space. */
+.rf-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+/* The magnet's two cut lines take the page colour, so they read in both themes. */
+.rf-magnet-gap {
+    stroke: var(--bg-color, #ffffff);
+}
+
+/* Every section ends with a way back to the index. */
+.rf-back-top {
+    text-align: center;
+    margin: 0.75rem 0;
+}
+
+/* What things mean, at the bottom: the tags as labels with one line each, the
+   key, the two tables and the longer explanations folded under the limits. */
+.rf-meaning h3 {
+    margin: 1rem 0 0.5rem;
+    text-align: left;
+}
+
+/* The tags as one list: each tag on the left, its meaning on one line beside
+   it. The tag column is as wide as the widest tag, so every meaning starts at
+   one edge; a tag and its meaning are centred on each other. */
+.rf-meaning-tags {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 1.1rem;
+    row-gap: 0.6rem;
+    align-items: center;
+    margin: 0;
+}
+
+.rf-meaning-tags > div {
+    display: contents;
+}
+
+.rf-meaning-tags dt,
+.rf-meaning-tags dd {
+    margin: 0;
+}
+
+.rf-meaning-tags dt {
+    grid-column: 1;
+}
+
+.rf-meaning-tags dd {
+    grid-column: 2;
+}
+
+/* The class and method key opens the tags group, above the list, in the
+   ordinary text colour; the note on the summary's links closes it, small. */
+.rf-meaning-key {
+    margin: 0 0 0.9rem;
+    font-size: 1.15rem;
+}
+
+.rf-meaning-key .rf-mark {
+    width: 1.2em;
+    height: 1.2em;
+    vertical-align: -0.2em;
+}
+
+/* The flags on priority 1, 2 and 3: a drawing in front of the number, with no text, so the
+   table script still sorts, filters and copies the number. */
+.rf-flag {
+    width: 1em;
+    height: 1em;
+    margin-right: 0.3em;
+    vertical-align: -0.15em;
+}
+
+.rf-flag-1 {
+    color: var(--flag-1, #e53935);
+}
+
+.rf-flag-2 {
+    color: var(--flag-2, #fb8c00);
+}
+
+.rf-flag-3 {
+    color: var(--flag-3, #fdd835);
+}
+
+/* Commit Count in red and orange: only the number. */
+.rf-limit-far {
+    color: var(--limit-far, #c62828);
+    font-weight: bold;
+}
+
+.rf-limit-near {
+    color: var(--limit-near, #b45309);
+    font-weight: bold;
+}
+
+/* Named in more than one section: the second part of the findings summary, each class on the
+   left and the kinds it is named under beside it, each kind a link to its section; how many
+   there are sits under the list, in small type. */
+.rf-named {
+    margin-top: 2.4rem;
+    padding-top: 1.6rem;
+    border-top: 1px solid var(--border-color, #dde4ea);
+}
+
+.rf-report .rf-named h3 {
+    margin: 0 0 0.9rem;
+    font-size: 1.1rem;
+    text-align: left;
+}
+
+.rf-named-count {
+    margin: 0.9rem 0 0;
+    font-size: 0.9rem;
+    color: var(--muted-color, #5c6b7a);
+}
+
+.rf-named-list {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 1.5rem;
+    align-items: baseline;
+    margin: 0;
+}
+
+/* Each row stays a real box, so a screen reader keeps a class with its kinds;
+   subgrid keeps the names and the kinds in the list's two shared columns.
+   A line between classes keeps each class with its kinds when they wrap. */
+.rf-named-list > div {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+    padding: 0.6rem 0;
+}
+
+.rf-named-list > div:first-child {
+    padding-top: 0;
+}
+
+.rf-named-list > div + div {
+    border-top: 1px solid var(--border-color, #dde4ea);
+}
+
+.rf-named-list dt,
+.rf-named-list dd {
+    margin: 0;
+}
+
+.rf-named-list dt {
+    color: var(--muted-color, #5c6b7a);
+}
+
+.rf-named-list dt strong {
+    color: var(--text-color, #1f2d3d);
+}
+
+.rf-named-list dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.1rem;
+}
+
+.rf-named-list a.rf-kind-label {
+    color: inherit;
+    text-decoration: none;
+}
+
+.rf-named-list a.rf-kind-label:hover,
+.rf-named-list a.rf-kind-label:focus-visible {
+    text-decoration: underline;
+}
+
+@media (max-width: 40rem) {
+    .rf-named-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* A kind as a label, with no box: its shape and icon in its colour, the word in ordinary text. */
+.rf-kind-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    white-space: nowrap;
+}
+
+.rf-meaning-line {
+    margin: 0.75rem 0 0;
+}
+
+.rf-meaning-flags .rf-flag {
+    margin-right: 0.15em;
+}
+
+.rf-meaning-note {
+    margin: 0.9rem 0 0;
+    font-size: 0.9rem;
+    color: var(--muted-color, #5c6b7a);
+}
+
+/* mvp.css keeps table cells on one line and centred; these tables hold sentences. */
+.rf-report .rf-meaning-table {
+    margin: 0.5rem 0;
+    max-width: 100%;
+    white-space: normal;
+}
+
+.rf-report .rf-meaning-table td,
+.rf-report .rf-meaning-table th {
+    white-space: normal;
+    text-align: left;
+}
+
+.rf-report .rf-meaning-table th[scope="row"] {
+    white-space: nowrap;
+}
+
+.rf-more {
+    margin: 0.75rem 0;
+}
+
+.rf-more summary {
+    cursor: pointer;
+    color: var(--link-color, #2a6f97);
+    text-decoration: underline;
+}
+
+.rf-more p {
+    margin: 0.5rem 0;
+}
+
+/* A limit row reached from a link shows where the reader landed. */
+.rf-meaning-table tr:target,
+.rf-meaning-table th:target {
+    outline: 2px solid var(--brand-accent, #1f5273);
+}

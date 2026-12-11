@@ -122,6 +122,9 @@ test.describe('simple report', () => {
 
     test('populated report passes an axe-core scan with zero violations', async ({ page }) => {
         await openReport(page, KOTLIN_REPORT_PATH);
+        // The scan covers the report summary's parts too.
+        await expect(page.getByRole('heading', { name: 'Findings summary' })).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'What things mean' })).toBeVisible();
 
         await page.addScriptTag({ content: loadAxeSource() });
         const results = await page.evaluate(() => axe.run(document));
