@@ -203,7 +203,7 @@ class InteractiveTemplateTest {
             assertTrue(html.contains("<symbol id=\"" + uses.group(1) + "\""), "symbol for " + uses.group(1));
         }
         assertTrue(html.contains("<use href=\"#rf-shape-method\"/>"), "Feature Envy gets the diamond");
-        assertTrue(html.contains("<use href=\"#rf-icon-god\"/>"), "God Class gets its triangle");
+        assertTrue(html.contains("<use href=\"#rf-icon-eye\"/>"), "God Class gets the eye");
     }
 
     @DisplayName("Each map's 3D and 2D buttons sit side by side in one row")
@@ -345,11 +345,11 @@ class InteractiveTemplateTest {
         // Given / When
         String html = templateEngine.render(TEMPLATE_RESOURCE, InteractiveTemplateFixture.viewModel());
 
-        // Then: God Class has its triangle and no square
+        // Then: God Class has the eye left of its words and the square right of them, like Brain Class
         String god = headingAt(html, "<h3 id=\"GOD\"");
         assertTrue(god.contains("rf-kind-god-class"), god);
         assertTrue(god.contains("<span class=\"rf-heading-marks\" aria-hidden=\"true\">"), god);
-        assertTrue(god.contains("<use href=\"#rf-icon-god\"/>") && !god.contains("rf-shape-"), god);
+        assertEquals(List.of("rf-icon-eye", "rf-shape-class"), marksIn(god), god);
         // a method kind has the diamond and its icon
         String envy = headingAt(html, "<h3 id=\"FEATURE_ENVY\"");
         assertTrue(envy.contains("rf-kind-feature-envy"), envy);
@@ -629,15 +629,10 @@ class InteractiveTemplateTest {
         assertTrue(columns.contains("the weakest link first"), "then the weakest link");
         assertTrue(columns.contains("There is no normal number of cycles: the aim is none."), "no normal number");
         // each limit row's Finding carries its kind's shape and icon before the name, as a label
-        assertTrue(
-                html.contains(
-                        "<td><span class=\"rf-kind-label rf-kind-god-class\">"
-                                + "<svg class=\"rf-mark\""
-                                + (html.contains("width=\"16\" height=\"16\" aria")
-                                        ? " width=\"16\" height=\"16\""
-                                        : "")
-                                + " aria-hidden=\"true\" focusable=\"false\"><use href=\"#rf-icon-god\"/></svg> God Class</span></td>"),
-                "God Class row");
+        String godRow = html.substring(html.indexOf("<td><span class=\"rf-kind-label rf-kind-god-class\">"));
+        godRow = godRow.substring(0, godRow.indexOf("</td>"));
+        assertEquals(List.of("rf-shape-class", "rf-icon-eye"), marksIn(godRow), godRow);
+        assertTrue(godRow.endsWith("</svg> God Class</span>"), godRow);
         String envyRow = html.substring(html.indexOf("id=\"LIMIT_FEATURE_ENVY_"));
         envyRow = envyRow.substring(0, envyRow.indexOf("</tr>"));
         assertTrue(
@@ -677,6 +672,74 @@ class InteractiveTemplateTest {
         }
         assertTrue(tags.contains("a class") && tags.contains("a method"), "the key");
         assertEquals(1, tags.split(" a method</span>", -1).length - 1, "the key appears once");
+    }
+
+    @DisplayName("God Class draws its square and the eye everywhere, and no triangle is left")
+    @Test
+    void givenFixture_whenRendered_thenGodClassDrawsItsSquareAndTheEyeAndNoTriangle() throws Exception {
+        // Given / When
+        String html = templateEngine.render(TEMPLATE_RESOURCE, InteractiveTemplateFixture.viewModel());
+
+        // Then
+        assertGodClassMarks(html);
+    }
+
+    /**
+     * God Class on either page: the square of a kind found in classes, then the eye, wherever the kind
+     * is drawn as a tag or a label; the eye is an outline like the brain and the data store; and the
+     * sprite holds no triangle.
+     */
+    static void assertGodClassMarks(String html) {
+        List<String> squareThenEye = List.of("rf-shape-class", "rf-icon-eye");
+        // the tag in the findings summary
+        assertEquals(
+                squareThenEye, marksIn(segment(html, "<a class=\"rf-tag rf-kind-god-class\"", "</a>")), "summary tag");
+        // the label in Named in more than one section
+        assertEquals(
+                squareThenEye,
+                marksIn(segment(html, "<a class=\"rf-kind-label rf-kind-god-class\"", "</a>")),
+                "named in more");
+        // the row in The tags
+        String tagsRow = segment(html, "<dt><span class=\"rf-tag rf-kind-god-class\">", "</dt>");
+        assertEquals(squareThenEye, marksIn(tagsRow), tagsRow);
+        assertTrue(tagsRow.endsWith("</svg> God Class</span></dt>"), tagsRow);
+        // every God Class row of the limits table
+        Matcher rows = Pattern.compile("<span class=\"rf-kind-label rf-kind-god-class\">(.*?)</span>")
+                .matcher(html);
+        int rowCount = 0;
+        while (rows.find()) {
+            rowCount++;
+            assertEquals(squareThenEye, marksIn(rows.group(1)), rows.group());
+        }
+        assertEquals(3, rowCount, "the three God Class limits");
+        // the eye: one symbol, drawn as an outline in the line style of the brain and the data store
+        String eye = segment(html, "<symbol id=\"rf-icon-eye\"", "</symbol>");
+        assertTrue(eye.contains("fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\""), eye);
+        assertFalse(eye.contains("fill=\"currentColor\""), eye);
+        // no triangle left: neither the old symbol nor its path
+        String sprite = segment(html, "<svg class=\"rf-sprite\"", "</svg>");
+        assertFalse(sprite.contains("rf-icon-god"), sprite);
+        assertFalse(sprite.contains("M12 3 L22 21 H2 Z"), sprite);
+        assertFalse(html.contains("#rf-icon-god\""), "no mark draws the old symbol");
+    }
+
+    /** The marks a piece of the page draws, in order, as their symbol ids. */
+    static List<String> marksIn(String piece) {
+        List<String> marks = new java.util.ArrayList<>();
+        Matcher uses = Pattern.compile("<use href=\"#(rf-[a-z-]+)\"/>").matcher(piece);
+        while (uses.find()) {
+            marks.add(uses.group(1));
+        }
+        return marks;
+    }
+
+    /** From the first {@code start} to the next {@code end}, both included. */
+    static String segment(String html, String start, String end) {
+        int from = html.indexOf(start);
+        if (from < 0) {
+            throw new AssertionError("not on the page: " + start);
+        }
+        return html.substring(from, html.indexOf(end, from) + end.length());
     }
 
     /** One heading, from its opening tag to its closing tag. */

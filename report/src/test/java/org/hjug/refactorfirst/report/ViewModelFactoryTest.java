@@ -393,8 +393,8 @@ class ViewModelFactoryTest {
 
         // Then
         assertEquals("god-class", sections.get(0).get("family"));
-        assertEquals(false, sections.get(0).get("hasShape"));
-        assertEquals("god", sections.get(0).get("icon"));
+        assertEquals("class", sections.get(0).get("shape"));
+        assertEquals("eye", sections.get(0).get("icon"));
         assertEquals("feature-envy", sections.get(1).get("family"));
         assertEquals("method", sections.get(1).get("shape"));
         assertEquals("magnet", sections.get(1).get("icon"));
@@ -458,7 +458,7 @@ class ViewModelFactoryTest {
         String[][] expected = {
             {"CYCLES", "false", "cycle", "", "ring"},
             {"PACKAGEEDGES", "false", "cycle", "", "ring"},
-            {"GOD", "false", "god-class", "", "god"},
+            {"GOD", "false", "god-class", "class", "eye"},
             {"DATA_CLASS", "false", "other-smell", "class", "data"},
             {"BRAIN_CLASS", "false", "brain-class", "class", "brain"},
             {"RPB", "false", "other-smell", "class", ""},
@@ -508,11 +508,12 @@ class ViewModelFactoryTest {
         // When
         Map<String, Object> god = kinds(summary(report)).get(0);
 
-        // Then: God Class has its own icon and no square
+        // Then: God Class has its square, like every kind found in classes, and the eye
         assertEquals("god-class", god.get("family"));
-        assertEquals(false, god.get("hasShape"));
+        assertEquals(true, god.get("hasShape"));
+        assertEquals("class", god.get("shape"));
         assertEquals(true, god.get("hasIcon"));
-        assertEquals("god", god.get("icon"));
+        assertEquals("eye", god.get("icon"));
     }
 
     @SuppressWarnings("unchecked")

@@ -8,7 +8,7 @@ import java.util.Map;
  * in methods) and its icon (a symbol in the page's icon sprite). Templates print only these names.
  *
  * @param family the colour family, the part after {@code --kind-}
- * @param shape {@code class}, {@code method}, or empty for a kind with an icon of its own shape
+ * @param shape {@code class}, {@code method}, or empty for a cycle, which has the ring and no shape
  * @param icon the icon name after {@code rf-icon-}, or empty for a kind with no icon yet
  */
 record KindStyle(String family, String shape, String icon) {
@@ -19,7 +19,7 @@ record KindStyle(String family, String shape, String icon) {
     private static final Map<String, String[]> BY_ANCHOR = Map.ofEntries(
             Map.entry("CYCLES", new String[] {"cycle", "ring"}),
             Map.entry("PACKAGEEDGES", new String[] {"cycle", "ring"}),
-            Map.entry("GOD", new String[] {"god-class", "god"}),
+            Map.entry("GOD", new String[] {"god-class", "eye"}),
             Map.entry("DATA_CLASS", new String[] {OTHER_SMELL, "data"}),
             Map.entry("BRAIN_CLASS", new String[] {"brain-class", "brain"}),
             Map.entry("BRAIN_METHOD", new String[] {"brain-method", "brain"}),
@@ -36,8 +36,8 @@ record KindStyle(String family, String shape, String icon) {
      */
     static KindStyle of(String anchorId, boolean methodLevel) {
         String[] familyAndIcon = BY_ANCHOR.getOrDefault(anchorId, new String[] {OTHER_SMELL, ""});
-        boolean ownShape = "GOD".equals(anchorId) || "CYCLES".equals(anchorId) || "PACKAGEEDGES".equals(anchorId);
-        String shape = ownShape ? "" : methodLevel ? "method" : "class";
+        boolean cycle = "CYCLES".equals(anchorId) || "PACKAGEEDGES".equals(anchorId);
+        String shape = cycle ? "" : methodLevel ? "method" : "class";
         return new KindStyle(familyAndIcon[0], shape, familyAndIcon[1]);
     }
 
