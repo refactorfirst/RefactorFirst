@@ -211,6 +211,30 @@ for (const [name, reportPath] of PAGES) {
             await expect(page.locator('#MEANING_LIMITS')).toBeVisible();
             await expect(page.locator('[id^="LIMIT_"]')).toHaveCount(25);
         });
+
+        for (const scheme of ['light', 'dark']) {
+            test(`God Class in The tags draws its square, then the eye, in ${scheme}`, async ({ page }) => {
+                await page.emulateMedia({ colorScheme: scheme });
+                const tag = page.locator('#MEANING_TAGS ~ dl .rf-tag.rf-kind-god-class');
+                await expect(tag).toHaveCount(1);
+                const marks = tag.locator('svg.rf-mark');
+                await expect(marks).toHaveCount(2);
+                expect(await marks.nth(0).locator('use').getAttribute('href')).toBe('#rf-shape-class');
+                expect(await marks.nth(1).locator('use').getAttribute('href')).toBe('#rf-icon-eye');
+                for (const mark of await marks.all()) {
+                    const box = await mark.boundingBox();
+                    expect(box.width).toBeGreaterThan(0);
+                    expect(box.height).toBeGreaterThan(0);
+                }
+                // the eye is drawn in God Class's colour, like its square
+                const colours = await tag.evaluate((el) => ({
+                    square: getComputedStyle(el.querySelectorAll('svg.rf-mark')[0]).color,
+                    eye: getComputedStyle(el.querySelectorAll('svg.rf-mark')[1]).color,
+                }));
+                expect(colours.eye).toBe(colours.square);
+                await expect(page.locator('symbol#rf-icon-god')).toHaveCount(0);
+            });
+        }
     });
 
     test.describe(`report summary tags as links, ${name}`, () => {

@@ -506,6 +506,16 @@ class SimpleHtmlReportTemplateTest {
                 html.substring(html.indexOf("id=\"MEANING_TAGS\""), html.indexOf("id=\"MEANING_COLUMNS\"")));
     }
 
+    @DisplayName("The simple page: God Class draws its square and the eye everywhere, and no triangle is left")
+    @Test
+    void givenPopulatedView_whenSimpleRendered_thenGodClassDrawsItsSquareAndTheEyeAndNoTriangle() throws Exception {
+        // When
+        String html = templateEngine.render(TEMPLATE_RESOURCE, populatedView());
+
+        // Then
+        InteractiveTemplateTest.assertGodClassMarks(html);
+    }
+
     @DisplayName("Each section heading on the simple page carries its kind's marks")
     @Test
     void givenPopulatedView_whenSimpleRendered_thenEachSectionHeadingCarriesItsKindMarks() throws Exception {
@@ -514,7 +524,7 @@ class SimpleHtmlReportTemplateTest {
 
         // Then
         String god = InteractiveTemplateTest.headingAt(html, "<h2 id=\"GOD-title\"");
-        assertTrue(god.contains("<use href=\"#rf-icon-god\"/>") && !god.contains("rf-shape-"), god);
+        assertEquals(List.of("rf-icon-eye", "rf-shape-class"), InteractiveTemplateTest.marksIn(god), god);
         String envy = InteractiveTemplateTest.headingAt(html, "<h2 id=\"FEATURE_ENVY-title\"");
         // the icon sits left of the words and the class or method sign right of them
         assertTrue(
@@ -539,7 +549,8 @@ class SimpleHtmlReportTemplateTest {
             found++;
             assertTrue(marks.group(1).contains("width=\"20\" height=\"20\""), marks.group(1));
         }
-        assertEquals(5, found, "God Class icon; Feature Envy icon and sign; class relationships; class cycles");
+        assertEquals(
+                6, found, "God Class icon and sign; Feature Envy icon and sign; class relationships; class cycles");
         assertEquals("God Classes", InteractiveTemplateTest.headingWords(god));
         assertEquals("Feature Envy", InteractiveTemplateTest.headingWords(envy));
     }

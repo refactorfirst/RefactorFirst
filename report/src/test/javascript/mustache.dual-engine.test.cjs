@@ -88,7 +88,7 @@ function fixtureView() {
         {
             type: 'God Class',
             anchorId: 'GOD',
-            family: 'god-class', shape: '', icon: 'god', hasShape: false, hasIcon: true,
+            family: 'god-class', shape: 'class', icon: 'eye', hasShape: true, hasIcon: true,
             title: 'God Classes',
             methodLevel: false,
             problem: 'God Classes take on too much responsibility',
@@ -158,7 +158,7 @@ function fixtureView() {
         hasKinds: true,
         kinds: [
             kind('CYCLES', 'Class cycles', 'cycle', '', 'ring', '1 cycle', 'Class Cycles'),
-            kind('GOD', 'God Class', 'god-class', '', 'god', '1 of 10 classes', 'God Classes'),
+            kind('GOD', 'God Class', 'god-class', 'class', 'eye', '1 of 10 classes', 'God Classes'),
             kind('FEATURE_ENVY', 'Feature Envy', 'feature-envy', 'method', 'magnet', '1 method', 'Feature Envy'),
         ],
     };
@@ -175,7 +175,7 @@ function fixtureView() {
         classes: [{
             name: 'OrderLedger',
             kinds: [
-                namedKind('GOD', 'God Class', 'God Classes', 'god-class', '', 'god', 1),
+                namedKind('GOD', 'God Class', 'God Classes', 'god-class', 'class', 'eye', 1),
                 namedKind('FEATURE_ENVY', 'Feature Envy', 'Feature Envy', 'feature-envy', 'method', 'magnet', 2),
             ],
         }],
@@ -274,6 +274,41 @@ test('simple template renders the summary and What things mean the same as the J
     assert.equal(simpleNewParts(simple), readFileSync(SIMPLE_PARTS_PATH, 'utf8'));
 });
 
+// The marks a piece of the page draws, in order, as their symbol ids.
+function marksIn(piece) {
+    return [...piece.matchAll(/<use href="#(rf-[a-z-]+)"\/>/g)].map((m) => m[1]);
+}
+
+function segment(html, start, end) {
+    const from = html.indexOf(start);
+    assert.ok(from >= 0, `not on the page: ${start}`);
+    return html.substring(from, html.indexOf(end, from) + end.length);
+}
+
+test('God Class draws its square and the eye on both pages, and no triangle is left in either sprite', () => {
+    // Given both pages rendered on mustache.js
+    const { full, simple } = renderBoth();
+    for (const html of [full, simple]) {
+        const squareThenEye = ['rf-shape-class', 'rf-icon-eye'];
+        // Then the summary tag, the Named in more label and the row in The tags draw the square, then the eye
+        assert.deepEqual(marksIn(segment(html, '<a class="rf-tag rf-kind-god-class"', '</a>')), squareThenEye);
+        assert.deepEqual(marksIn(segment(html, '<a class="rf-kind-label rf-kind-god-class"', '</a>')), squareThenEye);
+        const tagsRow = segment(html, '<dt><span class="rf-tag rf-kind-god-class">', '</dt>');
+        assert.deepEqual(marksIn(tagsRow), squareThenEye, tagsRow);
+        // and so does each God Class row of the limits table
+        const rows = [...html.matchAll(/<span class="rf-kind-label rf-kind-god-class">(.*?)<\/span>/g)];
+        assert.equal(rows.length, 3, 'the three God Class limits');
+        for (const row of rows) assert.deepEqual(marksIn(row[1]), squareThenEye, row[0]);
+        // the eye is an outline in the line style of the brain and the data store
+        const eye = segment(html, '<symbol id="rf-icon-eye"', '</symbol>');
+        assert.ok(eye.includes('fill="none" stroke="currentColor" stroke-width="2"') && !eye.includes('fill="currentColor"'), eye);
+        // and the sprite holds no triangle
+        const sprite = segment(html, '<svg class="rf-sprite"', '</svg>');
+        assert.ok(!sprite.includes('rf-icon-god') && !sprite.includes('M12 3 L22 21 H2 Z'), sprite);
+        assert.ok(!html.includes('#rf-icon-god"'), 'no mark draws the old symbol');
+    }
+});
+
 test('section headings carry their kind marks on both pages, as on the Java engine', () => {
     // Given both pages rendered on mustache.js
     const { full, simple } = renderBoth();
@@ -288,8 +323,9 @@ test('section headings carry their kind marks on both pages, as on the Java engi
     ]) {
         // Then each heading carries its hidden marks
         const g = heading(html, god);
-        assert.ok(g.includes('<span class="rf-heading-marks" aria-hidden="true">') && g.includes('<use href="#rf-icon-god"/>'), g);
-        assert.ok(!g.includes('rf-shape-'), g);
+        assert.ok(g.includes('<span class="rf-heading-marks" aria-hidden="true">'), g);
+        // the eye left of the words and the square right of them, like Brain Class
+        assert.deepEqual(marksIn(g), ['rf-icon-eye', 'rf-shape-class'], g);
         const e = heading(html, envy);
         assert.ok(e.includes('<use href="#rf-shape-method"/>') && e.includes('<use href="#rf-icon-magnet"/>'), e);
         // icon left of the words, class or method sign right of them

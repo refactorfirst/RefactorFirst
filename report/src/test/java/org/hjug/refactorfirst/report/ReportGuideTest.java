@@ -193,8 +193,8 @@ class ReportGuideTest {
         }
         java.util.Map<String, Object> god = byFinding.get("God Class");
         org.junit.jupiter.api.Assertions.assertEquals(
-                java.util.List.of("god-class", false, "god"),
-                java.util.List.of(god.get("family"), god.get("hasShape"), god.get("icon")));
+                java.util.List.of("god-class", "class", "eye"),
+                java.util.List.of(god.get("family"), god.get("shape"), god.get("icon")));
         java.util.Map<String, Object> data = byFinding.get("Data Class");
         org.junit.jupiter.api.Assertions.assertEquals(
                 java.util.List.of("other-smell", "class", "data"),
