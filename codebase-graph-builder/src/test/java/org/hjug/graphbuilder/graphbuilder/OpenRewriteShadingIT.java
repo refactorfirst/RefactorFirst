@@ -63,7 +63,7 @@ class OpenRewriteShadingIT {
     @DisplayName("Reduced POM omits OpenRewrite artifacts and promotes required external dependencies")
     @Test
     void reducedPomOmitsOpenRewriteAndPromotesExternalDependencies() throws Exception {
-        Path reducedPom = targetDirectory().resolve("dependency-reduced-pom.xml");
+        Path reducedPom = targetDirectory().getParent().resolve("dependency-reduced-pom.xml");
         assertTrue(Files.isRegularFile(reducedPom), "Shade's reduced POM must be generated");
 
         DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
