@@ -661,5 +661,25 @@
                 </snapshotRepository>
             </distributionManagement>
         </profile>
+        <profile>
+            <id>notPublish</id>
+            <activation>
+                <property>
+                    <name>!publish,!snapshot-release</name>
+                </property>
+            </activation>
+            <repositories>
+                <repository>
+                    <id>codegenome</id>
+                    <url>https://artifacts.codegenomeproject.org/maven</url>
+                </repository>
+            </repositories>
+            <pluginRepositories>
+                <pluginRepository>
+                    <id>codegenome</id>
+                    <url>https://artifacts.codegenomeproject.org/maven</url>
+                </pluginRepository>
+            </pluginRepositories>
+        </profile>
     </profiles>
 </project>

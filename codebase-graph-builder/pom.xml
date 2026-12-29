@@ -13,17 +13,9 @@
 
     <name>RefactorFirst Codebase Graph Builder</name>
 
-    <dependencyManagement>
-        <dependencies>
-            <dependency>
-                <groupId>org.openrewrite</groupId>
-                <artifactId>rewrite-bom</artifactId>
-                <version>8.90.4</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-        </dependencies>
-    </dependencyManagement>
+    <properties>
+        <rewrite.version>8.146.1</rewrite.version>
+    </properties>
 
     <dependencies>
         <dependency>
@@ -43,6 +35,12 @@
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-core</artifactId>
         </dependency>
+        <!--gizmo 1.0.11, used by rewrite-core has a CVSS score > 8.0 — pinned
+            in parent <dependencyManagement>. -->
+        <dependency>
+            <groupId>io.quarkus.gizmo</groupId>
+            <artifactId>gizmo</artifactId>
+        </dependency>
         <!-- JEP 238: this jar now ships in every distribution (Maven plugin,
              CLI, ...) so JDK 25+ runtimes always get the Java 25 parser. Its
              class files are compiled for Java 25 (class file 69.0), but they
@@ -50,37 +48,31 @@
              references them from the META-INF/versions/25 multi-release
              variant (Java25ParserFactory), which pre-25 runtimes can never
              load, and the jar declares no META-INF/services entries.
-             Version is managed by the rewrite-bom import above. -->
+             All OpenRewrite artifacts use the shared version property below. -->
         <dependency>
             <groupId>org.openrewrite</groupId>
             <artifactId>rewrite-java-25</artifactId>
+            <version>${rewrite.version}</version>
         </dependency>
         <dependency>
             <groupId>org.openrewrite</groupId>
             <artifactId>rewrite-java-21</artifactId>
+            <version>${rewrite.version}</version>
         </dependency>
         <dependency>
             <groupId>org.openrewrite</groupId>
             <artifactId>rewrite-java-17</artifactId>
+            <version>${rewrite.version}</version>
         </dependency>
         <dependency>
             <groupId>org.openrewrite</groupId>
             <artifactId>rewrite-java</artifactId>
-        </dependency>
-
-        <!--gizmo 1.0.11, used by rewrite-core has a CVSS score > 8.0 — pinned
-            in parent <dependencyManagement>. -->
-        <dependency>
-            <groupId>io.quarkus.gizmo</groupId>
-            <artifactId>gizmo</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.openrewrite</groupId>
-            <artifactId>rewrite-core</artifactId>
+            <version>${rewrite.version}</version>
         </dependency>
         <dependency>
             <groupId>org.openrewrite</groupId>
             <artifactId>rewrite-kotlin</artifactId>
+            <version>${rewrite.version}</version>
         </dependency>
     </dependencies>
 
@@ -91,6 +83,7 @@
                 <artifactId>maven-jar-plugin</artifactId>
                 <version>3.4.1</version>
                 <configuration>
+                    <forceCreation>true</forceCreation>
                     <archive>
                         <manifestEntries>
                             <!-- JEP 238: activate META-INF/versions/25 lookup
@@ -99,6 +92,65 @@
                         </manifestEntries>
                     </archive>
                 </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.5.0</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <artifactSet>
+                                <includes>
+                                    <include>org.openrewrite:*</include>
+                                    <include>org.openrewrite.tools:*</include>
+                                </includes>
+                            </artifactSet>
+                            <createDependencyReducedPom>true</createDependencyReducedPom>
+                            <dependencyReducedPomLocation>
+                                ${project.build.directory}/dependency-reduced-pom.xml
+                            </dependencyReducedPomLocation>
+                            <promoteTransitiveDependencies>true</promoteTransitiveDependencies>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                        <exclude>META-INF/MANIFEST.MF</exclude>
+                                        <!-- Recipe catalogs share this path across modules; parser use does not need them. -->
+                                        <exclude>META-INF/rewrite/recipes.csv</exclude>
+                                    </excludes>
+                                </filter>
+                                <filter>
+                                    <artifact>org.openrewrite:rewrite-java-21</artifact>
+                                    <excludes>
+                                        <exclude>org/openrewrite/java/isolated/package-info.class</exclude>
+                                    </excludes>
+                                </filter>
+                                <filter>
+                                    <artifact>org.openrewrite:rewrite-java-25</artifact>
+                                    <excludes>
+                                        <exclude>org/openrewrite/java/isolated/package-info.class</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer" />
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <manifestEntries>
+                                        <Multi-Release>true</Multi-Release>
+                                    </manifestEntries>
+                                </transformer>
+                            </transformers>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
