@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'org.hjug.refactorfirst.plugin'
-version = '0.11.0-SNAPSHOT'
+version = '1.0.0-SNAPSHOT'
 
 java {
     toolchain {
@@ -22,7 +22,7 @@ repositories {
 
 dependencies {
     compileOnly gradleApi()
-    implementation 'org.refactorfirst.report:report:0.11.0-SNAPSHOT'
+    implementation 'org.refactorfirst.report:report:1.0.0-SNAPSHOT'
 }
 
 jar {
