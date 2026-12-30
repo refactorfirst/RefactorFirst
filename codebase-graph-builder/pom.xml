@@ -14,12 +14,7 @@
     <name>RefactorFirst Codebase Graph Builder</name>
 
     <properties>
-        <!--
-        8.141.0 is the last OpenRewrite version that does not require Kotlin Backpatch libs.
-        Currently getting HTTP 401 Unauthorized when trying to download 2.5.0.1-backpatch-0000X
-        artifacts from Codegenome for versions newer than rewrite-kotlin-8.141.0
-        -->
-        <rewrite.version>8.141.0</rewrite.version>
+        <rewrite.version>8.146.1</rewrite.version>
     </properties>
 
     <dependencies>
@@ -101,7 +96,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
-                <version>3.6.2</version>
+                <version>3.5.0</version>
                 <executions>
                     <execution>
                         <phase>package</phase>
@@ -114,6 +109,11 @@
                                     <include>org.openrewrite:*</include>
                                     <include>org.openrewrite.tools:*</include>
                                     <include>io.moderne:jsonrpc</include>
+                                    <include>org.jetbrains.kotlin:kotlin-compiler-embeddable</include>
+                                    <include>org.jetbrains.kotlin:kotlin-reflect</include>
+                                    <include>org.jetbrains.kotlin:kotlin-stdlib</include>
+                                    <include>org.jetbrains.kotlin:kotlin-build-tools-api</include>
+                                    <include>org.jetbrains.kotlin:kotlin-daemon-embeddable</include>
                                 </includes>
                             </artifactSet>
                             <createDependencyReducedPom>true</createDependencyReducedPom>
@@ -126,6 +126,9 @@
                                         <exclude>META-INF/*.DSA</exclude>
                                         <exclude>META-INF/*.RSA</exclude>
                                         <exclude>META-INF/MANIFEST.MF</exclude>
+                                        <exclude>module-info.class</exclude>
+                                        <exclude>META-INF/versions/**/module-info.class</exclude>
+                                        <exclude>META-INF/services/org.jetbrains.kotlin.com.intellij.platform.eel.EelSharedSecrets$PlatformUtilAccessor</exclude>
                                         <!-- Recipe catalogs share this path across modules; parser use does not need them. -->
                                         <exclude>META-INF/rewrite/recipes.csv</exclude>
                                     </excludes>
