@@ -33,7 +33,8 @@ jobs:
             [{
               "id": "codegenome",
               "username": "${{ secrets.CODEGENOME_USERNAME }}",
-              "password": "${{ secrets.CODEGENOME_PASSWORD }}"
+              "password": "${{ secrets.CODEGENOME_PASSWORD }}",
+              "repositoryOrigins": ["https://artifacts.codegenomeproject.org/maven"]
             }]
           repositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
           pluginRepositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
@@ -86,7 +87,8 @@ jobs:
               {
                "id": "codegenome",
                "username": "${{ secrets.CODEGENOME_USERNAME }}",
-               "password": "${{ secrets.CODEGENOME_PASSWORD }}"
+               "password": "${{ secrets.CODEGENOME_PASSWORD }}",
+               "repositoryOrigins": ["https://artifacts.codegenomeproject.org/maven"]
             }]
           repositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
           pluginRepositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
