@@ -665,13 +665,7 @@
             </distributionManagement>
         </profile>
         <profile>
-            <!--don't declare the CodeGenome repository and pluginRepository if we're not publishing -->
-            <id>notPublish</id>
-            <activation>
-                <property>
-                    <name>!publish,!snapshot-release</name>
-                </property>
-            </activation>
+            <id>codegenome-repositories</id>
             <repositories>
                 <repository>
                     <id>codegenome</id>

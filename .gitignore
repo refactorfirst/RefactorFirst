@@ -216,3 +216,6 @@ buildNumber.properties
 
 /jreleaser-cli.jar
 report/e2e/node_modules/
+
+# make sure coderabbit-fixes.json is not committed
+coderabbit-fixes.json

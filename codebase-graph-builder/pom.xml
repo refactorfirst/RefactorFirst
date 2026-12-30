@@ -115,6 +115,7 @@
                                     <include>org.jetbrains.kotlin:kotlin-compiler-embeddable</include>
                                     <include>org.jetbrains.kotlin:kotlin-reflect</include>
                                     <include>org.jetbrains.kotlin:kotlin-stdlib</include>
+                                    <include>org.jetbrains.kotlin:kotlin-stdlib-common</include>
                                     <include>org.jetbrains.kotlin:kotlin-build-tools-api</include>
                                     <include>org.jetbrains.kotlin:kotlin-daemon-embeddable</include>
                                 </includes>
@@ -165,6 +166,11 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <version>3.5.3</version>
+                <configuration>
+                    <systemPropertyVariables>
+                        <artifactFinalName>${project.build.finalName}</artifactFinalName>
+                    </systemPropertyVariables>
+                </configuration>
                 <executions>
                     <execution>
                         <goals>
@@ -218,7 +224,7 @@
             <!-- will activate when the release pipeline runs -->
             <id>codegenome</id>
             <properties>
-                <rewrite.version>8.146.1</rewrite.version>
+                <rewrite.version>8.147.0</rewrite.version>
             </properties>
         </profile>
     </profiles>

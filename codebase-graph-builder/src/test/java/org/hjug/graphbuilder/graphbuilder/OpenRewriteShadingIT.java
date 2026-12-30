@@ -26,7 +26,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.jar.JarFile;
-import java.util.stream.Stream;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -234,18 +233,11 @@ class OpenRewriteShadingIT {
     }
 
     private static Path packagedJar() throws Exception {
-        try (Stream<Path> files = Files.list(targetDirectory())) {
-            return files.filter(path -> {
-                        String name = path.getFileName().toString();
-                        return name.startsWith("codebase-graph-builder-")
-                                && name.endsWith(".jar")
-                                && !name.contains("-sources")
-                                && !name.contains("-javadoc");
-                    })
-                    .findFirst()
-                    .orElseThrow(() -> new IllegalStateException(
-                            "Packaged codebase-graph-builder jar not found; run Failsafe after package"));
-        }
+        String finalName = System.getProperty("artifactFinalName");
+        assertNotNull(finalName, "Maven must pass the project artifact final name to Failsafe");
+        Path jar = targetDirectory().resolve(finalName + ".jar");
+        assertTrue(Files.isRegularFile(jar), "Packaged artifact not found at " + jar + "; run Failsafe after package");
+        return jar;
     }
 
     private static Path targetDirectory() throws Exception {

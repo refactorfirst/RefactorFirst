@@ -10,8 +10,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Trusted RefactorFirst runs set MAVEN_PROFILE to "codegenome,codegenome-repositories";
+    # fork and Dependabot runs set it to "!codegenome-repositories" and use Central versions.
     env:
-      MAVEN_PROFILE: ${{ github.repository == 'refactorfirst/RefactorFirst' && 'codegenome' || '!notPublish' }}
+      MAVEN_PROFILE: ${{ github.repository == 'refactorfirst/RefactorFirst' && github.actor != 'dependabot[bot]' && 'codegenome,codegenome-repositories' || '!codegenome-repositories' }}
 
     strategy:
       matrix:
@@ -28,7 +30,7 @@ jobs:
           distribution: 'zulu'
 
       - name: Setup settings.xml
-        if: github.repository == 'refactorfirst/RefactorFirst'
+        if: github.repository == 'refactorfirst/RefactorFirst' && github.actor != 'dependabot[bot]'
         uses: s4u/maven-settings-action@v4.1.0
         with:
           servers: |

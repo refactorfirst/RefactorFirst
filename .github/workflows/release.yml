@@ -15,7 +15,7 @@ on:
 
 jobs:
   build:
-    if: github.repository == 'refactorfirst/RefactorFirst'
+    if: github.repository == 'refactorfirst/RefactorFirst' && github.actor != 'dependabot[bot]'
     permissions:
       contents: write
 
@@ -51,7 +51,7 @@ jobs:
           pluginRepositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
 
       - name: Set release version
-        run: mvn --no-transfer-progress --batch-mode -Pcodegenome versions:set -DnewVersion=${{ github.event.inputs.version }}
+        run: mvn --no-transfer-progress --batch-mode -Pcodegenome,!codegenome-repositories versions:set -DnewVersion=${{ github.event.inputs.version }}
 
       - name: Commit & Push changes
         uses: actions-js/push@master
@@ -60,7 +60,7 @@ jobs:
           message: "build: Releasing version ${{ github.event.inputs.version }}"
 
       - name: Stage release
-        run: mvn --no-transfer-progress --batch-mode -Ppublish,codegenome clean deploy -DaltDeploymentRepository=local::default::file://`pwd`/target/staging-deploy
+        run: mvn --no-transfer-progress --batch-mode -Ppublish,codegenome,!codegenome-repositories clean deploy -DaltDeploymentRepository=local::default::file://`pwd`/target/staging-deploy
 
       - name: Verify multi-release jar contains Java 25 entries
         # Release guard: published jars must carry the JEP 238 versioned
@@ -87,7 +87,7 @@ jobs:
           JRELEASER_DEPLOY_MAVEN_MAVENCENTRAL_RELEASE_DEPLOY_PASSWORD: ${{ secrets.JRELEASER_MAVENCENTRAL_SONATYPE_PASSWORD }}
 
       - name: Set release version
-        run: mvn --no-transfer-progress --batch-mode -Pcodegenome versions:set -DnewVersion=${{ github.event.inputs.nextVersion }}-SNAPSHOT
+        run: mvn --no-transfer-progress --batch-mode -Pcodegenome,!codegenome-repositories versions:set -DnewVersion=${{ github.event.inputs.nextVersion }}-SNAPSHOT
 
       - name: Commit & Push changes
         uses: actions-js/push@master

@@ -12,8 +12,10 @@ permissions:
 jobs:
   js-tests:
     runs-on: ubuntu-latest
+    # Trusted RefactorFirst runs set MAVEN_PROFILE to "codegenome,codegenome-repositories";
+    # fork and Dependabot runs set it to "!codegenome-repositories" and use Central versions.
     env:
-      MAVEN_PROFILE: ${{ github.repository == 'refactorfirst/RefactorFirst' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'codegenome' || '!notPublish' }}
+      MAVEN_PROFILE: ${{ github.repository == 'refactorfirst/RefactorFirst' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'codegenome,codegenome-repositories' || '!codegenome-repositories' }}
 
     steps:
       - name: Check out Git repository
@@ -32,7 +34,7 @@ jobs:
           node-version: 22
 
       - name: Setup settings.xml
-        if: github.repository == 'refactorfirst/RefactorFirst' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        if: github.repository == 'refactorfirst/RefactorFirst' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         uses: s4u/maven-settings-action@v4.1.0
         with:
           servers: |
