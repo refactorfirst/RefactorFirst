@@ -108,6 +108,12 @@
                                 <includes>
                                     <include>org.openrewrite:*</include>
                                     <include>org.openrewrite.tools:*</include>
+                                    <include>io.moderne:jsonrpc</include>
+                                    <include>org.jetbrains.kotlin:kotlin-compiler-embeddable</include>
+                                    <include>org.jetbrains.kotlin:kotlin-reflect</include>
+                                    <include>org.jetbrains.kotlin:kotlin-stdlib</include>
+                                    <include>org.jetbrains.kotlin:kotlin-build-tools-api</include>
+                                    <include>org.jetbrains.kotlin:kotlin-daemon-embeddable</include>
                                 </includes>
                             </artifactSet>
                             <createDependencyReducedPom>true</createDependencyReducedPom>
@@ -120,6 +126,9 @@
                                         <exclude>META-INF/*.DSA</exclude>
                                         <exclude>META-INF/*.RSA</exclude>
                                         <exclude>META-INF/MANIFEST.MF</exclude>
+                                        <exclude>module-info.class</exclude>
+                                        <exclude>META-INF/versions/**/module-info.class</exclude>
+                                        <exclude>META-INF/services/org.jetbrains.kotlin.com.intellij.platform.eel.EelSharedSecrets$PlatformUtilAccessor</exclude>
                                         <!-- Recipe catalogs share this path across modules; parser use does not need them. -->
                                         <exclude>META-INF/rewrite/recipes.csv</exclude>
                                     </excludes>

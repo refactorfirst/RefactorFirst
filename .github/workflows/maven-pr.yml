@@ -29,6 +29,12 @@ jobs:
       - name: Setup settings.xml
         uses: s4u/maven-settings-action@v4.1.0
         with:
+          servers: |
+            [{
+              "id": "codegenome",
+              "username": "${{ secrets.CODEGENOME_USERNAME }}",
+              "password": "${{ secrets.CODEGENOME_PASSWORD }}",              
+            }]
           repositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
           pluginRepositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
 
@@ -71,7 +77,17 @@ jobs:
       - name: Setup Maven settings
         uses: s4u/maven-settings-action@v4.1.0
         with:
-          servers: '[{"id":"central-snapshots","username":"${{ secrets.JRELEASER_MAVENCENTRAL_SONATYPE_USERNAME }}","password":"${{ secrets.JRELEASER_MAVENCENTRAL_SONATYPE_PASSWORD }}"}]'
+          servers: |
+            [{
+               "id":"central-snapshots",
+               "username":"${{ secrets.JRELEASER_MAVENCENTRAL_SONATYPE_USERNAME }}",
+               "password":"${{ secrets.JRELEASER_MAVENCENTRAL_SONATYPE_PASSWORD }}"
+              },              
+              {
+               "id": "codegenome",
+               "username": "${{ secrets.CODEGENOME_USERNAME }}",
+               "password": "${{ secrets.CODEGENOME_PASSWORD }}"              
+            }]
           repositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
           pluginRepositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
 
