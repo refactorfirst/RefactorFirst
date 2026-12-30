@@ -234,9 +234,8 @@ public class SimpleHtmlReport {
                 ? baseDir
                 : new File(Path.of("").toAbsolutePath().toString());
         Map<String, Object> viewModel;
-        if (GitLogReader.getGitDir(effectiveBaseDir) == null) {
-            log.info(
-                    "Done! No Git repository found!  Please initialize a Git repository and perform an initial commit.");
+        if (!hasGitHistory(effectiveBaseDir)) {
+            log.info("Done! No Git history found!  Please initialize a Git repository and perform an initial commit.");
             viewModel = noGitViewModel(projectName, projectVersion, effectiveBaseDir);
         } else {
             ReportModelBuilder modelBuilder = new ReportModelBuilder();
@@ -260,6 +259,17 @@ public class SimpleHtmlReport {
         }
 
         return new TemplateEngine().render("templates/refactor-first-simple-report.mustache", viewModel);
+    }
+
+    static boolean hasGitHistory(File baseDir) {
+        if (GitLogReader.getGitDir(baseDir) == null) {
+            return false;
+        }
+        try (GitLogReader gitLogReader = new GitLogReader(baseDir)) {
+            return gitLogReader.getCurrentCommitHash() != null;
+        } catch (Exception e) {
+            throw new IllegalStateException("Unable to inspect Git history at " + baseDir, e);
+        }
     }
 
     /** Builds the minimal view model for the no-Git-repository message page. */

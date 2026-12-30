@@ -42,23 +42,12 @@ public class CsvReport {
 
         // git management
         GitLogReader gitLogReader = new GitLogReader();
-        String projectBaseDir;
-        Optional<File> optionalGitDir;
-
-        if (baseDir != null) {
-            projectBaseDir = baseDir.getPath();
-            optionalGitDir = Optional.ofNullable(gitLogReader.getGitDir(baseDir));
-        } else {
-            projectBaseDir = Path.of("").toAbsolutePath().toString();
-            optionalGitDir = Optional.ofNullable(gitLogReader.getGitDir(new File(projectBaseDir)));
-        }
-
-        File gitDir;
-        if (optionalGitDir.isPresent()) {
-            gitDir = optionalGitDir.get();
-        } else {
-            log.info(
-                    "Done! No Git repository found!  Please initialize a Git repository and perform an initial commit.");
+        File effectiveBaseDir = baseDir != null
+                ? baseDir
+                : new File(Path.of("").toAbsolutePath().toString());
+        String projectBaseDir = effectiveBaseDir.getPath();
+        if (!SimpleHtmlReport.hasGitHistory(effectiveBaseDir)) {
+            log.info("Done! No Git history found!  Please initialize a Git repository and perform an initial commit.");
             addsRow(contentBuilder, new String[] {
                 "No Git repository found in project",
                 projectName,
@@ -69,6 +58,7 @@ public class CsvReport {
             writeReportToDisk(outputDirectory, filename, contentBuilder.toString());
             return;
         }
+        File gitDir = gitLogReader.getGitDir(effectiveBaseDir);
 
         String parentOfGitDir = gitDir.getParentFile().getPath();
         log.info("Project Base Dir: {} ", projectBaseDir);

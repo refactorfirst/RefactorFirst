@@ -10,7 +10,7 @@ project:
     homepage: https://github.com/refactorfirst/RefactorFirst
   languages:
     java:
-      groupId: org.hjug.refactorfirst
+      groupId: org.refactorfirst
 #      version: 11
   inceptionYear: 2020
 

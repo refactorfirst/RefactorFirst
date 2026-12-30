@@ -11,7 +11,6 @@ import java.util.*;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.hjug.cbc.RankedCycle;
-import org.hjug.git.GitLogReader;
 import org.hjug.graphbuilder.CodebaseGraphDTO;
 import org.hjug.graphbuilder.VertexInfo;
 import org.hjug.refactorfirst.report.model.HierarchyDTO;
@@ -61,7 +60,7 @@ public class HtmlReport extends SimpleHtmlReport {
                 ? baseDir
                 : new File(Path.of("").toAbsolutePath().toString());
         String reportHtml;
-        if (!hasGitHistory(effectiveBaseDir)) {
+        if (!SimpleHtmlReport.hasGitHistory(effectiveBaseDir)) {
             log.info(
                     "Done! No Git repository found!  Please initialize a Git repository and perform an initial commit.");
             reportHtml = new TemplateEngine()
@@ -112,7 +111,7 @@ public class HtmlReport extends SimpleHtmlReport {
         File effectiveBaseDir = baseDir != null
                 ? baseDir
                 : new File(Path.of("").toAbsolutePath().toString());
-        if (!hasGitHistory(effectiveBaseDir)) {
+        if (!SimpleHtmlReport.hasGitHistory(effectiveBaseDir)) {
             log.info(
                     "Done! No Git repository found!  Please initialize a Git repository and perform an initial commit.");
             return new TemplateEngine()
@@ -137,15 +136,6 @@ public class HtmlReport extends SimpleHtmlReport {
         }
 
         return renderInteractiveReport(reportDTO, modelBuilder);
-    }
-
-    private static boolean hasGitHistory(File baseDir) throws Exception {
-        if (GitLogReader.getGitDir(baseDir) == null) {
-            return false;
-        }
-        try (GitLogReader gitLogReader = new GitLogReader(baseDir)) {
-            return gitLogReader.getCurrentCommitHash() != null;
-        }
     }
 
     /**

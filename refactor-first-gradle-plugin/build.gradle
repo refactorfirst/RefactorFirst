@@ -22,7 +22,7 @@ repositories {
 
 dependencies {
     compileOnly gradleApi()
-    implementation 'org.hjug.refactorfirst.report:report:0.11.0-SNAPSHOT'
+    implementation 'org.refactorfirst.report:report:0.11.0-SNAPSHOT'
 }
 
 jar {
