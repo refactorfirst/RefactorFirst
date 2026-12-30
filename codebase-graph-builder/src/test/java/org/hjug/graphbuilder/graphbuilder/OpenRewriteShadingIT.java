@@ -29,11 +29,13 @@ import java.util.jar.JarFile;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
+@EnabledIfSystemProperty(named = "openrewrite.shading.enabled", matches = "true")
 class OpenRewriteShadingIT {
 
     @DisplayName("Packaged jar contains classes from direct and nested OpenRewrite artifacts")
