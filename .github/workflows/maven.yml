@@ -10,6 +10,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Trusted RefactorFirst runs set MAVEN_PROFILE to "codegenome,codegenome-repositories";
+    # fork and Dependabot runs set it to "!codegenome-repositories" and use Central versions.
+    env:
+      MAVEN_PROFILE: ${{ github.repository == 'refactorfirst/RefactorFirst' && github.actor != 'dependabot[bot]' && 'codegenome,codegenome-repositories' || '!codegenome-repositories' }}
 
     strategy:
       matrix:
@@ -25,10 +29,24 @@ jobs:
           java-version: ${{ matrix.java-version }}
           distribution: 'zulu'
 
+      - name: Setup settings.xml
+        if: github.repository == 'refactorfirst/RefactorFirst' && github.actor != 'dependabot[bot]'
+        uses: s4u/maven-settings-action@v4.1.0
+        with:
+          servers: |
+            [{
+              "id": "codegenome",
+              "username": "${{ secrets.CODEGENOME_USERNAME }}",
+              "password": "${{ secrets.CODEGENOME_PASSWORD }}",
+              "repositoryOrigins": ["https://artifacts.codegenomeproject.org"]
+            }]
+          repositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
+          pluginRepositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
+
       - name: Build With Maven
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Needed to get PR information, if any
-        run: mvn -B verify
+        run: mvn -B -P"$MAVEN_PROFILE" verify
 
 
 #      Comment "Build With Maven" and uncomment the below when you want a snapshot build to be deployed

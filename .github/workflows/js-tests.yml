@@ -12,18 +12,43 @@ permissions:
 jobs:
   js-tests:
     runs-on: ubuntu-latest
+    # Trusted RefactorFirst runs set MAVEN_PROFILE to "codegenome,codegenome-repositories";
+    # fork and Dependabot runs set it to "!codegenome-repositories" and use Central versions.
+    env:
+      MAVEN_PROFILE: ${{ github.repository == 'refactorfirst/RefactorFirst' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'codegenome,codegenome-repositories' || '!codegenome-repositories' }}
 
     steps:
       - name: Check out Git repository
         uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
+      - name: Setup settings.xml
+        if: github.repository == 'refactorfirst/RefactorFirst' && github.actor != 'dependabot[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: s4u/maven-settings-action@v4.1.0
+        with:
+          servers: |
+            [{
+              "id": "codegenome",
+              "username": "${{ secrets.CODEGENOME_USERNAME }}",
+              "password": "${{ secrets.CODEGENOME_PASSWORD }}",
+              "repositoryOrigins": ["https://artifacts.codegenomeproject.org"]
+            }]
+          repositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
+          pluginRepositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
+
       - name: Build With Maven
-        run: mvn -B -pl report -am install -DskipTests
+        run: mvn -B -P"$MAVEN_PROFILE" -pl report -am install -DskipTests
 
       - name: Run Report JavaScript Tests
-        run: mvn -B -pl report -P js-tests verify
+        run: mvn -B -P"$MAVEN_PROFILE,js-tests" -pl report verify
