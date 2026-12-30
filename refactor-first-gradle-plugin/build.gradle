@@ -5,7 +5,7 @@ plugins {
     id 'com.gradleup.shadow' version '9.1.0'
 }
 
-group = 'org.hjug.refactorfirst.plugin'
+group = 'org.refactorfirst.plugin'
 version = '1.0.0-SNAPSHOT'
 
 java {
@@ -27,7 +27,7 @@ dependencies {
 
 jar {
     manifest {
-        attributes 'Main-Class': 'org.hjug.gradlereport.RefactorFirstPlugin',
+        attributes 'Main-Class': 'org.refactorfirst.gradlereport.RefactorFirstPlugin',
                 'Implementation-Title': 'RefactorFirstPlugin',
                 'Implementation-Version': version
     }
@@ -40,10 +40,10 @@ shadowJar {
 gradlePlugin {
     plugins {
         refactorFirstPlugin {
-            id = 'org.hjug.refactor-first'
+            id = 'org.refactorfirst.refactor-first'
             displayName = 'RefactorFirst'
             description = 'Plugin that identifies God classes in a codebase and suggests which classes should be refactored first.'
-            implementationClass = 'org.hjug.gradlereport.RefactorFirstPlugin'
+            implementationClass = 'org.refactorfirst.gradlereport.RefactorFirstPlugin'
         }
     }
 }

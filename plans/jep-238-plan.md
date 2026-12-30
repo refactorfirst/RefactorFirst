@@ -70,7 +70,7 @@ Problems this plan fixes:
 Introduce one seam class with two compiled variants in the same JAR:
 
 ```
-org.hjug.graphbuilder.graphbuilder.Java25ParserFactory
+org.refactorfirst.graphbuilder.graphbuilder.Java25ParserFactory
 ```
 
 - **Base variant** (`src/main/java`, compiled `--release 17`):
@@ -123,7 +123,7 @@ guarantee the reflection wrapper provided.
 ### 3.4 Build mechanics (codebase-graph-builder)
 
 - New source root `src/main/java25` containing only
-  `org/hjug/graphbuilder/graphbuilder/Java25ParserFactory.java`.
+  `org/refactorfirst/graphbuilder/graphbuilder/Java25ParserFactory.java`.
 - A `jdk25+` Maven profile (auto-activated by `<jdk>[25,)</jdk>`) adds a second
   `maven-compiler-plugin` execution: `release=25`, sources from
   `src/main/java25`, output to
@@ -175,7 +175,7 @@ mvn spotless:apply                                # formatting
 ### Phase 1 — RED: contract tests for the new seam
 
 Write `Java25ParserFactoryTest`
-(`codebase-graph-builder/src/test/java/org/hjug/graphbuilder/graphbuilder/`).
+(`codebase-graph-builder/src/test/java/org/refactorfirst/graphbuilder/graphbuilder/`).
 All environment-sensitive tests follow the existing pattern of
 `@EnabledOnJre(JRE.JAVA_25)` / `Runtime.version().feature()` guards.
 
@@ -218,7 +218,7 @@ free and silent).
 3. **T4** `packagedJarIsMultiRelease` (failsafe IT, `*IT.java`, JDK 25
    profile): opens `target/codebase-graph-builder-<v>.jar`, asserts manifest
    `Multi-Release: true` and presence of
-   `META-INF/versions/25/org/hjug/graphbuilder/graphbuilder/Java25ParserFactory.class`.
+   `META-INF/versions/25/org/refactorfirst/graphbuilder/graphbuilder/Java25ParserFactory.class`.
 4. Verify T2, T3, T4 green on JDK 25; T1 still green on JDK 17 (and T4 must be
    written to be absent-tolerant: on a JDK 17 build the profile is off, so the
    IT is skipped via a JUnit assumption that the versions dir exists).
@@ -303,7 +303,7 @@ flag.
    the shade `ManifestResourceTransformer`.
 3. **T10** CLI packaging IT (script or invoker-style check):
    `unzip -l cli/target/cli-<v>.jar` shows
-   `META-INF/versions/25/org/hjug/graphbuilder/graphbuilder/Java25ParserFactory.class`,
+   `META-INF/versions/25/org/refactorfirst/graphbuilder/graphbuilder/Java25ParserFactory.class`,
    and `unzip -p … META-INF/MANIFEST.MF` contains `Multi-Release: true`.
 4. **T11** runtime smoke matrix (CI jobs, both against the fat jar and a
    `mvn …:htmlReport` invocation on a fixture project):
@@ -339,7 +339,7 @@ flag.
 **codebase-graph-builder**
 - `pom.xml` — MR manifest, `jdk25+` profile, drop `<optional>`
 - `…/graphbuilder/Java25ParserFactory.java` — **new** (base)
-- `src/main/java25/org/hjug/graphbuilder/graphbuilder/Java25ParserFactory.java` — **new** (versioned)
+- `src/main/java25/org/refactorfirst/graphbuilder/graphbuilder/Java25ParserFactory.java` — **new** (versioned)
 - `…/graphbuilder/JavaSourceFileGraphBuilder.java` — new `createJavaParser` body
 - `…/GraphBuilderConfig.java` — remove field
 - `…/JavaRuntimeDetector.java` — **delete**

@@ -12,7 +12,7 @@
 ## Key Architecture Points
 - 11-module Maven build with data flowing left-to-right through the pipeline
 - Central DTO: `CodebaseGraphDTO` (JGraphT graphs + disharmony lists + metrics)
-- CLI entry point: `org.hjug.refactorfirst.Main` → `ReportCommand`
+- CLI entry point: `org.refactorfirst.Main` → `ReportCommand`
 - Fat jar location: `cli/target/cli-<version>.jar`
 - **Anonymous/synthetic classes are first-class graph members.** Java `Outer$N`/`Outer$` (anonymous/synthetic inner classes) and the Kotlin literal `"<anonymous>"` FQN are **not** sieved out by `GraphDependencyCollector`; they genuinely participate in cycles and can harbour antipatterns, so they are vertices in the class graph and rendered with `$` as the enclosing-class separator. `GraphDependencyCollector` keeps only the `from == to` self-edge guard, plus a degenerate-package guard so an anonymous source never creates an `""` package-graph vertex: the package of a Kotlin anonymous FQN derives from its **enclosing class** (`dev.Owner.<anonymous>` → `dev`, and a packageless `Owner`/bare `"<anonymous>"` → no package edge), never a pseudo-package named after the owner — this keeps the package graph's names aligned with the class hierarchy's package derivation so the break-up lists in the Class and Package graphs match. **Sink-only** anonymous/synthetic vertices (those with no outgoing edges) are suppressed at hierarchy-build time in `HierarchyBuilder` (via the same `HtmlReport.isSinkAnonymousOrSyntheticVertex` static) to keep the Class/Cycle Map DOT graph readable; active ones still render, and edges touching a suppressed vertex are dropped with it.
 - **Anonymous DOT node ids are source-file derived.** OpenRewrite attributes a Kotlin anonymous object / function-literal type with {@code "<anonymous>"} as the trailing simple-name segment of its FQN: standalone ({@code "<anonymous>"}) or, in real graphs (e.g. FXGL), prefixed by the enclosing class/package ({@code "dev.DeveloperWASDControl.<anonymous>"}). {@code HtmlReport.isAnonymousFqn(vertex)} detects a vertex when its trailing segment starts with {@code <}. `HierarchyBuilder` resolves the id and label once, into the {@code ClassNodeDTO} (calling {@code HtmlReport.renderSafeNodeId(vertex, classGraph, codebaseGraphDTO)} / {@code anonymousOwnerLabel} / {@code getClassName}), deriving the enclosing owner from the vertex's mapped source-file path in {@code CodebaseGraphDTO.classToSourceFilePathMapping} (file base name without extension, e.g. {@code DeveloperWASDControl.kt} -> {@code DeveloperWASDControl}). The DOT node id renders as {@code DeveloperWASDControl_anonymous} and the human-readable label as {@code DeveloperWASDControl$anonymous}; labels are carried unescaped in the DTO and DOT-quoted at emission (the JS-template-literal wrapper additionally escapes {@code $} for the inline HTML report). When no source path is mapped (or DTO is null) it degrades to the reversible {@code lt_}/{@code _gt} {@code <}/{@code >} encoding. Note the render path (the 3-arg `renderSafeNodeId`) emits no hash discriminator, so same-named source files in different packages can collide — a pre-existing wart; the 2-arg overload's hash discriminator is not used for graphs.
@@ -123,7 +123,7 @@ entries, and no base-level class in the module references it.
 
 Activation uses a **JEP 238 multi-release jar**, not reflection or version
 detection. `codebase-graph-builder` declares `Multi-Release: true` and ships
-two variants of `org.hjug.graphbuilder.graphbuilder.Java25ParserFactory`:
+two variants of `org.refactorfirst.graphbuilder.graphbuilder.Java25ParserFactory`:
 
 - the base variant (`src/main/java`, `--release 17`) returns
   `Optional.empty()`;
@@ -292,12 +292,12 @@ breakage.
 
 ## Maven Plugin Usage
 Generate reports directly:
-`mvn org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:0.9.0:htmlReport`
+`mvn org.refactorfirst.plugin:refactor-first-maven-plugin:0.9.0:htmlReport`
 
 Generate the JSON report data (writes `.refactorfirst/refactor-first.json`
 at the project root; the dogfooded copy in this repo is regenerated with this
 goal on the current `0.11.0-SNAPSHOT`):
-`mvn org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:0.11.0-SNAPSHOT:jsonReport`
+`mvn org.refactorfirst.plugin:refactor-first-maven-plugin:0.11.0-SNAPSHOT:jsonReport`
 
 Configuration options (most important):
 - `showDetails`: Shows God Class metrics in table (default: false)

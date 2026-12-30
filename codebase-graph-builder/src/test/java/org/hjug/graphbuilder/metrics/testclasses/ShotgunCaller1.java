@@ -1,8 +1,0 @@
-package org.hjug.graphbuilder.metrics.testclasses;
-
-public class ShotgunCaller1 {
-    public void execute() {
-        ShotgunSurgeryExample service = new ShotgunSurgeryExample();
-        service.performService("caller1");
-    }
-}

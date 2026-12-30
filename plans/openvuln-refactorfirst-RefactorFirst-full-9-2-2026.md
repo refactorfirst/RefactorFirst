@@ -5,7 +5,7 @@
 - key: `BUG-R2-S2-A1-H1`
 - disclosure: owner_only
 - cwe: CWE-79
-- file: `../change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java`
+- file: `../change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java`
 
 # HTML report origin-URL embedding (GitLogReader.getRepoUrl → unquoted href / DOT-in-script sinks) unvalidated .git/config remote URL leading to stored XSS in the report viewer's browser, with session-class impact when the report is published to an authenticated web origin
 
@@ -50,16 +50,16 @@ standard CI practice for Maven HTML reports that the tool itself does not perfor
 
 | File                                                                                          | Line | Function               |
 |-----------------------------------------------------------------------------------------------|-----:|------------------------|
-| `../change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java`                        |   85 | `getOriginUrl`         |
-| `../change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java`                        |   88 | `getRepoUrl`           |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                    |  146 | `generateReport`       |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                    |  926 | `printProjectHeader`   |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                    |  756 | `hyperlinkClass`       |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                    | 1037 | `renderDisharmonyInfo` |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                          |  631 | `hyperlinkClassForDot` |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                          |  516 | `generateGraphButtons` |
-| `../refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstHtmlReport.java` |   60 | `execute`              |
-| `../cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java`                                 |   96 | `call`                 |
+| `../change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java`                        |   85 | `getOriginUrl`         |
+| `../change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java`                        |   88 | `getRepoUrl`           |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                    |  146 | `generateReport`       |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                    |  926 | `printProjectHeader`   |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                    |  756 | `hyperlinkClass`       |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                    | 1037 | `renderDisharmonyInfo` |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                          |  631 | `hyperlinkClassForDot` |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                          |  516 | `generateGraphButtons` |
+| `../refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstHtmlReport.java` |   60 | `execute`              |
+| `../cli/src/main/java/org/refactorfirst/ReportCommand.java`                                 |   96 | `call`                 |
 
 ## Background
 
@@ -159,7 +159,7 @@ verbatim; percent-encoded URLs do not inject because the tool performs no decodi
 carries the payload verbatim and the report generated inside the submodule directory (JGit's findGitDir follows the
 gitdir pointer) injects and executes it. A CI checkout of a fork PR does not deliver the payload (the checkout keeps the
 base repo's origin URL). The victim then runs the tool's normal workflow —
-`mvn org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:htmlReport` (or
+`mvn org.refactorfirst.plugin:refactor-first-maven-plugin:htmlReport` (or
 `simpleHtmlReport`) — and opens the generated report, which the tool itself advertises ("View the report at
 target/site/refactor-first-report.html"). The CLI entry funnels into the same renderers but is not a realistic vector:
 every released CLI jar (0.8.0/0.9.0 verified) and the audited commit fail to start with a pre-existing, unrelated
@@ -215,52 +215,52 @@ viewing victim. The DOT-in-`<script>` sinks of the full report have no such cons
 
 ## Data flow
 
-### Step 1 — `refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstHtmlReport.java:60-77`
+### Step 1 — `refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstHtmlReport.java:60-77`
 
 Victim runs the htmlReport/simpleHtmlReport mojo on the analyzed project (baseDir = project basedir); the CLI entry
-(cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java:96-125, default report type HTML) funnels into the same
+(cli/src/main/java/org/refactorfirst/ReportCommand.java:96-125, default report type HTML) funnels into the same
 renderers.
 
-### Step 2 — `change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java:84-85`
+### Step 2 — `change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java:84-85`
 
 getOriginUrl () returns gitRepository.getConfig ().getString ("remote", "origin", "url") — the raw, free-form
 remote.origin.url value from the analyzed repository's .git/config (JGit returns it verbatim).
 
-### Step 3 — `change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java:88-108`
+### Step 3 — `change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java:88-108`
 
 getRepoUrl () applies only cosmetic transforms — git@→https:// rewrite (only for strings starting with git@), global
 .git substring removal, /blob|/-/blob|/src/<hash>/ suffix append. No scheme allow-list, no character validation, no
 escaping.
 
-### Step 4 — `report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java:360,417-419`
+### Step 4 — `report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java:360,417-419`
 
 generateReport () obtains the raw repoUrl via getRepoUrl (projectBaseDir) and passes the unmodified string into all
 render helpers; printProjectHeader () re-reads it the same way at :918.
 
-### Step 5 — `report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java:926`
+### Step 5 — `report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java:926`
 
 Sink 1 — printProjectHeader () emits <a href= + repoUrl + ` target="_blank">` as an unquoted attribute value; called
 unconditionally at :146 for both report types. First whitespace or > in repoUrl breaks out of the attribute or the
 element (event-handler injection / element injection with onerror).
 
-### Step 6 — `report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java:756,1037-1038`
+### Step 6 — `report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java:756,1037-1038`
 
 Sinks 2/3 — hyperlinkClass () (class/package/cycle relationship tables) and renderDisharmonyInfo () (every disharmony
 row of all 14 tables) emit the same unquoted-href concatenation; drawTableCell (:875-880) adds no escaping.
 
-### Step 7 — `report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java:631,516-520`
+### Step 7 — `report/src/main/java/org/refactorfirst/report/HtmlReport.java:631,516-520`
 
 Sink 4 — hyperlinkClassForDot () emits URL="<repoUrl><path>" into the DOT graph string; generateGraphButtons () embeds
 that string inside <script>const X_dot = `…`;</script> (class map :489, cycle maps :923, package map :972). A </script>
 sequence in repoUrl terminates the script element at HTML parse time and the following markup executes; javascript: URLs
 also flow here.
 
-### Step 8 — `report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java:107-112`
+### Step 8 — `report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java:107-112`
 
 Optional minifyHtml post-pass (default false in the Maven mojo and the CLI) — an HTML minifier, not an escaper; no
 escaping is applied at any stage.
 
-### Step 9 — `report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java:14-42`
+### Step 9 — `report/src/main/java/org/refactorfirst/report/ReportWriter.java:14-42`
 
 writeReportToDisk () writes the HTML verbatim to target/site/refactor-first-report.html; the report has no
 Content-Security-Policy and loads CDN scripts, so the injected markup/JavaScript executes when the victim opens the
@@ -268,10 +268,10 @@ file.
 
 ## Fix / patch notes
 
-diff --git a/change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java
-b/change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java ---
-a/change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java +++
-b/change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java @@ -94,6 +94,11 @@ public String getRepoUrl ()
+diff --git a/change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java
+b/change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java ---
+a/change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java +++
+b/change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java @@ -94,6 +94,11 @@ public String getRepoUrl ()
 throws IOException {
 
          if (originUrl == null) {
@@ -315,7 +315,7 @@ _Rendered from original VulnHunter / VulnForge `report.yaml` by OpenVuln._
 - key: `BUG-R2-S2-A1-H2`
 - disclosure: owner_only
 - cwe: CWE-79
-- file: `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`
+- file: `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`
 
 # HTML report generator interpolates analyzed-repo POM project name/version unescaped into report markup (h1 header / title RCDATA / no-disharmony div of htmlReport, simpleHtmlReport and the mvn site goal), enabling stored XSS in the report viewer's browser, with session-class impact when the report is published to an authenticated web origin
 
@@ -368,19 +368,19 @@ origin — a standard CI practice for Maven HTML reports that the tool itself do
 
 | File                                                                                                | Line | Function                         |
 |-----------------------------------------------------------------------------------------------------|-----:|----------------------------------|
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                          |  926 | `printProjectHeader`             |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                          |  364 | `generateReport`                 |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                                |  423 | `printTitle`                     |
-| `../cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java`                                       |  169 | `inferArgumentsFromMavenProject` |
-| `../refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstHtmlReport.java`       |   44 | `—`                              |
-| `../refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstSimpleHtmlReport.java` |   44 | `—`                              |
-| `../refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstMavenReport.java`      |   86 | `executeReport`                  |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                          |  926 | `printProjectHeader`             |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                          |  364 | `generateReport`                 |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                                |  423 | `printTitle`                     |
+| `../cli/src/main/java/org/refactorfirst/ReportCommand.java`                                       |  169 | `inferArgumentsFromMavenProject` |
+| `../refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstHtmlReport.java`       |   44 | `—`                              |
+| `../refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstSimpleHtmlReport.java` |   44 | `—`                              |
+| `../refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstMavenReport.java`      |   86 | `executeReport`                  |
 
 ## Background
 
 RefactorFirst is a static-analysis tool for Java/Kotlin codebases. A developer or CI job runs it against a codebase
 (sources + .git history + build files) and it produces a single-file HTML report ranking refactor priorities (cycles,
-God classes, etc.). It is consumed three ways: a standalone CLI (`org.hjug.refactorfirst.Main`), direct Maven goals
+God classes, etc.). It is consumed three ways: a standalone CLI (`org.refactorfirst.Main`), direct Maven goals
 (`refactorfirst:htmlReport`, `refactorfirst:simpleHtmlReport`), and the `mvn site` report goal
 (`RefactorFirstMavenReport`). The report is a persistent artifact (`target/site/refactor-first-report.html`) that the
 README explicitly tells users to open in a browser after generation, that the project itself demonstrates hosting on a
@@ -433,7 +433,7 @@ Attacker persona: the author/host of a repository that a victim analyzes with Re
 repository whose POM carries the payload (optionally with a trivial source file so the "no disharmonies" status line
 also renders). The victim — a developer who received a "please analyze my project" request, or a CI workflow that runs
 the tool on fork/community code — executes the tool's documented invocation inside the repo
-(`mvn org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:...:htmlReport` or the CLI). The poisoned report is
+(`mvn org.refactorfirst.plugin:refactor-first-maven-plugin:...:htmlReport` or the CLI). The poisoned report is
 written to the working tree / CI artifact. Whoever then opens the report (the analyst — as the README instructs — or a
 downstream viewer of a committed, uploaded, Pages-published, or githack-served report) executes the attacker's
 JavaScript in that browser/origin context. The chain requires no vulnerability on the victim side other than following
@@ -467,48 +467,48 @@ needs at least one commit so report generation completes past the git-history re
 Attacker-controlled source. `<name>`/`<version>` are free-form XML text; writing `&lt;script&gt;...&lt;/script&gt;`
 inside them keeps the POM well-formed while the XML parser decodes it to raw markup in memory.
 
-### Step 2 — `cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java:146-179`
+### Step 2 — `cli/src/main/java/org/refactorfirst/ReportCommand.java:146-179`
 
 CLI source. `inferArgumentsFromMavenProject()` parses `baseDir/pom.xml` with `MavenXpp3Reader` (no validation) and, when
 `-p`/`-v` are unset, assigns `projectName = project.getName()` (:169) and `projectVersion = project.getVersion()` (:
 
 172) — raw POM text. Parse-only: no build of the analyzed project is executed.
 
-### Step 3 — `refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstHtmlReport.java:44-49`
+### Step 3 — `refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstHtmlReport.java:44-49`
 
 Mojo source. `@Parameter(defaultValue = "${project.name}")` / `${project.version}` are interpolated by Maven from the
 executing (analyzed) project's POM, verbatim. Same pattern in RefactorFirstSimpleHtmlReport.java:44-49 and
 RefactorFirstMavenReport.java:45-49.
 
-### Step 4 — `report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java:77-110`
+### Step 4 — `report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java:77-110`
 
 Propagation. The values travel as plain Strings into SimpleHtmlReport/HtmlReport.execute (...); the only intervening
 logic substitutes empty/null with defaults ("my-project"/"0.0.0") — non-empty attacker values pass through untouched.
 
-### Step 5 — `report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java:422-424`
+### Step 5 — `report/src/main/java/org/refactorfirst/report/HtmlReport.java:422-424`
 
 Sink 1 (HTML report types). `printTitle()` returns
 `"<title>Refactor First Report for " + projectName + " " + projectVersion + " </title>"` — raw RCDATA interpolation; a
 `</title>` prefix in the payload breaks out and the following `<script>` executes during head parsing.
 (SimpleHtmlReport.printTitle, :891-893, returns "" — the simple report type relies on sinks 2/3.)
 
-### Step 6 — `report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java:146,916-928`
+### Step 6 — `report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java:146,916-928`
 
 Sink 2 (every report, both types, all consumption modes). `printProjectHeader()` — called unconditionally at :146 before
 any branching — emits `"<a href=" + repoUrl + " target=\"_blank\">" + projectName + " " + projectVersion + "</a></h1>"`:
 element-body interpolation, no escaping, no breakout needed for `<script>`.
 
-### Step 7 — `report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java:363-368`
+### Step 7 — `report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java:363-368`
 
 Sink 3. When the analyzed codebase yields no cycles/disharmonies (trivially forced by the attacker with a trivial or
 empty source tree), the "Congratulations! NAME VERSION has no Cycles or Disharmonies!" `<div>` interpolates the values
 raw into the element body.
 
-### Step 8 — `report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java:14-40`
+### Step 8 — `report/src/main/java/org/refactorfirst/report/ReportWriter.java:14-40`
 
 Persistence. The assembled HTML is written verbatim to `target/site/refactor-first-report.html` — a persistent artifact.
 
-### Step 9 — `refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstMavenReport.java:86`
+### Step 9 — `refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstMavenReport.java:86`
 
 Site-mode sink. `executeReport()` emits the same generateReport (...) output (including the raw `<h1>` header) through
 `mainSink.rawText(report)`, which Doxia does not escape; only the site goal's `<title>` is escaped (:92,
@@ -521,10 +521,10 @@ also demonstrates web-hosted sample reports on rawcdn.githack.com) and the injec
 
 ## Fix / patch notes
 
-diff --git a/report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java
-b/report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java ---
-a/report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java +++
-b/report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java @@ -362,7 +362,7 @@ if (!hasAnyDisharmony) {
+diff --git a/report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java
+b/report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java ---
+a/report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java +++
+b/report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java @@ -362,7 +362,7 @@ if (!hasAnyDisharmony) {
 stringBuilder .append ("<div style=\"text-align: center;\">Congratulations!  ")
 
 -                    .append(projectName)
@@ -548,10 +548,10 @@ stringBuilder .append ("<div style=\"text-align: center;\">Congratulations!  ")
 
 +                + "<a href=" + repoUrl + " target=\"_blank\">" + escapeHtmlLabel(projectName) + " "
 +                + escapeHtmlLabel(projectVersion) + "</a></h1>\n";
-  } diff --git a/report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java
-  b/report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java ---
-  a/report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java +++
-  b/report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java @@ -421,3 +421,4 @@ @Override public String
+  } diff --git a/report/src/main/java/org/refactorfirst/report/HtmlReport.java
+  b/report/src/main/java/org/refactorfirst/report/HtmlReport.java ---
+  a/report/src/main/java/org/refactorfirst/report/HtmlReport.java +++
+  b/report/src/main/java/org/refactorfirst/report/HtmlReport.java @@ -421,3 +421,4 @@ @Override public String
   printTitle (String projectName, String projectVersion) {
 
 -        return "<title>Refactor First Report for " + projectName + " " + projectVersion + " </title>\n";
@@ -576,7 +576,7 @@ _Rendered from original VulnHunter / VulnForge `report.yaml` by OpenVuln._
 - key: `BUG-R2-S2-A1-H3`
 - disclosure: owner_only
 - cwe: CWE-79
-- file: `../codebase-graph-builder/src/main/java/org/hjug/graphbuilder/graphbuilder/JavaSourceFileGraphBuilder.java`
+- file: `../codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/graphbuilder/JavaSourceFileGraphBuilder.java`
 
 # HTML report class-disharmony tables (SimpleHtmlReport.renderDisharmonyInfo) render analyzed-repo file names and raw absolute paths unescaped, enabling stored XSS — zero-interaction on Linux/macOS, hover-triggered on Windows via a space-named file — with session-class impact where reports are published to authenticated web origins, plus guaranteed host-path disclosure in every artifact
 
@@ -615,15 +615,15 @@ text) — significant, but not host-level code execution.
 
 | File                                                                                                      | Line | Function                                           |
 |-----------------------------------------------------------------------------------------------------------|-----:|----------------------------------------------------|
-| `../codebase-graph-builder/src/main/java/org/hjug/graphbuilder/graphbuilder/JavaSourceFileGraphBuilder.java` |   81 | `buildGraph`                                       |
-| `../codebase-graph-builder/src/main/java/org/hjug/graphbuilder/metrics/MetricsCollectingVisitor.java`        |   46 | `visitCompilationUnit`                             |
-| `../codebase-graph-builder/src/main/java/org/hjug/graphbuilder/metrics/MetricsVisitorLogic.java`             |   76 | `enterClass`                                       |
-| `../cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java`                           |  145 | `getClassDisharmonies`                             |
-| `../cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java`                           |  462 | `canonicaliseURIStringForRepoLookup`               |
-| `../change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java`                                    |  142 | `fileLog`                                          |
-| `../cost-benefit-calculator/src/main/java/org/hjug/cbc/RankedDisharmony.java`                                |   86 | `RankedDisharmony(DisharmonyInstance, ScmLogInfo)` |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                                | 1037 | `renderDisharmonyInfo`                             |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                                | 1074 | `renderDisharmonyInfo`                             |
+| `../codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/graphbuilder/JavaSourceFileGraphBuilder.java` |   81 | `buildGraph`                                       |
+| `../codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/metrics/MetricsCollectingVisitor.java`        |   46 | `visitCompilationUnit`                             |
+| `../codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/metrics/MetricsVisitorLogic.java`             |   76 | `enterClass`                                       |
+| `../cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java`                           |  145 | `getClassDisharmonies`                             |
+| `../cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java`                           |  462 | `canonicaliseURIStringForRepoLookup`               |
+| `../change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java`                                    |  142 | `fileLog`                                          |
+| `../cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/RankedDisharmony.java`                                |   86 | `RankedDisharmony(DisharmonyInstance, ScmLogInfo)` |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                                | 1037 | `renderDisharmonyInfo`                             |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                                | 1074 | `renderDisharmonyInfo`                             |
 
 ## Background
 
@@ -667,7 +667,7 @@ routinely committed, shared, or published.
 
 Attacker (repository author) hosts a project containing the payload-named source file and a Data-Class-shaped class
 inside it. A victim — a developer or CI job — clones the repository and runs any HTML-report entry point (e.g. 'mvn
-org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:simpleHtmlReport' from the repo root, the CLI, or the Gradle
+org.refactorfirst.plugin:refactor-first-maven-plugin:simpleHtmlReport' from the repo root, the CLI, or the Gradle
 plugin). The report is written to target/site/refactor-first-report.html. When the victim opens it in a browser (the
 documented primary flow), the injected onerror handler executes JavaScript with ZERO interaction in the report's
 context; when the report is published to an authenticated web origin (the standard Jenkins-HTML-Publisher /
@@ -710,48 +710,48 @@ sinks.
 
 ### Step 1 —
 
-`codebase-graph-builder/src/main/java/org/hjug/graphbuilder/graphbuilder/JavaSourceFileGraphBuilder.java:81-83`
+`codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/graphbuilder/JavaSourceFileGraphBuilder.java:81-83`
 
 buildGraph walks the analyzed repo (only filter: file name ends with '.java'), resolves each parsed compilation unit's
 source path against the repo root to an ABSOLUTE path, and re-attaches it via cu.withSourcePath (absoluteSourcePath).
 The Kotlin builder (KotlinSourceFileGraphBuilder.java:97-116) does the same for .kt files.
 
-### Step 2 — `codebase-graph-builder/src/main/java/org/hjug/graphbuilder/metrics/MetricsCollectingVisitor.java:45-46`
+### Step 2 — `codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/metrics/MetricsCollectingVisitor.java:45-46`
 
 visitCompilationUnit passes cu.getSourcePath ().toString () — the raw absolute path, NOT Path.toUri () — into
 MetricsVisitorLogic.enterCompilationUnit (state.currentSourcePath).
 
-### Step 3 — `codebase-graph-builder/src/main/java/org/hjug/graphbuilder/metrics/MetricsVisitorLogic.java:76`
+### Step 3 — `codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/metrics/MetricsVisitorLogic.java:76`
 
 enterClass stores the raw string on the class metrics: state.currentClassMetrics.setSourceFilePath
 (state.currentSourcePath) → ClassMetrics.sourceFilePath =
 '/home/victim/repo/src/main/java/…/Pwn<img src=x onerror=alert(1)>.java' (payload verbatim; no scheme, no
 percent-encoding).
 
-### Step 4 — `cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java:141-150`
+### Step 4 — `cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java:141-150`
 
 getClassDisharmonies builds each DisharmonyInstance with canonicaliseURIStringForRepoLookup (sourceFilePath.replace (
 '\\','/')).
 
-### Step 5 — `cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java:462-467`
+### Step 5 — `cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java:462-467`
 
 canonicaliseURIStringForRepoLookup only executes uriString.replace ('file://'+repositoryPath+'/', ''). The raw path has
 no 'file://' prefix, so the replace matches nothing and returns the input unchanged — the canonicalization handshake is
 broken and the raw absolute path flows into DisharmonyInstance.fileRepoPath.
 
-### Step 6 — `change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java:118-147`
+### Step 6 — `change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java:118-147`
 
 fileLog (path) is called with the raw absolute path. The JGit log walk matches zero commits (an absolute path never
 equals a repo-relative tree path), and the commitCount==0 branch still returns new ScmLogInfo (path, null,
 earliestCommit, earliestCommit, 0) — the path verbatim. ChangePronenessRanker.rankChangeProneness ranks but never drops
 entries, so the row survives the containsKey filter at CostBenefitCalculator.java:194-196.
 
-### Step 7 — `cost-benefit-calculator/src/main/java/org/hjug/cbc/RankedDisharmony.java:86-87`
+### Step 7 — `cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/RankedDisharmony.java:86-87`
 
 RankedDisharmony (instance, scmLogInfo) sets path = scmLogInfo.getPath () and fileName = Path.of (path).getFileName ()
 .toString () — the last path segment, e.g. 'Pwn<img src=x onerror=alert(1)>.java', still raw.
 
-### Step 8 — `report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java:1037-1038`
+### Step 8 — `report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java:1037-1038`
 
 renderDisharmonyInfo emits drawTableCell ("<a href=" + repoUrl + rd.getPath () + " target=\"_blank\">" + rd.getFileName
 () + "</a>") — getFileName () lands in the anchor's element body with NO escapeHtmlLabel (contrast hyperlinkClass at :
@@ -759,7 +759,7 @@ renderDisharmonyInfo emits drawTableCell ("<a href=" + repoUrl + rd.getPath () +
 injected <img src=x onerror=…> element is parsed as live markup → script execution. Rendered by every HTML entry point:
 Maven simpleHtmlReport/htmlReport mojos, CLI SIMPLE_HTML/HTML (HtmlReport extends SimpleHtmlReport).
 
-### Step 9 — `report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java:1073-1074`
+### Step 9 — `report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java:1073-1074`
 
 With showDetails=true, drawTableCell (rd.getPath ()) additionally emits the victim's absolute host path raw into the
 'Full Path' cell — second injection position and guaranteed disclosure of the host's filesystem layout (username, home
@@ -767,10 +767,10 @@ directory) in the shareable artifact.
 
 ## Fix / patch notes
 
-diff --git a/report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java
-b/report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java ---
-a/report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java +++
-b/report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java @@ -763,5 +763,6 @@ * surrounding
+diff --git a/report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java
+b/report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java ---
+a/report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java +++
+b/report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java @@ -763,5 +763,6 @@ * surrounding
 anchor/table markup.
 */ static String escapeHtmlLabel (String label) {
 
@@ -799,10 +799,10 @@ anchor/table markup.
              sb.append("</tr>\n");
          }
 
-diff --git a/cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java
-b/cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java ---
-a/cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java +++
-b/cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java @@ -138,11 +138,11 @@
+diff --git a/cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java
+b/cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java ---
+a/cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java +++
+b/cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java @@ -138,11 +138,11 @@
 List<ClassDisharmony> raw = codebaseGraphDTO.getClassDisharmoniesOfType (disharmonyType);
 
          List<DisharmonyInstance> instances = raw.stream()
@@ -835,7 +835,7 @@ _Rendered from original VulnHunter / VulnForge `report.yaml` by OpenVuln._
 - key: `BUG-R2-S2-A1-H4`
 - disclosure: owner_only
 - cwe: CWE-79
-- file: `../codebase-graph-builder/src/main/java/org/hjug/graphbuilder/graphbuilder/KotlinSourceFileGraphBuilder.java`
+- file: `../codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/graphbuilder/KotlinSourceFileGraphBuilder.java`
 
 # HTML reports render Kotlin class/cycle names and method signatures unescaped (cycle-summary table, 'Largest Class Cycle' <h2> heading, Duplicate Partners and package-edge cells), enabling stored XSS via backtick identifiers in the analyzed repository's Kotlin sources, with session-class impact on every viewer when the report is published to an authenticated web origin; the vulnerable Kotlin analysis is unreleased (no released version parses Kotlin sources)
 
@@ -886,16 +886,16 @@ bound payload style only — the full exfiltration chain executed within them.
 
 | File                                                                                                        | Line | Function                       |
 |-------------------------------------------------------------------------------------------------------------|-----:|--------------------------------|
-| `../codebase-graph-builder/src/main/java/org/hjug/graphbuilder/graphbuilder/KotlinSourceFileGraphBuilder.java` |   52 | `buildGraph`                   |
-| `../codebase-graph-builder/src/main/java/org/hjug/graphbuilder/visitor/KotlinDependencyVisitor.java`           |  111 | `visitCompilationUnit`         |
-| `../codebase-graph-builder/src/main/java/org/hjug/graphbuilder/metrics/MetricsVisitorLogic.java`               |  727 | `buildMethodSignature`         |
-| `../codebase-graph-builder/src/main/java/org/hjug/graphbuilder/metrics/DisharmonyDetector.java`                |  635 | `detectSignificantDuplication` |
-| `../cost-benefit-calculator/src/main/java/org/hjug/cbc/CycleRanker.java`                                       |   85 | `identifyRankedCycles`         |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                                  |  776 | `getRankedCycleSummaryData`    |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                                  |  793 | `renderSingleCycle`            |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                                  |  875 | `drawTableCell`                |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                                  | 1045 | `renderDisharmonyInfo`         |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                                  | 1068 | `renderDisharmonyInfo`         |
+| `../codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/graphbuilder/KotlinSourceFileGraphBuilder.java` |   52 | `buildGraph`                   |
+| `../codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/visitor/KotlinDependencyVisitor.java`           |  111 | `visitCompilationUnit`         |
+| `../codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/metrics/MetricsVisitorLogic.java`               |  727 | `buildMethodSignature`         |
+| `../codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/metrics/DisharmonyDetector.java`                |  635 | `detectSignificantDuplication` |
+| `../cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CycleRanker.java`                                       |   85 | `identifyRankedCycles`         |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                                  |  776 | `getRankedCycleSummaryData`    |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                                  |  793 | `renderSingleCycle`            |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                                  |  875 | `drawTableCell`                |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                                  | 1045 | `renderDisharmonyInfo`         |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                                  | 1068 | `renderDisharmonyInfo`         |
 
 ## Background
 
@@ -949,7 +949,7 @@ Attacker (repository author, threat-model persona A1) hosts a project containing
 via a pull request — the payload rides the PR head's source files while the victim's clone keeps the base repository as
 origin (verified), so OSS projects whose CI runs RefactorFirst on incoming PRs are exposed. A victim — developer or CI
 job — obtains the repository through any channel that carries source files and runs any HTML-report entry point (mvn
-org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:simpleHtmlReport or htmlReport, the mvn site report goal, or
+org.refactorfirst.plugin:refactor-first-maven-plugin:simpleHtmlReport or htmlReport, the mvn site report goal, or
 the CLI); Kotlin analysis runs unconditionally with analyzeCycles enabled by default — the analyzed POM needs no Kotlin
 compiler plugin (the .kt files are parsed, never compiled; a realistic 'Java project with a Kotlin migration spike'
 shape), and the exact README GitHub-Actions command 'mvn -B clean test …:simpleHtmlReport' produces the poisoned report
@@ -991,7 +991,7 @@ cross-origin beacon executed from the cycle-summary cell (all constraints respec
 
 ### Step 1 —
 
-`codebase-graph-builder/src/main/java/org/hjug/graphbuilder/graphbuilder/KotlinSourceFileGraphBuilder.java:52-116`
+`codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/graphbuilder/KotlinSourceFileGraphBuilder.java:52-116`
 
 buildGraph creates rewrite-kotlin's KotlinParser (rewrite-kotlin 8.90.4, pinned via rewrite-bom 8.90.4 in
 codebase-graph-builder/pom.xml:19-23), walks the whole project directory for *.kt/*.kts (only the configured test
@@ -1027,7 +1027,7 @@ convertClassIdToFqn (classId) → convertKotlinFqToJavaFq applies only '.'→'$'
 typeFactory.computeClass (fqn, …), and JavaTypeFactory stores it verbatim: JavaType.Class.fullyQualifiedName ==
 'p1.A <img src=x onerror=alert(1)>'.
 
-### Step 5 — `codebase-graph-builder/src/main/java/org/hjug/graphbuilder/visitor/KotlinDependencyVisitor.java:99-118`
+### Step 5 — `codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/visitor/KotlinDependencyVisitor.java:99-118`
 
 visitCompilationUnit registers every top-level Kotlin class as a class-graph vertex: attributed branch uses
 type.getFullyQualifiedName () (payload FQN from step 4); un-attributed fallback (:106-118) builds pkg + '.' +
@@ -1036,7 +1036,7 @@ visitor's fallback (UnattributedTypeFqnResolver.resolve:84) which rejects non-[A
 registerClassVertex and addClassDependency (GraphDependencyCollector) perform no name filtering; the payload class
 survives finalizeDto's removeClassesNotInCodebase because its derived package 'p1' is a declared package.
 
-### Step 6 — `cost-benefit-calculator/src/main/java/org/hjug/cbc/CycleRanker.java:77-86`
+### Step 6 — `cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CycleRanker.java:77-86`
 
 identifyRankedCycles detects cycles with JGraphT's CycleDetector and creates RankedCycle (vertex, subGraph.vertexSet
 (), …) — the cycle name is the representative cycle vertex's FQN, i.e. 'p1.A <img src=x onerror=alert(1)>' when both
@@ -1044,7 +1044,7 @@ members of the 2-class cycle carry the payload name (dedup keeps one entry per c
 FQNs themselves via DependencyVisitorLogic.handleVariableDeclarations/handleMethodDeclaration →
 BaseTypeProcessor.processType → TypeDependencyExtractor (no filtering).
 
-### Step 7 — `report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java:773-781 and 875-881`
+### Step 7 — `report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java:773-781 and 875-881`
 
 getRankedCycleSummaryData returns getClassName (rankedCycle.getCycleName ()) — substring-after-last-dot only, so the
 payload segment survives — and renderClassCycleSummary feeds it to drawTableCell, which emits '<td align="left">' +
@@ -1052,14 +1052,14 @@ rowData + '</td>' with zero escaping. Rendered whenever any class cycle exists (
 ReportCommand.java:34-38 and both Mojos). HtmlReport extends SimpleHtmlReport, so every HTML entry point inherits the
 sink.
 
-### Step 8 — `report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java:792-795`
+### Step 8 — `report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java:792-795`
 
 renderSingleCycle appends getClassName (cycle.getCycleName ()) raw into '<h2 align="center"><a id="CYCLEMAP">Largest
 Class Cycle : …</a></h2>' — element-body position of the top-ranked cycle's heading; the injected <img src=x onerror=…>
 is parsed as live markup and executes on page load with no interaction. No CSP exists anywhere in the generated HTML;
 minifyHtml defaults to false and minify-html is a minifier, not a sanitizer.
 
-### Step 9 — `report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java:1042-1048 and 1067-1069`
+### Step 9 — `report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java:1042-1048 and 1067-1069`
 
 Secondary sinks: the method-signature cell escapes only '<'/'>' (MetricsVisitorLogic.buildMethodSignature:727
 concatenates method.getSimpleName () raw, so backtick method names carry the payload), and the Duplicate Partners cell
@@ -1069,10 +1069,10 @@ substitution — the same signature that is partially escaped in its own cell ar
 
 ## Fix / patch notes
 
-diff --git a/report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java
-b/report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java ---
-a/report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java +++
-b/report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java @@ -772,7 +772,7 @@ private String[]
+diff --git a/report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java
+b/report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java ---
+a/report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java +++
+b/report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java @@ -772,7 +772,7 @@ private String[]
 getRankedCycleSummaryData (RankedCycle rankedCycle) { return new String[] { // "Cycle Name", "Priority", "Class Count",
 "Relationship Count"
 
@@ -1150,7 +1150,7 @@ _Rendered from original VulnHunter / VulnForge `report.yaml` by OpenVuln._
 - key: `BUG-R2-S2-A2-H2`
 - disclosure: owner_only
 - cwe: CWE-79
-- file: `../change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java`
+- file: `../change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java`
 
 # HtmlReport graph maps (class map + cycle maps: generateGraphButtons/buildClassGraphDot|buildClassCycleDot → hyperlinkClassForDot) embed git remote.origin.url raw inside a <script> template literal, enabling zero-interaction, zero-DOM-footprint stored XSS when a crafted repo's FULL HTML report (htmlReport goal / mvn site artifact) is opened — session-class impact only where the report is published to an authenticated web origin
 
@@ -1200,19 +1200,19 @@ hijack on hosting origins, conditional on a victim-side publishing step the tool
 
 | File                                                                                          | Line | Function                    |
 |-----------------------------------------------------------------------------------------------|-----:|-----------------------------|
-| `../change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java`                        |   85 | `getOriginUrl`              |
-| `../change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java`                        |   88 | `getRepoUrl`                |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                    |  360 | `generateReport`            |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                    |  369 | `generateReport`            |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                          |  512 | `generateGraphButtons`      |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                          |  564 | `buildClassGraphDot`        |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                          |  631 | `hyperlinkClassForDot`      |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                          |  923 | `renderClassCycleVisuals`   |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                          |  972 | `renderPackageGraphVisuals` |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                          |  391 | `printHead`                 |
-| `../report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java`                        |   14 | `writeReportToDisk`         |
-| `../refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstHtmlReport.java` |   60 | `execute`                   |
-| `../cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java`                                 |   96 | `call`                      |
+| `../change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java`                        |   85 | `getOriginUrl`              |
+| `../change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java`                        |   88 | `getRepoUrl`                |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                    |  360 | `generateReport`            |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                    |  369 | `generateReport`            |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                          |  512 | `generateGraphButtons`      |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                          |  564 | `buildClassGraphDot`        |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                          |  631 | `hyperlinkClassForDot`      |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                          |  923 | `renderClassCycleVisuals`   |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                          |  972 | `renderPackageGraphVisuals` |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                          |  391 | `printHead`                 |
+| `../report/src/main/java/org/refactorfirst/report/ReportWriter.java`                        |   14 | `writeReportToDisk`         |
+| `../refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstHtmlReport.java` |   60 | `execute`                   |
+| `../cli/src/main/java/org/refactorfirst/ReportCommand.java`                                 |   96 | `call`                      |
 
 ## Background
 
@@ -1326,7 +1326,7 @@ tracked
 the submodule's `.git/modules/<name>/config` carries it verbatim, and JGit's
 `findGitDir` follows the `.git` pointer file when the report is run inside the submodule directory. The victim then runs
 the tool's normal workflow — `mvn
-org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:htmlReport` (the README headline flow) or the `mvn site`
+org.refactorfirst.plugin:refactor-first-maven-plugin:htmlReport` (the README headline flow) or the `mvn site`
 integration (both verified dynamically to emit and execute the sink; the CLI's HTML default is not a realistic vector —
 no tested CLI jar can start, pre-existing picocli bug; `simpleHtmlReport` emits no graph blocks at all) — and opens the
 generated report, which the tool itself advertises ("View the report at target/site/refactor-first-report.html"). The
@@ -1364,7 +1364,7 @@ onerror=alert(document.domain)>y` — the `</script>` sequence ends the script e
 
 ## Data flow
 
-### Step 1 — `refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstHtmlReport.java:60-77`
+### Step 1 — `refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstHtmlReport.java:60-77`
 
 Victim runs the htmlReport mojo on the analyzed project (baseDir = project basedir) — the entry point that generates the
 FULL report carrying this sink; the mvn site integration (RefactorFirstMavenReport.java:71-86, output via
@@ -1373,34 +1373,34 @@ tested CLI jar can start (pre-existing picocli bug). The simpleHtmlReport goal f
 graph-render overrides return empty strings — it emits no DOT blocks and is not a carrier of this sink (verified: 0 _dot
 blocks in its artifact).
 
-### Step 2 — `change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java:84-85`
+### Step 2 — `change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java:84-85`
 
 getOriginUrl () returns gitRepository.getConfig ().getString ("remote", "origin", "url") — the raw, free-form
 remote.origin.url value from the analyzed repository's .git/config (JGit returns it verbatim; no validation).
 
-### Step 3 — `change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java:88-108`
+### Step 3 — `change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java:88-108`
 
 getRepoUrl () applies only cosmetic transforms — git@→https:// rewrite (only for git@-prefixed strings), global .git
 substring removal, /blob|/-/blob|/src/<hash>/ suffix append. Backtick, ${, ", <, >, / are untouched; no scheme
 allow-list, no character validation, no encoding, no escaping.
 
-### Step 4 — `report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java:360,417-421`
+### Step 4 — `report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java:360,417-421`
 
 generateReport () obtains the raw repoUrl via getRepoUrl (projectBaseDir) and passes the unmodified string into
 renderClassGraphVisuals (:369 no-disharmony branch, :381), renderPackageGraphVisuals (:390) and renderCycles (:410).
 
-### Step 5 — `report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java:561-584,941-958,995-1016`
+### Step 5 — `report/src/main/java/org/refactorfirst/report/HtmlReport.java:561-584,941-958,995-1016`
 
 buildClassGraphDot/buildClassCycleDot/buildPackageGraphDot wrap the whole DOT text as a JavaScript template literal
 expression: dot.append ("`strict digraph G {\n") (:564/:947/:998) … dot.append("}`;") (:582/:957/:1015).
 
-### Step 6 — `report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java:623-631`
+### Step 6 — `report/src/main/java/org/refactorfirst/report/HtmlReport.java:623-631`
 
 Sink — hyperlinkClassForDot () returns URL="<repoUrl><path>" target="_blank" per rendered vertex (call site :604 in
 renderClassVertices): repoUrl is concatenated raw; the path half is Path.toUri () percent-encoded
 (AbstractDependencyVisitor.java:78,98,107), so repoUrl is the only raw component inside the literal.
 
-### Step 7 — `report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java:512-521,489,923,972`
+### Step 7 — `report/src/main/java/org/refactorfirst/report/HtmlReport.java:512-521,489,923,972`
 
 generateGraphButtons () emits <script>\nconst <graphName>_dot = <dot>\n</script> — a classic, dependency-free script
 block whose const initializer (the template literal) is evaluated at page load. The block is emitted unconditionally for
@@ -1411,12 +1411,12 @@ block carries no URL attribute (renderPackageVertices) and is not a payload carr
 executes as a substitution; a backtick closes the literal into a concatenation; a </script> sequence terminates the
 script element at HTML parse time and the following markup executes as live HTML.
 
-### Step 8 — `report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java:107-112`
+### Step 8 — `report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java:107-112`
 
 Optional minifyHtml post-pass (default false in the Maven mojo field initializer and the CLI) — a semantics-preserving
 minifier, not an escaper; string/template-literal content survives it.
 
-### Step 9 — `report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java:14-42`
+### Step 9 — `report/src/main/java/org/refactorfirst/report/ReportWriter.java:14-42`
 
 writeReportToDisk () writes the HTML verbatim to target/site/refactor-first-report.html; the report has no
 Content-Security-Policy (HtmlReport.printHead :391-404 emits only CDN script/link tags), so the injected JavaScript
@@ -1424,10 +1424,10 @@ executes when the victim opens the file.
 
 ## Fix / patch notes
 
-diff --git a/change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java
-b/change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java ---
-a/change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java +++
-b/change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java @@ -95,6 +95,13 @@ public class GitLogReader
+diff --git a/change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java
+b/change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java ---
+a/change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java +++
+b/change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java @@ -95,6 +95,13 @@ public class GitLogReader
 implements AutoCloseable { if (originUrl == null) { return ""; }
 
 +        // Only well-formed web URLs may be embedded in generated reports as
@@ -1470,7 +1470,7 @@ _Rendered from original VulnHunter / VulnForge `report.yaml` by OpenVuln._
 - key: `BUG-R2-S2-A2-H5`
 - disclosure: owner_only
 - cwe: CWE-79
-- file: `../codebase-graph-builder/src/main/java/org/hjug/graphbuilder/graphbuilder/KotlinSourceFileGraphBuilder.java`
+- file: `../codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/graphbuilder/KotlinSourceFileGraphBuilder.java`
 
 # HTML report cycle-map visuals (HtmlReport.renderClassCycleVisuals → generateGraphButtons/generateDotImage/popup generators) interpolate the raw class-cycle name into unquoted HTML attribute values, popup-button element bodies and script blocks of the FULL HTML report (CLI default -t HTML, Maven htmlReport goal, mvn site), enabling zero-interaction stored XSS via Kotlin backticked class names — session-class compromise of every viewer when the report is published to an authenticated web origin (the standard CI publishing pattern); the vulnerable Kotlin analysis is unreleased (no released version parses Kotlin sources)
 
@@ -1524,23 +1524,23 @@ executed within them.
 
 | File                                                                                                        | Line | Function                  |
 |-------------------------------------------------------------------------------------------------------------|-----:|---------------------------|
-| `../codebase-graph-builder/src/main/java/org/hjug/graphbuilder/graphbuilder/KotlinSourceFileGraphBuilder.java` |   73 | `buildGraph`              |
-| `../codebase-graph-builder/src/main/java/org/hjug/graphbuilder/visitor/KotlinDependencyVisitor.java`           |  111 | `visitCompilationUnit`    |
-| `../codebase-graph-builder/src/main/java/org/hjug/graphbuilder/GraphDependencyCollector.java`                  |  144 | `registerClassVertex`     |
-| `../graph-algorithms/src/main/java/org/hjug/dsm/CircularReferenceChecker.java`                                 |   76 | `detectCycles`            |
-| `../cost-benefit-calculator/src/main/java/org/hjug/cbc/CycleRanker.java`                                       |   85 | `identifyRankedCycles`    |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                                  |  484 | `renderCycles`            |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                                  |  798 | `renderSingleCycle`       |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                                        |  919 | `renderClassCycleVisuals` |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                                        |  512 | `generateGraphButtons`    |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                                        |  533 | `generateDotImage`        |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                                        | 1070 | `generate2DPopup`         |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                                        | 1077 | `generateForce3DPopup`    |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                                        | 1084 | `generateHidePopup`       |
+| `../codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/graphbuilder/KotlinSourceFileGraphBuilder.java` |   73 | `buildGraph`              |
+| `../codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/visitor/KotlinDependencyVisitor.java`           |  111 | `visitCompilationUnit`    |
+| `../codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/GraphDependencyCollector.java`                  |  144 | `registerClassVertex`     |
+| `../graph-algorithms/src/main/java/org/refactorfirst/dsm/CircularReferenceChecker.java`                                 |   76 | `detectCycles`            |
+| `../cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CycleRanker.java`                                       |   85 | `identifyRankedCycles`    |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                                  |  484 | `renderCycles`            |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                                  |  798 | `renderSingleCycle`       |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                                        |  919 | `renderClassCycleVisuals` |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                                        |  512 | `generateGraphButtons`    |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                                        |  533 | `generateDotImage`        |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                                        | 1070 | `generate2DPopup`         |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                                        | 1077 | `generateForce3DPopup`    |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                                        | 1084 | `generateHidePopup`       |
 
 ## Background
 
-RefactorFirst (org.hjug.refactorfirst) is a developer/CI static-analysis tool that parses a Java/Kotlin repository with
+RefactorFirst (org.refactorfirst) is a developer/CI static-analysis tool that parses a Java/Kotlin repository with
 OpenRewrite, builds class/package dependency graphs, detects cycles, and emits an interactive HTML report (the default
 CLI output -t HTML, the Maven htmlReport goal, and the mvn site report). The HTML report's 'Cycle Map' section
 visualizes the single highest-priority class cycle with DOT-graph and popup widgets: renderClassCycleVisuals
@@ -1607,7 +1607,7 @@ on the repository and anyone who views the generated report — the tool's docum
 end-to-end from the victim's side for both a direct clone and a fork-PR checkout of an OSS project). Steps: (1) attacker
 commits the crafted .kt file (two payload-named classes referencing each other); (2) victim clones or checks out the PR
 and runs a default analysis — CLI `refactorfirst -b .` (default -t HTML), the README's primary Maven command
-`mvn org.hjug.refactorfirst.plugin:…:htmlReport`, or `mvn site` — producing target/site/refactor-first-report.html whose
+`mvn org.refactorfirst.plugin:…:htmlReport`, or `mvn site` — producing target/site/refactor-first-report.html whose
 Cycle Map section embeds the payload in the popup-button onclick attributes, the graph div id, the popup div ids, the
 `const <cycleName>_dot` script block and the popup-button element bodies (19 payload occurrences in the measured fixture
 report); (3) any viewer opens the report in a browser (its designed mode — all chart/graph libraries load from CDNs):
@@ -1646,7 +1646,7 @@ cycle-name path.
 
 ### Step 1 —
 
-`codebase-graph-builder/src/main/java/org/hjug/graphbuilder/graphbuilder/KotlinSourceFileGraphBuilder.java:67-101`
+`codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/graphbuilder/KotlinSourceFileGraphBuilder.java:67-101`
 
 Source: unconditional walk of the analyzed repository for *.kt/*.kts, each parsed with rewrite-kotlin's KotlinParser
 (partial trees visited even on parse errors). A Kotlin backticked class name may contain ", <, >, / and spaces (anything
@@ -1668,7 +1668,7 @@ constrains cycle-name payloads to be slash-free.
 
 ### Step 3 —
 
-`codebase-graph-builder/src/main/java/org/hjug/graphbuilder/visitor/KotlinDependencyVisitor.java:99-118 + GraphDependencyCollector.java:48-63,144-146`
+`codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/visitor/KotlinDependencyVisitor.java:99-118 + GraphDependencyCollector.java:48-63,144-146`
 
 Vertex registration: registerClassVertex (raw FQN) / addClassDependency (raw FQN, dep FQN) add the payload string to the
 JGraphT class graph with no character validation (contrast: the Java visitor's un-attributed fallback
@@ -1677,7 +1677,7 @@ finalizeDto's removeClassesNotInCodebase because its package is declared.
 
 ### Step 4 —
 
-`graph-algorithms/src/main/java/org/hjug/dsm/CircularReferenceChecker.java:47-84 + cost-benefit-calculator/src/main/java/org/hjug/cbc/CycleRanker.java:60-107`
+`graph-algorithms/src/main/java/org/refactorfirst/dsm/CircularReferenceChecker.java:47-84 + cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CycleRanker.java:60-107`
 
 Cycle detection: getCycles keys each unique cycle by one of its vertices (2-vertex/2-edge cycles pass the vertexCount>
 1 && edgeCount>1 gate); identifyRankedCycles copies that key into RankedCycle.cycleName. Naming BOTH cycle classes with
@@ -1686,13 +1686,13 @@ plus renderCycles' limit (1) renders the attacker's (only) cycle.
 
 ### Step 5 —
 
-`report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java:483-487,783-798 + report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java:916-920`
+`report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java:483-487,783-798 + report/src/main/java/org/refactorfirst/report/HtmlReport.java:916-920`
 
 renderCycles (limit 1) → renderSingleCycle → renderClassCycleVisuals, where the sole sanitization is getClassName (...)
 .replace ("$","_") — inert for a payload without '.' and '$'. analyzeCycles defaults to true (CLI ReportCommand.java:
 38-41, Maven RefactorFirstHtmlReport.java:29-30); renderClassCycleVisuals is implemented only in the default HtmlReport.
 
-### Step 6 — `report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java:1070-1082`
+### Step 6 — `report/src/main/java/org/refactorfirst/report/HtmlReport.java:1070-1082`
 
 Sink (attribute context, primary): generate2DPopup/generateForce3DPopup emit onclick="showPopup ('popup-<X>',
 'graph-container-<X>', <X>_dot )" on visible <button>s. A " in X closes the attribute value at the HTML tokenizer layer;
@@ -1701,7 +1701,7 @@ per the HTML duplicate-attribute rule) — the button gains onmouseover="alert (
 dynamically confirmed in Chromium: both popup buttons carry {onclick: "showPopup ('popup-q", onmouseover: "alert (1)",
 x: "', 'graph-container-q"} and real mouse hovers fire alert (1).
 
-### Step 7 — `report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java:533-560,1084-1090`
+### Step 7 — `report/src/main/java/org/refactorfirst/report/HtmlReport.java:533-560,1084-1090`
 
 Sink (attribute context, secondary): generateDotImage emits <div id="<X>"> (95%×70vh, always visible) and
 generateHidePopup emits id="popup-<X>"/id="graph-container-<X>" — the same " breakout lands onmouseover on the cycle-map
@@ -1710,7 +1710,7 @@ svgPanZoom ('#<X> svg')) is SyntaxError-killed for quote payloads (parse-blocked
 breakout — dynamically confirmed: <div id="q" onmouseover="alert(1)" x="" style="width: 95%; height: 70vh; ..."> and the
 popup divs render the clean breakout attributes and fire on hover/mouseover.
 
-### Step 8 — `report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java:512-521`
+### Step 8 — `report/src/main/java/org/refactorfirst/report/HtmlReport.java:512-521`
 
 Sink (script-element context, zero-interaction): generateGraphButtons emits
 `<script>\nconst <X>_dot = <dot>\n</script>`. An X containing '</script>' terminates the script ELEMENT at the HTML
@@ -1730,7 +1730,7 @@ for quote- and markup-bearing payloads.
 
 ### Step 9 —
 
-`report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java:391-404 + cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java:63-66`
+`report/src/main/java/org/refactorfirst/report/HtmlReport.java:391-404 + cli/src/main/java/org/refactorfirst/ReportCommand.java:63-66`
 
 Execution context: no Content-Security-Policy exists anywhere in the report; the head loads Google
 Charts/sigma.js/3d-force-graph/vizdom from public CDNs (online viewing is the designed mode); minifyHtml defaults to
@@ -1746,10 +1746,10 @@ blocked (measured).
 
 ## Fix / patch notes
 
-diff --git a/report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java
-b/report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java ---
-a/report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java +++
-b/report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java @@ -916,7 +916,12 @@ public class HtmlReport
+diff --git a/report/src/main/java/org/refactorfirst/report/HtmlReport.java
+b/report/src/main/java/org/refactorfirst/report/HtmlReport.java ---
+a/report/src/main/java/org/refactorfirst/report/HtmlReport.java +++
+b/report/src/main/java/org/refactorfirst/report/HtmlReport.java @@ -916,7 +916,12 @@ public class HtmlReport
 extends SimpleHtmlReport { public String renderClassCycleVisuals (RankedCycle cycle, String repoUrl, CodebaseGraphDTO
 codebaseGraphDTO) { String dot = buildClassCycleDot (classGraph, cycle, repoUrl, codebaseGraphDTO);
 
@@ -1786,7 +1786,7 @@ _Rendered from original VulnHunter / VulnForge `report.yaml` by OpenVuln._
 - key: `BUG-R2-S2-A5-H3`
 - disclosure: owner_only
 - cwe: CWE-59
-- file: `../report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java`
+- file: `../report/src/main/java/org/refactorfirst/report/ReportWriter.java`
 
 # Report module file-write sink (ReportWriter.writeReportToDisk) follows attacker-committed symlinks in the analyzed repository, turning report generation into arbitrary file overwrite/creation outside the repository with developer/CI privileges
 
@@ -1850,17 +1850,17 @@ inode (1 MB victim file → exactly report size, zero original bytes remaining, 
 
 | File                                                                                          | Line | Function            |
 |-----------------------------------------------------------------------------------------------|-----:|---------------------|
-| `../report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java`                        |   15 | `writeReportToDisk` |
-| `../report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java`                        |   21 | `writeReportToDisk` |
-| `../report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java`                        |   26 | `writeReportToDisk` |
-| `../report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java`                        |   31 | `writeReportToDisk` |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                    |   84 | `execute`           |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                    |  113 | `execute`           |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                    |  950 | `getOutputName`     |
-| `../report/src/main/java/org/hjug/refactorfirst/report/json/JsonReportExecutor.java`             |   22 | `execute`           |
-| `../report/src/main/java/org/hjug/refactorfirst/report/json/JsonReportExecutor.java`             |   55 | `execute`           |
-| `../cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java`                                 |   73 | `ReportCommand`     |
-| `../refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstHtmlReport.java` |   71 | `execute`           |
+| `../report/src/main/java/org/refactorfirst/report/ReportWriter.java`                        |   15 | `writeReportToDisk` |
+| `../report/src/main/java/org/refactorfirst/report/ReportWriter.java`                        |   21 | `writeReportToDisk` |
+| `../report/src/main/java/org/refactorfirst/report/ReportWriter.java`                        |   26 | `writeReportToDisk` |
+| `../report/src/main/java/org/refactorfirst/report/ReportWriter.java`                        |   31 | `writeReportToDisk` |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                    |   84 | `execute`           |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                    |  113 | `execute`           |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                    |  950 | `getOutputName`     |
+| `../report/src/main/java/org/refactorfirst/report/json/JsonReportExecutor.java`             |   22 | `execute`           |
+| `../report/src/main/java/org/refactorfirst/report/json/JsonReportExecutor.java`             |   55 | `execute`           |
+| `../cli/src/main/java/org/refactorfirst/ReportCommand.java`                                 |   73 | `ReportCommand`     |
+| `../refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstHtmlReport.java` |   71 | `execute`           |
 
 ## Background
 
@@ -1927,7 +1927,7 @@ repo cloned under ~/projects/<repo>) are username-independent at known clone dep
 Attacker: the author (or PR/fork contributor) of a repository that a victim analyzes with RefactorFirst — the tool's
 advertised use case; the same persona as the report-injection findings on this tool. Victim: a developer or CI job that
 clones the repository (git clone / actions/checkout materializes the committed symlink on Linux/macOS) and runs any
-default report command from the repo root — the CLI with default flags, or mvn org.hjug.refactorfirst.plugin:
+default report command from the repo root — the CLI with default flags, or mvn org.refactorfirst.plugin:
 refactor-first-maven-plugin:htmlReport / simpleHtmlReport / jsonreport. The report write then follows the pre-placed
 symlink: the victim's ~/.bashrc, ~/.profile, ~/.gitconfig, ~/.ssh/authorized_keys or any other victim-writable file is
 truncated and replaced by the report (its original content destroyed — broken shells, builds, and tooling), or a new
@@ -1961,38 +1961,38 @@ same symlink trick can also be placed at refactor-first-data.json for the jsonre
 
 ## Data flow
 
-### Step 1 — `cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java:71-75`
+### Step 1 — `cli/src/main/java/org/refactorfirst/ReportCommand.java:71-75`
 
 Source (CLI entry): -o/--output defaults to "." — the report output directory is the current working directory, i.e. the
 analyzed repository root in the documented usage; the value is passed verbatim to the report executors (:108, :122, :
 126, :130).
 
-### Step 2 — `refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstHtmlReport.java:70-78`
+### Step 2 — `refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstHtmlReport.java:70-78`
 
 Source (Maven entry): the output directory passed to the report is the analyzed project's
 own <reporting><outputDirectory> (default <basedir>/target/site), with the basedir prefix stripped so it resolves
 against the JVM working directory (the repo root when mvn runs there). Same pattern in the SimpleHtml/Json/Csv mojos.
 
-### Step 3 — `report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java:84,113`
+### Step 3 — `report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java:84,113`
 
 Fixed filename: filename = getOutputName () + ".html" with getOutputName () (:950-953) returning the constant
 "refactor-first-report" (HtmlReport extends SimpleHtmlReport without overriding it); execute () unconditionally ends in
 writeReportToDisk (outputDirectory, filename, reportHtml) — including on the no-git/no-disharmony branches.
 JsonReportExecutor.java:22,55 analogously writes the constant refactor-first-data.json.
 
-### Step 4 — `report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java:15-19`
+### Step 4 — `report/src/main/java/org/refactorfirst/report/ReportWriter.java:15-19`
 
 Sink step 1: new File (dir).exists () follows symlinks — a committed directory symlink at the output location passes the
 check and mkdirs () is skipped, so the write continues into the linked directory; mkdirs () failures on link paths
 return false silently (return value ignored).
 
-### Step 5 — `report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java:21-29`
+### Step 5 — `report/src/main/java/org/refactorfirst/report/ReportWriter.java:21-29`
 
 Sink step 2: pathname = reportOutputDirectory + File.separator + filename (raw concatenation, no
 canonicalization/containment); createNewFile () = open (O_CREAT|O_EXCL) returns false with no exception on a symlinked
 path (EEXIST is guaranteed by POSIX even for dangling links) — no guard, no alert.
 
-### Step 6 — `report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java:31-35`
+### Step 6 — `report/src/main/java/org/refactorfirst/report/ReportWriter.java:31-35`
 
 Sink step 3 (the write): Files.newBufferedWriter (path, Charset.defaultCharset ()) with no options =
 CREATE|TRUNCATE_EXISTING|WRITE = open (O_WRONLY|O_CREAT|O_TRUNC), which follows the final symlink — existing target:
@@ -2009,10 +2009,10 @@ links before the write.
 
 ## Fix / patch notes
 
-diff --git a/report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java
-b/report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java ---
-a/report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java +++
-b/report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java @@ -14,17 +14,30 @@ public final class
+diff --git a/report/src/main/java/org/refactorfirst/report/ReportWriter.java
+b/report/src/main/java/org/refactorfirst/report/ReportWriter.java ---
+a/report/src/main/java/org/refactorfirst/report/ReportWriter.java +++
+b/report/src/main/java/org/refactorfirst/report/ReportWriter.java @@ -14,17 +14,30 @@ public final class
 ReportWriter { public static void writeReportToDisk (final String reportOutputDirectory, final String filename, final
 String string) { final File reportOutputDir = new File (reportOutputDirectory);
 
@@ -2060,7 +2060,7 @@ _Rendered from original VulnHunter / VulnForge `report.yaml` by OpenVuln._
 - key: `BUG-R2-S2-A2-H1`
 - disclosure: owner_only
 - cwe: CWE-79
-- file: `../graph-data-generator/src/main/java/org/hjug/gdg/GraphDataGenerator.java`
+- file: `../graph-data-generator/src/main/java/org/refactorfirst/gdg/GraphDataGenerator.java`
 
 # HTML report bubble-chart generator (GraphDataGenerator) embeds analyzed-repo file names unescaped into JavaScript string literals, causing stored XSS when the report is viewed
 
@@ -2101,17 +2101,17 @@ the hosting origin's browser context was not demonstrated.
 
 | File                                                                                                      | Line | Function                                           |
 |-----------------------------------------------------------------------------------------------------------|-----:|----------------------------------------------------|
-| `../graph-data-generator/src/main/java/org/hjug/gdg/GraphDataGenerator.java`                                 |   45 | `generateBubbleChartData()`                        |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                                      |  459 | `renderDisharmonyChart()`                          |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                                |  992 | `renderDisharmonyInfo()`                           |
-| `../cost-benefit-calculator/src/main/java/org/hjug/cbc/RankedDisharmony.java`                                |   87 | `RankedDisharmony(DisharmonyInstance, ScmLogInfo)` |
-| `../cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java`                           |  145 | `getClassDisharmonies()`                           |
-| `../change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java`                                    |  141 | `fileLog()`                                        |
-| `../codebase-graph-builder/src/main/java/org/hjug/graphbuilder/graphbuilder/JavaSourceFileGraphBuilder.java` |   67 | `buildGraph()`                                     |
+| `../graph-data-generator/src/main/java/org/refactorfirst/gdg/GraphDataGenerator.java`                                 |   45 | `generateBubbleChartData()`                        |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                                      |  459 | `renderDisharmonyChart()`                          |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                                |  992 | `renderDisharmonyInfo()`                           |
+| `../cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/RankedDisharmony.java`                                |   87 | `RankedDisharmony(DisharmonyInstance, ScmLogInfo)` |
+| `../cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java`                           |  145 | `getClassDisharmonies()`                           |
+| `../change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java`                                    |  141 | `fileLog()`                                        |
+| `../codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/graphbuilder/JavaSourceFileGraphBuilder.java` |   67 | `buildGraph()`                                     |
 
 ## Background
 
-RefactorFirst (org.hjug.refactorfirst) is a developer/CI static-analysis tool that ranks code smells ("disharmonies":
+RefactorFirst (org.refactorfirst) is a developer/CI static-analysis tool that ranks code smells ("disharmonies":
 God Classes, Data Classes, Brain Methods, Feature Envy, …) in a Java/Kotlin repository by combining source metrics
 (OpenRewrite parsing) with git change history (JGit), and emits an interactive HTML report (plus CSV/JSON/simple-HTML
 variants). The interactive report is the default output: the CLI defaults to `-t HTML`, the Maven plugin exposes an
@@ -2189,19 +2189,19 @@ response exfiltration + DOM spoofing, all on the report-hosting origin).
 
 ### Step 1 —
 
-`codebase-graph-builder/src/main/java/org/hjug/graphbuilder/graphbuilder/JavaSourceFileGraphBuilder.java:67`
+`codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/graphbuilder/JavaSourceFileGraphBuilder.java:67`
 
 Source: Files.walk over the analyzed repository filtered only by `.endsWith(".java")` — attacker (repo author) fully
 controls the file name, including `'`; no character constraints.
 
 ### Step 2 —
 
-`codebase-graph-builder/src/main/java/org/hjug/graphbuilder/metrics/MetricsCollectingVisitor.java:45-47 + MetricsVisitorLogic.java:76`
+`codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/metrics/MetricsCollectingVisitor.java:45-47 + MetricsVisitorLogic.java:76`
 
 OpenRewrite parses the file regardless of its name (no name/class match required); `ClassMetrics.sourceFilePath` = raw
 absolute CU source path string, every byte preserved.
 
-### Step 3 — `cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java:137-158`
+### Step 3 — `cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java:137-158`
 
 When the class trips a detector (e.g. God Class, DisharmonyDetector.java:352-355), `getClassDisharmonies` sets
 `DisharmonyInstance.fileRepoPath` = `canonicaliseURIStringForRepoLookup(sourceFilePath.replace("\\","/"))` — the input
@@ -2210,22 +2210,22 @@ verbatim.
 
 ### Step 4 —
 
-`cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java:190-274 + change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java:122-146`
+`cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java:190-274 + change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java:122-146`
 
 `gitLogReader.fileLog(path)` always returns a non-null ScmLogInfo carrying the path verbatim, even with zero matching
 commits (lines 141-143); ranking tolerates the 0-commit/NaN row, so the crafted row survives all filters.
 
-### Step 5 — `cost-benefit-calculator/src/main/java/org/hjug/cbc/RankedDisharmony.java:74-87`
+### Step 5 — `cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/RankedDisharmony.java:74-87`
 
 `fileName = Path.of(path).getFileName().toString()` — final path segment, un-encoded; `'` is a legal path byte on
 Linux/macOS/Windows, so fileName retains the payload.
 
-### Step 6 — `report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java:992 + HtmlReport.java:459-476`
+### Step 6 — `report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java:992 + HtmlReport.java:459-476`
 
 `renderDisharmonyInfo` → `renderDisharmonyChart` (HtmlReport override) assembles the chart script and emits it as
 `<div …><script>` + script + `</script>` — raw concatenation, no escaping.
 
-### Step 7 — `graph-data-generator/src/main/java/org/hjug/gdg/GraphDataGenerator.java:44-46`
+### Step 7 — `graph-data-generator/src/main/java/org/refactorfirst/gdg/GraphDataGenerator.java:44-46`
 
 Sink: `chartData.append("'").append(rankedDisharmony.getFileName()).append("',")` — the attacker-controlled file name is
 placed unescaped inside a single-quoted JavaScript string literal within the `<script>` block; a `'` in the name closes
@@ -2233,7 +2233,7 @@ the literal and injects live JavaScript (array elements of `google.visualization
 
 ### Step 8 —
 
-`graph-data-generator/src/main/java/org/hjug/gdg/GraphDataGenerator.java:8-14 + report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java:396`
+`graph-data-generator/src/main/java/org/refactorfirst/gdg/GraphDataGenerator.java:8-14 + report/src/main/java/org/refactorfirst/report/HtmlReport.java:396`
 
 Execution trigger: the same script registers `google.charts.setOnLoadCallback(draw_<slug>)` and the report head loads
 `https://www.gstatic.com/charts/loader.js`; when the report is viewed online (its designed mode), the callback fires and
@@ -2241,10 +2241,10 @@ the injected expression executes in the report's origin. Report written verbatim
 
 ## Fix / patch notes
 
-diff --git a/graph-data-generator/src/main/java/org/hjug/gdg/GraphDataGenerator.java
-b/graph-data-generator/src/main/java/org/hjug/gdg/GraphDataGenerator.java ---
-a/graph-data-generator/src/main/java/org/hjug/gdg/GraphDataGenerator.java +++
-b/graph-data-generator/src/main/java/org/hjug/gdg/GraphDataGenerator.java @@ -42,7 +42,8 @@ public class
+diff --git a/graph-data-generator/src/main/java/org/refactorfirst/gdg/GraphDataGenerator.java
+b/graph-data-generator/src/main/java/org/refactorfirst/gdg/GraphDataGenerator.java ---
+a/graph-data-generator/src/main/java/org/refactorfirst/gdg/GraphDataGenerator.java +++
+b/graph-data-generator/src/main/java/org/refactorfirst/gdg/GraphDataGenerator.java @@ -42,7 +42,8 @@ public class
 GraphDataGenerator { RankedDisharmony rankedDisharmony = rankedDisharmonies.get (i); chartData.append ("[");
 chartData.append ("'");
 
@@ -2283,7 +2283,7 @@ _Rendered from original VulnHunter / VulnForge `report.yaml` by OpenVuln._
 - key: `BUG-R2-S2-A2-H4`
 - disclosure: owner_only
 - cwe: CWE-79
-- file: `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`
+- file: `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`
 
 # HTML report package-map generator (renderPackageGraph*) embeds analyzed-repo Kotlin package names into a JavaScript template literal with only dot-replacement, causing stored XSS via ${…} interpolation when the report is viewed
 
@@ -2340,20 +2340,20 @@ input" while the rest of the report keeps working).
 
 | File                                                                                                        | Line | Function                                                   |
 |-------------------------------------------------------------------------------------------------------------|-----:|------------------------------------------------------------|
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                                        | 1049 | `renderPackageVertices()`                                  |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                                        | 1019 | `renderPackageGraphEdge()`                                 |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                                        |  512 | `generateGraphButtons()`                                   |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                                        |  962 | `renderPackageGraphVisuals()`                              |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                                        |  995 | `buildPackageGraphDot()`                                   |
-| `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`                                        |  605 | `renderClassVertices() — class label branch`               |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                                  |  390 | `package-map call site (hasAnyDisharmony gate at 355-371)` |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                                  | 1174 | `extractVertexes()`                                        |
-| `../codebase-graph-builder/src/main/java/org/hjug/graphbuilder/visitor/KotlinDependencyVisitor.java`           |   64 | `visitCompilationUnit()`                                   |
-| `../codebase-graph-builder/src/main/java/org/hjug/graphbuilder/GraphDependencyCollector.java`                  |   79 | `addPackageDependency()`                                   |
-| `../codebase-graph-builder/src/main/java/org/hjug/graphbuilder/graphbuilder/JavaSourceFileGraphBuilder.java`   |  120 | `finalizeDto() / removePackagesNotInCodebase()`            |
-| `../codebase-graph-builder/src/main/java/org/hjug/graphbuilder/CompositeGraphBuilder.java`                     |   74 | `getCodebaseGraphDTO()`                                    |
-| `../codebase-graph-builder/src/main/java/org/hjug/graphbuilder/graphbuilder/KotlinSourceFileGraphBuilder.java` |   75 | `buildGraph()`                                             |
-| `../cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java`                                               |   83 | `reportType default (HTML)`                                |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                                        | 1049 | `renderPackageVertices()`                                  |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                                        | 1019 | `renderPackageGraphEdge()`                                 |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                                        |  512 | `generateGraphButtons()`                                   |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                                        |  962 | `renderPackageGraphVisuals()`                              |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                                        |  995 | `buildPackageGraphDot()`                                   |
+| `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`                                        |  605 | `renderClassVertices() — class label branch`               |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                                  |  390 | `package-map call site (hasAnyDisharmony gate at 355-371)` |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                                  | 1174 | `extractVertexes()`                                        |
+| `../codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/visitor/KotlinDependencyVisitor.java`           |   64 | `visitCompilationUnit()`                                   |
+| `../codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/GraphDependencyCollector.java`                  |   79 | `addPackageDependency()`                                   |
+| `../codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/graphbuilder/JavaSourceFileGraphBuilder.java`   |  120 | `finalizeDto() / removePackagesNotInCodebase()`            |
+| `../codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/CompositeGraphBuilder.java`                     |   74 | `getCodebaseGraphDTO()`                                    |
+| `../codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/graphbuilder/KotlinSourceFileGraphBuilder.java` |   75 | `buildGraph()`                                             |
+| `../cli/src/main/java/org/refactorfirst/ReportCommand.java`                                               |   83 | `reportType default (HTML)`                                |
 | `dependency: org/openrewrite/kotlin/internal/KotlinTreeParserVisitor.java`                                  | 3833 | `createIdentifier() — backtick stripping`                  |
 | `dependency: org/openrewrite/java/tree/J.java`                                                              | 5005 | `J.Package.getPackageName() — JavaPrinter-based raw print` |
 | `dependency: org/openrewrite/kotlin/KotlinTypeSignatureBuilder.kt`                                          |  712 | `convertClassIdToFqn() / convertKotlinFqToJavaFq()`        |
@@ -2487,7 +2487,7 @@ with no charset validation, and convertKotlinFqToJavaFq applies only
 
 ### Step 5 —
 
-`codebase-graph-builder/src/main/java/org/hjug/graphbuilder/visitor/KotlinDependencyVisitor.java:64-67, 99-118`
+`codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/visitor/KotlinDependencyVisitor.java:64-67, 99-118`
 
 visitCompilationUnit registers the raw package name (registerPackage (getPackageName ())) and the class vertex
 (type.getFullyQualifiedName (); the un-attributed fallback pkg + '.' + simpleName at :110-118 is equally raw and skips
@@ -2495,7 +2495,7 @@ the identifier validation used by the Java-side fallback).
 
 ### Step 6 —
 
-`codebase-graph-builder/src/main/java/org/hjug/graphbuilder/visitor/BaseTypeProcessor.java:28-33 + GraphDependencyCollector.java:79-114`
+`codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/visitor/BaseTypeProcessor.java:28-33 + GraphDependencyCollector.java:79-114`
 
 A cross-package type reference (property/parameter of type q.Helper in the same parse batch, FIR-attributed) records
 addClassDependency (
@@ -2504,18 +2504,18 @@ addClassDependency (
 
 ### Step 7 —
 
-`codebase-graph-builder/src/main/java/org/hjug/graphbuilder/graphbuilder/JavaSourceFileGraphBuilder.java:120-150 (finalizeDto/removePackagesNotInCodebase)`
+`codebase-graph-builder/src/main/java/org/refactorfirst/graphbuilder/graphbuilder/JavaSourceFileGraphBuilder.java:120-150 (finalizeDto/removePackagesNotInCodebase)`
 
 Prune check passes: the vertex survives because the registered name (print-based, step 3) and the FQN-derived name
 (steps 4-6) are identical for payloads without '/' (a '/' would be converted to '.' by the FQN path and mismatch the
 registration — the check is a membership test against declared packages, not a charset validation).
 
-### Step 8 — `report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java:962-991, 995-1017`
+### Step 8 — `report/src/main/java/org/refactorfirst/report/HtmlReport.java:962-991, 995-1017`
 
 renderPackageGraphVisuals runs whenever a package edge exists; buildPackageGraphDot wraps the DOT as a JS template
 literal (`strict digraph G { ... }`; backtick-quoted).
 
-### Step 9 — `report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java:1019-1047, 1049-1065`
+### Step 9 — `report/src/main/java/org/refactorfirst/report/HtmlReport.java:1019-1047, 1049-1065`
 
 Sink (payload emission): renderPackageGraphEdge writes edge endpoint ids as replace (".", "_") ONLY (no
 '$' handling, :1031-1032) and renderPackageVertices writes the node id as replace (".", "_") (:1054) and the label as label="<raw packageName>" (:1056-1058) — the ${...}
@@ -2524,7 +2524,7 @@ classes but were never applied to the package branches.
 
 ### Step 10 —
 
-`report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java:512-521 (generateGraphButtons) + SimpleHtmlReport.java:390, 355-371`
+`report/src/main/java/org/refactorfirst/report/HtmlReport.java:512-521 (generateGraphButtons) + SimpleHtmlReport.java:390, 355-371`
 
 The DOT is emitted as an inline script block "const packageGraph_dot = <dot>;" — a classic non-module script executed at
 page load: every ${...} substitution evaluates during initial script evaluation (zero interaction; dotGraphThreshold
@@ -2533,7 +2533,7 @@ page load: every ${...} substitution evaluates during initial script evaluation 
 
 ### Step 11 —
 
-`report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java:1174-1176 (extractVertexes) + HtmlReport.java:383-407 (report head)`
+`report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java:1174-1176 (extractVertexes) + HtmlReport.java:383-407 (report head)`
 
 Residual constraints and downstream: extractVertexes recovers edge/vertex names from DefaultWeightedEdge.toString () and
 strips '(' / ')' and splits on ':', so the payload avoids those characters plus '.', '/', backtick and newline —
@@ -2544,10 +2544,10 @@ emits the bytes verbatim.
 
 ## Fix / patch notes
 
-diff --git a/report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java
-b/report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java ---
-a/report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java +++
-b/report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java @@ -1028,8 +1028,8 @@ public class HtmlReport
+diff --git a/report/src/main/java/org/refactorfirst/report/HtmlReport.java
+b/report/src/main/java/org/refactorfirst/report/HtmlReport.java ---
+a/report/src/main/java/org/refactorfirst/report/HtmlReport.java +++
+b/report/src/main/java/org/refactorfirst/report/HtmlReport.java @@ -1028,8 +1028,8 @@ public class HtmlReport
 extends SimpleHtmlReport { // render edge String[] vertexes = extractVertexes (edge);
 
 - String start = vertexes[0].trim ().replace (".", "_");
@@ -2632,7 +2632,7 @@ _Rendered from original VulnHunter / VulnForge `report.yaml` by OpenVuln._
 - key: `BUG-R2-S2-A3-H1`
 - disclosure: owner_only
 - cwe: CWE-1236
-- file: `../report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java`
+- file: `../report/src/main/java/org/refactorfirst/report/CsvReport.java`
 
 # CSV report generator (report/CsvReport.java) writes the analyzed repository's POM <version>/<name> unescaped into its CSV records — CSV formula injection (CWE-1236) executes in the analyst's spreadsheet: SSRF/beacon/data exfiltration, phishing links, prompt-gated DDE command execution. Dynamic POC (R2): payload verified verbatim as cell #1 of every data row on released 0.8.0 (LibreOffice imports those cells as FORMULA), while on the audited snapshot the data-row loop is crash-blocked by an unrelated PMD message-format regression (GodClass NPE before any write) and the reachable no-git / no-god-classes fallback rows carry the injection through both entry points up to a WEBSERVICE outbound request in LibreOffice
 
@@ -2651,7 +2651,7 @@ _Rendered from original VulnHunter / VulnForge `report.yaml` by OpenVuln._
   reproduced verbatim on the released 0.8.0 artifact (payload as cell #1 of every row, LibreOffice imports them as
   FORMULA; 0.6.2 also uses the working positional GodClass parse). On the audited snapshot (pmd-java 7.0.0-rc4 pinned by
   the root pom; same for released 0.9.0) any analyzed repo with a real GodClass violation crashes the CSV report with an
-  NPE before any output (the legacy "ATFD=…, WMC=…, TCC=…" regex in org.hjug.metrics.GodClass never matches PMD 7's
+  NPE before any output (the legacy "ATFD=…, WMC=…, TCC=…" regex in org.refactorfirst.metrics.GodClass never matches PMD 7's
   "Possible God Class (WMC=…, ATFD=…, TCC=…%)" message), so the data-row loop is dead code there; the fallback-row
   injection (no-git / no-god-classes paths) reproduces fully on this snapshot through both entry points. Full
   reproduction record: findings/BUG-R2-S2-A3-H1/poc/poc.md.
@@ -2710,18 +2710,18 @@ rendering; the outbound tier is Excel-conditional.
 
 | File                                                                                              | Line | Function                         |
 |---------------------------------------------------------------------------------------------------|-----:|----------------------------------|
-| `../report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java`                               |  121 | `execute`                        |
-| `../report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java`                               |   24 | `execute`                        |
-| `../report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java`                               |  208 | `addsRow`                        |
-| `../report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java`                               |   88 | `execute`                        |
-| `../report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java`                               |   63 | `execute`                        |
-| `../report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java`                               |  100 | `execute`                        |
-| `../report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java`                            |   26 | `writeReportToDisk`              |
-| `../cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java`                                     |  128 | `call`                           |
-| `../cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java`                                     |  159 | `inferArgumentsFromMavenProject` |
-| `../refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstMavenCsvReport.java` |   27 | `execute`                        |
-| `../cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java`                   |  208 | `getGodClasses`                  |
-| `../cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java`                   |   78 | `loadRules`                      |
+| `../report/src/main/java/org/refactorfirst/report/CsvReport.java`                               |  121 | `execute`                        |
+| `../report/src/main/java/org/refactorfirst/report/CsvReport.java`                               |   24 | `execute`                        |
+| `../report/src/main/java/org/refactorfirst/report/CsvReport.java`                               |  208 | `addsRow`                        |
+| `../report/src/main/java/org/refactorfirst/report/CsvReport.java`                               |   88 | `execute`                        |
+| `../report/src/main/java/org/refactorfirst/report/CsvReport.java`                               |   63 | `execute`                        |
+| `../report/src/main/java/org/refactorfirst/report/CsvReport.java`                               |  100 | `execute`                        |
+| `../report/src/main/java/org/refactorfirst/report/ReportWriter.java`                            |   26 | `writeReportToDisk`              |
+| `../cli/src/main/java/org/refactorfirst/ReportCommand.java`                                     |  128 | `call`                           |
+| `../cli/src/main/java/org/refactorfirst/ReportCommand.java`                                     |  159 | `inferArgumentsFromMavenProject` |
+| `../refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstMavenCsvReport.java` |   27 | `execute`                        |
+| `../cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java`                   |  208 | `getGodClasses`                  |
+| `../cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java`                   |   78 | `loadRules`                      |
 
 ## Background
 
@@ -2793,7 +2793,7 @@ security prompts on current default Office builds — not counted as guaranteed 
 ## Attack
 
 Attacker persona: the author/host of a third-party repository (or PR) that a victim analyzes. Two realistic deliveries:
-(a) CI — the repository's POM binds `org.hjug.refactorfirst:refactor-first-maven-plugin`'s `csvreport` goal to any
+(a) CI — the repository's POM binds `org.refactorfirst:refactor-first-maven-plugin`'s `csvreport` goal to any
 lifecycle phase; a CI job that runs `mvn verify` / `mvn site` (or the goal directly) on cloned/third-party code
 (verified end-to-end in the R6/E10 CI simulation for both commands, on the audited snapshot and on released 0.8.0)
 produces `target/site/RefFirst_P…_PV<payload>_PD<date>.csv` as a build artifact; the artifact escapes the build sandbox
@@ -2838,60 +2838,60 @@ scenario on the old artifacts still on Maven Central.
 
 ## Data flow
 
-### Step 1 — `refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstMavenCsvReport.java:24-28`
+### Step 1 — `refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstMavenCsvReport.java:24-28`
 
 Maven entry: `@Parameter(defaultValue = "${project.name}")` and `@Parameter(defaultValue = "${project.version}")` bind
 the analyzed project's POM values; when the csvreport goal runs inside the analyzed repository (bound by that
 repository's own POM to mvn site, or invoked directly) these are the attacker-authored strings, passed verbatim to
 CsvReport.execute () at :39-47.
 
-### Step 2 — `cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java:146-176`
+### Step 2 — `cli/src/main/java/org/refactorfirst/ReportCommand.java:146-176`
 
 CLI entry: with -p/-v unset (default), inferArgumentsFromMavenProject () reads the analyzed pom.xml via
 MavenXpp3Reader.read () (:156-159) — pure XML→Model parse with no model building, interpolation or validation — and
 assigns projectVersion = project.getVersion () (:172, name at :169); populateDefaultArguments () (:137-144) substitutes
 only null/empty values, so the crafted value survives.
 
-### Step 3 — `cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java:128-131`
+### Step 3 — `cli/src/main/java/org/refactorfirst/ReportCommand.java:128-131`
 
 `-t CSV` dispatch: case CSV → new CsvReport ().execute (showDetails, projectName, projectVersion, outputDirectory,
 baseDir) — the raw value crosses into the report module.
 
-### Step 4 — `report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java:24-33`
+### Step 4 — `report/src/main/java/org/refactorfirst/report/CsvReport.java:24-33`
 
 The same value is concatenated into the output file name `RefFirst_P<name>_PV<version>_PD<date>.csv` — the only
 constraint on the payload: it must be a legal file name on the generating platform (CHAR ()-constructed payloads are
 legal on all platforms; DDE spellings are legal on Linux/macOS).
 
-### Step 5 — `report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java:44-77`
+### Step 5 — `report/src/main/java/org/refactorfirst/report/CsvReport.java:44-77`
 
 Git precondition: for a normally cloned repo analyzed at its root, projectBaseDir equals parentOfGitDir (:73-77), so
 execution proceeds past the checks (the no-git fallback at :63-70 is an alternative, weaker write path).
 
-### Step 6 — `cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java:62-74,208-221`
+### Step 6 — `cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java:62-74,208-221`
 
 God-class precondition: runPmdAnalysis () runs pmd-java 7.0.0-rc4's built-in category/java/design.xml ruleset (:78) over
 the whole repo; getGodClasses () keeps violations whose rule name contains "GodClass" — an authored bloated class
 (committed once, so it has git history) deterministically produces ≥1 row.
 
-### Step 7 — `report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java:121`
+### Step 7 — `report/src/main/java/org/refactorfirst/report/CsvReport.java:121`
 
 Sink: inside the data-row loop, `contentBuilder.append(projectVersion).append(",")` places the raw value as cell #1 (the
 "Ver" column) of every data row; each row begins at a true line start (previous row ends with the appended "\n" at :123,
 header at :116), so a leading `=`/`+`/`-`/`@` sits exactly at the cell boundary spreadsheet applications require for
 formula evaluation.
 
-### Step 8 — `report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java:208-212`
+### Step 8 — `report/src/main/java/org/refactorfirst/report/CsvReport.java:208-212`
 
 addsRow () appends the remaining cells with a bare `append(rowData).append(",")` loop — no CSV quoting of any field and
 no formula-trigger neutralization anywhere in the module (the only escaper, SimpleHtmlReport.escapeHtmlLabel, is never
 invoked here).
 
-### Step 9 — `report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java:128`
+### Step 9 — `report/src/main/java/org/refactorfirst/report/CsvReport.java:128`
 
 writeReportToDisk (outputDirectory, filename, contentBuilder.toString ()) hands the verbatim string to the writer.
 
-### Step 10 — `report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java:13-37`
+### Step 10 — `report/src/main/java/org/refactorfirst/report/ReportWriter.java:13-37`
 
 ReportWriter.writeReportToDisk writes the string byte-for-byte via Files.newBufferedWriter (IOExceptions around
 createNewFile/newBufferedWriter are swallowed and logged — a payload containing "/" fails here silently, which is why
@@ -2906,10 +2906,10 @@ lands on the machine that opens the report.
 
 ## Fix / patch notes
 
-diff --git a/report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java
-b/report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java ---
-a/report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java +++
-b/report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java @@ -61,9 +61,9 @@
+diff --git a/report/src/main/java/org/refactorfirst/report/CsvReport.java
+b/report/src/main/java/org/refactorfirst/report/CsvReport.java ---
+a/report/src/main/java/org/refactorfirst/report/CsvReport.java +++
+b/report/src/main/java/org/refactorfirst/report/CsvReport.java @@ -61,9 +61,9 @@
 "Done! No Git repository found!  Please initialize a Git repository and perform an initial commit."); contentBuilder
 .append ("No Git repository found in project ")
 
@@ -2995,7 +2995,7 @@ _Rendered from original VulnHunter / VulnForge `report.yaml` by OpenVuln._
 - key: `BUG-R2-S2-A3-H2`
 - disclosure: owner_only
 - cwe: CWE-1236
-- file: `../cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java`
+- file: `../cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java`
 
 # CSV report generator (CsvReport.addsRow) writes analyzed-repo file names/paths unquoted and unneutralized into spreadsheet cells, enabling CSV formula injection on the machine that opens the report (beacon/client-side request forgery from the analyst workstation, chained WEBSERVICE exfiltration of intranet HTTP responses, HYPERLINK phishing; no code execution) — live on every goal-carrying release 0.4.0-0.8.0 and version-pinnable by the attacker via the analyzed POM for mvn-site/version-less invocations; 0.9.0+/audited snapshot currently NPE-blocked
 
@@ -3018,7 +3018,7 @@ _Rendered from original VulnHunter / VulnForge `report.yaml` by OpenVuln._
   can RESTORE version control for two invocation styles — plain 'mvn site' in the attacker's clone (the analyzed POM's
   site-phase <execution> binding runs the attacker-declared 0.8.0 csvreport as part of the victim's routine site build;
   verified BUILD SUCCESS with the formula CSV in target/site; a plugin declared without an execution is NOT bound) and
-  the version-less goal invocation 'mvn org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:csvreport' (Maven
+  the version-less goal invocation 'mvn org.refactorfirst.plugin:refactor-first-maven-plugin:csvreport' (Maven
   resolves the version from the attacker's POM declaration — verified 0.8.0 selected and the payload report produced;
   with no declaration it resolves 0.9.0/LATEST and NPEs). Standalone CLI vector bounded to 0.6.2-and-earlier: cli
   0.7.1/0.8.0/0.9.0 cannot start at all (shipped picocli DuplicateOptionAnnotationsException). Uncommitted working-tree
@@ -3043,7 +3043,7 @@ additionally lets the attacker SELECT the plugin version for two invocation styl
 clone (site-phase <execution>
 binding — verified: refactor-first-maven-plugin:0.8.0:csvreport (default) runs as part of the victim's routine site
 build and writes the CSV into target/site) and the version-less goal invocation
-`mvn org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:csvreport` (Maven resolves the version from the
+`mvn org.refactorfirst.plugin:refactor-first-maven-plugin:csvreport` (Maven resolves the version from the
 attacker's POM declaration — verified 0.8.0 selected and the payload report produced; with no declaration in the POM it
 resolves 0.9.0/LATEST and NPEs). Not E:D because the CSV report is an optional, non-default report type (CLI default and
 README headline are HTML) and the currently documented explicit-version invocation is broken on the latest line: on
@@ -3072,20 +3072,20 @@ hence significant-but-sub-RCE impact. Full impact-assessment record: findings/BU
 
 | File                                                                            | Line | Function                                 |
 |---------------------------------------------------------------------------------|-----:|------------------------------------------|
-| `../cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java` |   68 | `runPmdAnalysis`                         |
-| `../cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java` |  211 | `getGodClasses`                          |
-| `../cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java` |  457 | `getFileName`                            |
-| `../cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java` |  462 | `canonicaliseURIStringForRepoLookup`     |
-| `../change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java`          |  141 | `fileLog`                                |
-| `../cost-benefit-calculator/src/main/java/org/hjug/cbc/RankedDisharmony.java`      |   51 | `RankedDisharmony(GodClass, ScmLogInfo)` |
-| `../report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java`             |  145 | `getDataList`                            |
-| `../report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java`             |  168 | `getDataList`                            |
-| `../report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java`             |  208 | `addsRow`                                |
-| `../report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java`          |   32 | `writeReportToDisk`                      |
+| `../cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java` |   68 | `runPmdAnalysis`                         |
+| `../cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java` |  211 | `getGodClasses`                          |
+| `../cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java` |  457 | `getFileName`                            |
+| `../cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java` |  462 | `canonicaliseURIStringForRepoLookup`     |
+| `../change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java`          |  141 | `fileLog`                                |
+| `../cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/RankedDisharmony.java`      |   51 | `RankedDisharmony(GodClass, ScmLogInfo)` |
+| `../report/src/main/java/org/refactorfirst/report/CsvReport.java`             |  145 | `getDataList`                            |
+| `../report/src/main/java/org/refactorfirst/report/CsvReport.java`             |  168 | `getDataList`                            |
+| `../report/src/main/java/org/refactorfirst/report/CsvReport.java`             |  208 | `addsRow`                                |
+| `../report/src/main/java/org/refactorfirst/report/ReportWriter.java`          |   32 | `writeReportToDisk`                      |
 
 ## Background
 
-RefactorFirst (org.hjug.refactorfirst) is a developer/CI static-analysis tool that ranks code disharmonies (God Classes,
+RefactorFirst (org.refactorfirst) is a developer/CI static-analysis tool that ranks code disharmonies (God Classes,
 coupled classes, cycles) of a Java/Kotlin repository by combining PMD source metrics with JGit change history, and emits
 HTML, CSV and JSON reports. Its documented workflow points it at third-party/cloned repositories — the primary
 untrusted-input channel. The CSV report (CLI `-t CSV`, Maven `csvreport` goal) writes one row per ranked disharmony; the
@@ -3126,11 +3126,11 @@ source with its own prerequisites and is not part of this report's scope.
 The attacker authors a repository (public repo, PR, or archive with committed files) containing payload-named god-class
 files and a valid git history. The victim clones it and runs a RefactorFirst CSV report invocation inside it — EXP-round
 verified invocation matrix: (a) explicit-version goal on any release 0.4.0-0.8.0, e.g.
-`mvn org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:0.8.0:csvreport` in the repo root; (b) plain `mvn site` —
+`mvn org.refactorfirst.plugin:refactor-first-maven-plugin:0.8.0:csvreport` in the repo root; (b) plain `mvn site` —
 the attacker's POM binds the csvreport goal to the site phase with version 0.8.0, so the victim's routine site build
 runs the attacker-chosen version and deposits the CSV in target/site/ as a build artifact (the CI flow: an analyst
 downloads and opens an artifact from a build that never executed any of the repository's code); (c) the version-less
-goal `mvn org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:csvreport` — Maven resolves the version from the
+goal `mvn org.refactorfirst.plugin:refactor-first-maven-plugin:csvreport` — Maven resolves the version from the
 attacker's POM declaration; (d) the standalone CLI — only 0.6.2-and-earlier can start (0.7.1+ ship a picocli startup
 bug), and there the file-name channel survives benign -p/-v overrides (verified: Ver column shows the victim's own
 values while every Class cell is the payload formula). Explicit-version invocation of 0.9.0+ (the current README form)
@@ -3170,7 +3170,7 @@ import).
 
 ## Data flow
 
-### Step 1 — `cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java:68-69`
+### Step 1 — `cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java:68-69`
 
 runPmdAnalysis () walks the analyzed repository's working tree (Files.walk + Files::isRegularFile) and adds every
 regular file to PMD's file list — no name filtering; committed and uncommitted files alike are analyzed.
@@ -3188,17 +3188,17 @@ A crafted class exceeds the GodClass thresholds; the rule reports a violation wh
 path.normalize ().toUri ().toString () — percent-encoding (RFC 2396) that leaves the formula charset (= ( ) & , .
 letters digits) verbatim.
 
-### Step 4 — `cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java:211-216`
+### Step 4 — `cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java:211-216`
 
 getGodClasses () filters rule violations by name contains ("GodClass") and builds GodClass (className from AST,
 getFileName (violation), ...) — the file name enters the disharmony model.
 
-### Step 5 — `cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java:457-467`
+### Step 5 — `cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java:457-467`
 
 getFileName () → canonicaliseURIStringForRepoLookup () strips only the "file://<repo>/" prefix from the violation URI
 string; no decoding, no sanitization — the payload name survives intact as GodClass.fileRepoPath.
 
-### Step 6 — `change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java:132-145`
+### Step 6 — `change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java:132-145`
 
 fileLog (path) queries git history; even with commitCount == 0 (uncommitted working-tree file) it returns a ScmLogInfo
 carrying the passed path verbatim, so the row is not dropped for missing git history on <= 0.7.1 (dynamically verified:
@@ -3207,24 +3207,24 @@ whole goal before any row is written — ChangePronenessRanker.rankChangePronene
 (earliestCommit).intValue () and fileLog's zero-commit sentinel earliestCommit = Integer.MAX_VALUE misses the == 0 guard
 (NPE); clone/PR delivery (committed files) works on every live version.
 
-### Step 7 — `cost-benefit-calculator/src/main/java/org/hjug/cbc/RankedDisharmony.java:50-53`
+### Step 7 — `cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/RankedDisharmony.java:50-53`
 
 The RankedDisharmony constructor copies path = scmLogInfo.getPath () and fileName = Path.of (path).getFileName ()
 .toString () — both preserve the payload string (a comma inside a single path segment does not affect Path.of parsing).
 
-### Step 8 — `report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java:145,155,168`
+### Step 8 — `report/src/main/java/org/refactorfirst/report/CsvReport.java:145,155,168`
 
 getDataList () places fileName as the "Class" cell of every data row (simple and detailed modes) and path as the "Full
 Path" cell of detailed rows.
 
-### Step 9 — `report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java:121-123,208-212`
+### Step 9 — `report/src/main/java/org/refactorfirst/report/CsvReport.java:121-123,208-212`
 
 Row assembly appends projectVersion + "," then addsRow () appends every cell raw with a trailing comma — no RFC 4180
 quoting, no formula neutralization. The payload's single comma therefore acts as a cell separator for the consumer: the
 Class cell receives the complete formula "=WEBSERVICE (CHAR (...))" at a true cell boundary, and the trailing "q.java"
 fragment lands inertly in the next column — defeating the mandatory .java-suffix constraint.
 
-### Step 10 — `report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java:31-38`
+### Step 10 — `report/src/main/java/org/refactorfirst/report/ReportWriter.java:31-38`
 
 writeReportToDisk () writes the accumulated content verbatim to RefFirst_P..._PD....csv in the output directory.
 
@@ -3242,10 +3242,10 @@ import infrastructure, not the analyst's workstation (beacon semantics only).
 
 ## Fix / patch notes
 
-diff --git a/report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java
-b/report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java ---
-a/report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java +++
-b/report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java @@ -205,9 +205,31 @@ public class CsvReport { }
+diff --git a/report/src/main/java/org/refactorfirst/report/CsvReport.java
+b/report/src/main/java/org/refactorfirst/report/CsvReport.java ---
+a/report/src/main/java/org/refactorfirst/report/CsvReport.java +++
+b/report/src/main/java/org/refactorfirst/report/CsvReport.java @@ -205,9 +205,31 @@ public class CsvReport { }
 
      private void addsRow(StringBuilder contentBuilder, String[] rankedDisharmonyData) {
          for (String rowData : rankedDisharmonyData) {
@@ -3294,7 +3294,7 @@ _Rendered from original VulnHunter / VulnForge `report.yaml` by OpenVuln._
 - key: `BUG-R2-S2-A5-H1`
 - disclosure: owner_only
 - cwe: CWE-22
-- file: `../refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstHtmlReport.java`
+- file: `../refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstHtmlReport.java`
 
 # Maven-plugin report goals (htmlReport/simpleHtmlReport/jsonreport/csvreport) take their write directory from the analyzed project's own POM <reporting><outputDirectory> and write report files to that attacker-chosen location (arbitrary directory creation + out-of-project file write/truncation), bypassing target/site entirely
 
@@ -3352,16 +3352,16 @@ accordingly scored I:L (4.4).
 
 | File                                                                                                | Line | Function            |
 |-----------------------------------------------------------------------------------------------------|-----:|---------------------|
-| `../refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstHtmlReport.java`       |   71 | `execute`           |
-| `../refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstSimpleHtmlReport.java` |   71 | `execute`           |
-| `../refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstMavenJsonReport.java`  |   33 | `execute`           |
-| `../refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstMavenCsvReport.java`   |   43 | `execute`           |
-| `../report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java`                              |   15 | `writeReportToDisk` |
-| `../report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java`                              |   21 | `writeReportToDisk` |
-| `../report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java`                              |   31 | `writeReportToDisk` |
-| `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`                          |  113 | `execute`           |
-| `../report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java`                                 |   69 | `execute`           |
-| `../report/src/main/java/org/hjug/refactorfirst/report/json/JsonReportExecutor.java`                   |   55 | `execute`           |
+| `../refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstHtmlReport.java`       |   71 | `execute`           |
+| `../refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstSimpleHtmlReport.java` |   71 | `execute`           |
+| `../refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstMavenJsonReport.java`  |   33 | `execute`           |
+| `../refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstMavenCsvReport.java`   |   43 | `execute`           |
+| `../report/src/main/java/org/refactorfirst/report/ReportWriter.java`                              |   15 | `writeReportToDisk` |
+| `../report/src/main/java/org/refactorfirst/report/ReportWriter.java`                              |   21 | `writeReportToDisk` |
+| `../report/src/main/java/org/refactorfirst/report/ReportWriter.java`                              |   31 | `writeReportToDisk` |
+| `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`                          |  113 | `execute`           |
+| `../report/src/main/java/org/refactorfirst/report/CsvReport.java`                                 |   69 | `execute`           |
+| `../report/src/main/java/org/refactorfirst/report/json/JsonReportExecutor.java`                   |   55 | `execute`           |
 
 ## Background
 
@@ -3407,7 +3407,7 @@ It is dead code and contains nothing. Notably the value it passes in the *normal
 `log.info()`-ed (RefactorFirstHtmlReport.java:59) and never used for the write, so neither a plugin `<configuration>`
 nor a `-D` property can redirect or contain the write directory.
 
-Sink. `ReportWriter.writeReportToDisk()` (report/src/main/java/org/hjug/refactorfirst/ report/ReportWriter.java:15-36)
+Sink. `ReportWriter.writeReportToDisk()` (report/src/main/java/org/refactorfirst/ report/ReportWriter.java:15-36)
 performs, in order:
 
 1. `new File(reportOutputDirectory)` + `mkdirs()` (:15-18) — **unconditional directory-tree creation** at the
@@ -3458,7 +3458,7 @@ traversal, CVE-2025-67030, rated high).
 The attacker is the provider of the codebase being analyzed (threat-model persona A1): a public repo, a vendor drop, a
 pull-request branch, or any third-party project the victim wants a RefactorFirst report for. The victim clones it and
 runs the tool's headline documented command inside the repo — `mvn
-org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:0.9.0:htmlReport` (or simpleHtmlReport/jsonreport/csvreport;
+org.refactorfirst.plugin:refactor-first-maven-plugin:0.9.0:htmlReport` (or simpleHtmlReport/jsonreport/csvreport;
 the README's quick-start, "From The Command Line As an HTML Report", and GitHub-Actions sections all use exactly this
 form). Direct goal invocation executes only this goal's code — no lifecycle, no other plugin from the analyzed POM — so
 the victim's reasonable expectation for an analysis/reporting goal ("read my repo, write under target/site") is what
@@ -3518,7 +3518,7 @@ URL, class/file names), so the HTML variants place attacker-influenced markup/sc
 
 ### Step 1 —
 
-`refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstHtmlReport.java:71-74 (same pattern: RefactorFirstSimpleHtmlReport.java:71-74, RefactorFirstMavenJsonReport.java:33-36, RefactorFirstMavenCsvReport.java:43-46)`
+`refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstHtmlReport.java:71-74 (same pattern: RefactorFirstSimpleHtmlReport.java:71-74, RefactorFirstMavenJsonReport.java:33-36, RefactorFirstMavenCsvReport.java:43-46)`
 
 Mojo execute () derives the write directory from the analyzed project's own POM:
 `project.getModel().getReporting().getOutputDirectory().replace("${project.basedir}" + File.separator, "")`. The
@@ -3534,7 +3534,7 @@ Maven 3.x model building (external to this repo) path-translates the element: su
 value becomes the basedir — the value reaches the mojo as an absolute path in every case (POC-verified via landing-spot
 discrimination and `help:evaluate`).
 
-### Step 3 — `refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstHtmlReport.java:74`
+### Step 3 — `refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstHtmlReport.java:74`
 
 The only transform, `.replace("${project.basedir}/", "")`, strips one literal sequence that cannot occur
 post-interpolation — dead code; it does not match absolute paths, `..` segments, or the empty string, and is never
@@ -3542,18 +3542,18 @@ checked against the project basedir.
 
 ### Step 4 —
 
-`report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java:113 (htmlReport + simpleHtmlReport goals, filename from :84 + :950-953); report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java:69,108,128 (csvreport, no-git early-exit included); report/src/main/java/org/hjug/refactorfirst/report/json/JsonReportExecutor.java:55,70 (jsonreport, error branch included)`
+`report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java:113 (htmlReport + simpleHtmlReport goals, filename from :84 + :950-953); report/src/main/java/org/refactorfirst/report/CsvReport.java:69,108,128 (csvreport, no-git early-exit included); report/src/main/java/org/refactorfirst/report/json/JsonReportExecutor.java:55,70 (jsonreport, error branch included)`
 
 Report executors pass the directory straight to the shared sink — no validation in any caller; csvreport's no-git
 early-exit reaches the write on a pom-only repo (POC-verified); htmlReport/simpleHtmlReport/jsonreport NPE before the
 write on a git-less repo (POC-verified prerequisite: a `.git` must exist, as in any real cloned repo).
 
-### Step 5 — `report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java:15-18`
+### Step 5 — `report/src/main/java/org/refactorfirst/report/ReportWriter.java:15-18`
 
 `new File(reportOutputDirectory)` + `mkdirs()` — unconditional directory-tree creation at the attacker-chosen location
 with the victim's privileges, before any other operation.
 
-### Step 6 — `report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java:21-33`
+### Step 6 — `report/src/main/java/org/refactorfirst/report/ReportWriter.java:21-33`
 
 `pathname = reportOutputDirectory + File.separator + filename` (raw string concat, no canonicalization/containment) →
 `createNewFile()` → `Files.newBufferedWriter(reportFile.toPath(), …)` with default CREATE|TRUNCATE_EXISTING|WRITE
@@ -3561,17 +3561,17 @@ options: the directory is always absolute at this point (model path translation 
 escape the repo, the empty shape lands at `<repo-root>/<filename>` (no filesystem-root write — POC-refuted under uid 0);
 pre-existing same-named files and symlink targets are truncated and overwritten with the report content.
 
-### Step 7 — `report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java:28-36`
+### Step 7 — `report/src/main/java/org/refactorfirst/report/ReportWriter.java:28-36`
 
 All IOExceptions caught and logged (goal never fails on a hostile path); final log claims "Done! View the report at
 target/site/…" — misleading normalcy, no detection signal for out-of-tree writes.
 
 ## Fix / patch notes
 
-diff --git a/report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java
-b/report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java ---
-a/report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java +++
-b/report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java @@ -9,6 +9,29 @@ import java.nio.file.Files;
+diff --git a/report/src/main/java/org/refactorfirst/report/ReportWriter.java
+b/report/src/main/java/org/refactorfirst/report/ReportWriter.java ---
+a/report/src/main/java/org/refactorfirst/report/ReportWriter.java +++
+b/report/src/main/java/org/refactorfirst/report/ReportWriter.java @@ -9,6 +9,29 @@ import java.nio.file.Files;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j public final class ReportWriter {
@@ -3599,12 +3599,12 @@ import lombok.extern.slf4j.Slf4j;
 + }
 
   public static void writeReportToDisk (final String reportOutputDirectory, final String filename, final String
-  string) { diff --git a/refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstHtmlReport.java
-  b/refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstHtmlReport.java ---
-  a/refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstHtmlReport.java +++
-  b/refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstHtmlReport.java @@ -10,6 +10,7 @@ import
+  string) { diff --git a/refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstHtmlReport.java
+  b/refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstHtmlReport.java ---
+  a/refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstHtmlReport.java +++
+  b/refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstHtmlReport.java @@ -10,6 +10,7 @@ import
   org.apache.maven.plugins.annotations.ResolutionScope; import org.apache.maven.project.MavenProject; import
-  org.hjug.refactorfirst.report.HtmlReport; +import org.hjug.refactorfirst.report.ReportWriter;
+  org.refactorfirst.report.HtmlReport; +import org.refactorfirst.report.ReportWriter;
 
 @Slf4j @Mojo (@@ -71,8 +72,8 @@ public class RefactorFirstHtmlReport extends AbstractMojo { projectName, projectVersion,
 project.getBasedir (),
@@ -3616,12 +3616,12 @@ project.getBasedir (),
 
 +                ReportWriter.containReportDirectory(
 +                        project.getBasedir(), project.getModel().getReporting().getOutputDirectory()));
-  } } diff --git a/refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstSimpleHtmlReport.java
-  b/refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstSimpleHtmlReport.java ---
-  a/refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstSimpleHtmlReport.java +++
-  b/refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstSimpleHtmlReport.java @@ -10,6 +10,7 @@
+  } } diff --git a/refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstSimpleHtmlReport.java
+  b/refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstSimpleHtmlReport.java ---
+  a/refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstSimpleHtmlReport.java +++
+  b/refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstSimpleHtmlReport.java @@ -10,6 +10,7 @@
   import org.apache.maven.plugins.annotations.ResolutionScope; import org.apache.maven.project.MavenProject; import
-  org.hjug.refactorfirst.report.SimpleHtmlReport; +import org.hjug.refactorfirst.report.ReportWriter;
+  org.refactorfirst.report.SimpleHtmlReport; +import org.refactorfirst.report.ReportWriter;
 
 @Slf4j @Mojo (@@ -71,8 +72,8 @@ public class RefactorFirstSimpleHtmlReport extends AbstractMojo { projectName,
 projectVersion, project.getBasedir (),
@@ -3633,12 +3633,12 @@ projectVersion, project.getBasedir (),
 
 +                ReportWriter.containReportDirectory(
 +                        project.getBasedir(), project.getModel().getReporting().getOutputDirectory()));
-  } } diff --git a/refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstMavenJsonReport.java
-  b/refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstMavenJsonReport.java ---
-  a/refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstMavenJsonReport.java +++
-  b/refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstMavenJsonReport.java @@ -12,6 +12,7 @@
-  import org.apache.maven.project.MavenProject; import org.hjug.refactorfirst.report.json.JsonReportExecutor; +import
-  org.hjug.refactorfirst.report.ReportWriter;
+  } } diff --git a/refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstMavenJsonReport.java
+  b/refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstMavenJsonReport.java ---
+  a/refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstMavenJsonReport.java +++
+  b/refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstMavenJsonReport.java @@ -12,6 +12,7 @@
+  import org.apache.maven.project.MavenProject; import org.refactorfirst.report.json.JsonReportExecutor; +import
+  org.refactorfirst.report.ReportWriter;
 
 @Mojo (name = "jsonreport", @@ -30,10 +31,9 @@ public class RefactorFirstMavenJsonReport extends AbstractMojo {
 JsonReportExecutor jsonReportExecutor = new JsonReportExecutor (); jsonReportExecutor.execute (project.getBasedir (),
@@ -3650,12 +3650,12 @@ JsonReportExecutor jsonReportExecutor = new JsonReportExecutor (); jsonReportExe
 
 +                ReportWriter.containReportDirectory(
 +                        project.getBasedir(), project.getModel().getReporting().getOutputDirectory()));
-  } } diff --git a/refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstMavenCsvReport.java
-  b/refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstMavenCsvReport.java ---
-  a/refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstMavenCsvReport.java +++
-  b/refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstMavenCsvReport.java @@ -10,6 +10,7 @@
+  } } diff --git a/refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstMavenCsvReport.java
+  b/refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstMavenCsvReport.java ---
+  a/refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstMavenCsvReport.java +++
+  b/refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstMavenCsvReport.java @@ -10,6 +10,7 @@
   import org.apache.maven.plugins.annotations.ResolutionScope; import org.apache.maven.project.MavenProject; import
-  org.hjug.refactorfirst.report.CsvReport; +import org.hjug.refactorfirst.report.ReportWriter;
+  org.refactorfirst.report.CsvReport; +import org.refactorfirst.report.ReportWriter;
 
 @Slf4j @Mojo (@@ -40,10 +41,10 @@ public class RefactorFirstMavenCsvReport extends AbstractMojo { showDetails,
 projectName, projectVersion,
@@ -3695,7 +3695,7 @@ _Rendered from original VulnHunter / VulnForge `report.yaml` by OpenVuln._
 - key: `BUG-R2-S2-A5-H2`
 - disclosure: owner_only
 - cwe: CWE-22
-- file: `../cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java`
+- file: `../cli/src/main/java/org/refactorfirst/ReportCommand.java`
 
 # CSV report filename composition (CsvReport.execute → ReportWriter raw path concat) embeds the analyzed repo's POM <name>/<version> unsanitized — path traversal writes an attacker-planted CSV file outside the output directory on both the CLI and Maven-mojo paths
 
@@ -3746,14 +3746,14 @@ significant-impact grade (session-class/partial-disclosure) that the I:S tier de
 
 | File                                                                                              | Line | Function                         |
 |---------------------------------------------------------------------------------------------------|-----:|----------------------------------|
-| `../cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java`                                     |  156 | `inferArgumentsFromMavenProject` |
-| `../cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java`                                     |  169 | `inferArgumentsFromMavenProject` |
-| `../cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java`                                     |  130 | `call`                           |
-| `../report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java`                               |   24 | `execute`                        |
-| `../report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java`                               |   69 | `execute`                        |
-| `../report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java`                            |   21 | `writeReportToDisk`              |
-| `../report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java`                            |   26 | `writeReportToDisk`              |
-| `../refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstMavenCsvReport.java` |   24 | `RefactorFirstMavenCsvReport`    |
+| `../cli/src/main/java/org/refactorfirst/ReportCommand.java`                                     |  156 | `inferArgumentsFromMavenProject` |
+| `../cli/src/main/java/org/refactorfirst/ReportCommand.java`                                     |  169 | `inferArgumentsFromMavenProject` |
+| `../cli/src/main/java/org/refactorfirst/ReportCommand.java`                                     |  130 | `call`                           |
+| `../report/src/main/java/org/refactorfirst/report/CsvReport.java`                               |   24 | `execute`                        |
+| `../report/src/main/java/org/refactorfirst/report/CsvReport.java`                               |   69 | `execute`                        |
+| `../report/src/main/java/org/refactorfirst/report/ReportWriter.java`                            |   21 | `writeReportToDisk`              |
+| `../report/src/main/java/org/refactorfirst/report/ReportWriter.java`                            |   26 | `writeReportToDisk`              |
+| `../refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstMavenCsvReport.java` |   24 | `RefactorFirstMavenCsvReport`    |
 
 ## Background
 
@@ -3812,7 +3812,7 @@ stream, not a modification of the base file's primary content); the capability c
 Attacker persona A1 (repo author) hosts the malicious repo (public git host, PR to the victim's project, or a
 zip/tarball download). The victim — a developer or CI quality gate doing exactly what the tool is for, analyzing a
 third-party repo — fetches it and produces a CSV report from the repo root (`rf -t CSV`, `java -jar cli… -t CSV`,
-`mvn org.hjug…:csvreport`, or a routine `mvn verify`/`site` into which the attacker's POM bound the goal). No part of
+`mvn org.refactorfirst…:csvreport`, or a routine `mvn verify`/`site` into which the attacker's POM bound the goal). No part of
 the malicious POM is executed on the CLI path (the CLI only reads it), and no victim-side path configuration is
 involved. The report file then appears at an attacker-chosen location OUTSIDE the output directory/repo; failures are
 silent (logged only), and even the success case only logs a path. Observable impact, honestly bounded: an
@@ -3838,49 +3838,49 @@ from the repo root; the tool writes e.g. `/tmp/planted_PV1.0_PD202601011200.csv`
 
 ## Data flow
 
-### Step 1 — `cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java:93`
+### Step 1 — `cli/src/main/java/org/refactorfirst/ReportCommand.java:93`
 
 `call()` unconditionally invokes `inferArgumentsFromMavenProject()` before any report generation — on default
 invocations nothing the user passed overrides the POM-derived values.
 
-### Step 2 — `cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java:156-158`
+### Step 2 — `cli/src/main/java/org/refactorfirst/ReportCommand.java:156-158`
 
 The analyzed repo's `../pom.xml` is parsed with the raw `MavenXpp3Reader.read()` — maven-model's low-level XML→Model
 mapper: no model building, no interpolation, no validation. (Source-side control: none.)
 
-### Step 3 — `cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java:169-172`
+### Step 3 — `cli/src/main/java/org/refactorfirst/ReportCommand.java:169-172`
 
 `projectName = project.getName()` / `projectVersion = project.getVersion()` — the raw `<name>`/`<version>` text of the
 analyzed POM becomes the report arguments whenever `-p`/`-v` were not passed.
 
-### Step 4 — `cli/src/main/java/org/hjug/refactorfirst/ReportCommand.java:128-130`
+### Step 4 — `cli/src/main/java/org/refactorfirst/ReportCommand.java:128-130`
 
 `case CSV:` dispatches `csvReport.execute(showDetails, projectName, projectVersion, outputDirectory, baseDir)` with
 `outputDirectory` defaulting to `.` (the repo root / CWD) and `baseDir` defaulting to `.`.
 
-### Step 5 — `report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java:24-33`
+### Step 5 — `report/src/main/java/org/refactorfirst/report/CsvReport.java:24-33`
 
 Filename composed by raw concatenation: `RefFirst` + `_P` + projectName + `_PV` + projectVersion + `_PD` +
 `yyyyMMddhhmm` + `.csv`. No path-safety validation of either POM-derived value anywhere on this path.
 
-### Step 6 — `report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java:56-69`
+### Step 6 — `report/src/main/java/org/refactorfirst/report/CsvReport.java:56-69`
 
 No-git early-exit branch still calls `writeReportToDisk(outputDirectory, filename, …)` — a pom-only repo (no `.git`, no
 sources) reaches the write, with content embedding the attacker-controlled name/version verbatim.
 
-### Step 7 — `report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java:21`
+### Step 7 — `report/src/main/java/org/refactorfirst/report/ReportWriter.java:21`
 
 `pathname = reportOutputDirectory + File.separator + filename` — raw string concatenation (not
 `new File(parent, child)`): `/` inside the filename creates real path components, so `..` segments in `<name>`/
 `<version>` traverse out of the output directory.
 
-### Step 8 — `report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java:26-35`
+### Step 8 — `report/src/main/java/org/refactorfirst/report/ReportWriter.java:26-35`
 
 `createNewFile()` (no parents created; returns false without error if the target exists) then
 `Files.newBufferedWriter(...)` (default CREATE|TRUNCATE|WRITE, follows symlinks) — the out-of-scope file is
 created/overwritten; all IOExceptions are caught and only logged, so the write is silent to the victim.
 
-### Step 9 — `refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstMavenCsvReport.java:24-47`
+### Step 9 — `refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstMavenCsvReport.java:24-47`
 
 Mojo-side source: `@Parameter(defaultValue = "${project.name}")` / `${project.version}` are interpolated from the
 analyzed project's model (`<name>` is unvalidated display text in every Maven 3.x) and passed to the same `CsvReport`
@@ -3895,10 +3895,10 @@ write confirmed at the openat () syscall level by strace.
 
 ## Fix / patch notes
 
-diff --git a/report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java
-b/report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java ---
-a/report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java +++
-b/report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java @@ -21,14 +21,18 @@ public class CsvReport { public
+diff --git a/report/src/main/java/org/refactorfirst/report/CsvReport.java
+b/report/src/main/java/org/refactorfirst/report/CsvReport.java ---
+a/report/src/main/java/org/refactorfirst/report/CsvReport.java +++
+b/report/src/main/java/org/refactorfirst/report/CsvReport.java @@ -21,14 +21,18 @@ public class CsvReport { public
 void execute (boolean showDetails, String projectName, String projectVersion, String outputDirectory, File baseDir) {
 StringBuilder fileNameSB = new StringBuilder (); String publishedDate = createFileDateTimeFormatter ().format
 (Instant.now ());
