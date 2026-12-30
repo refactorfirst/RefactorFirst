@@ -35,6 +35,20 @@ jobs:
           java-version: '25'
           distribution: 'temurin'
           cache: maven
+
+      - name: Setup settings.xml
+        uses: s4u/maven-settings-action@v4.1.0
+        with:
+          servers: |
+            [{
+              "id": "codegenome",
+              "username": "${{ secrets.CODEGENOME_USERNAME }}",
+              "password": "${{ secrets.CODEGENOME_PASSWORD }}",
+              "repositoryOrigins": ["https://artifacts.codegenomeproject.org"]
+            }]
+          repositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
+          pluginRepositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
+
       - name: Set release version
         run: mvn --no-transfer-progress --batch-mode versions:set -DnewVersion=${{ github.event.inputs.version }}
 
@@ -56,19 +70,6 @@ jobs:
             || { echo "FATAL: $jar is missing META-INF/versions/25 entries"; exit 1; }
           unzip -p "$jar" META-INF/MANIFEST.MF | grep -q "Multi-Release: true" \
             || { echo "FATAL: $jar manifest lacks 'Multi-Release: true'"; exit 1; }
-
-      - name: Setup settings.xml
-        uses: s4u/maven-settings-action@v4.1.0
-        with:
-          servers: |
-            [{
-              "id": "codegenome",
-              "username": "${{ secrets.CODEGENOME_USERNAME }}",
-              "password": "${{ secrets.CODEGENOME_PASSWORD }}",
-              "repositoryOrigins": ["https://artifacts.codegenomeproject.org/maven"]              
-            }]
-          repositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
-          pluginRepositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
 
       - name: Run JReleaser
         uses: jreleaser/release-action@v2

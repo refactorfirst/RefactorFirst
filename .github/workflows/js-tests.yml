@@ -17,10 +17,30 @@ jobs:
       - name: Check out Git repository
         uses: actions/checkout@v4
 
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Setup settings.xml
+        uses: s4u/maven-settings-action@v4.1.0
+        with:
+          servers: |
+            [{
+              "id": "codegenome",
+              "username": "${{ secrets.CODEGENOME_USERNAME }}",
+              "password": "${{ secrets.CODEGENOME_PASSWORD }}",
+              "repositoryOrigins": ["https://artifacts.codegenomeproject.org"]
+            }]
+          repositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
+          pluginRepositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
 
       - name: Build With Maven
         run: mvn -B -pl report -am install -DskipTests

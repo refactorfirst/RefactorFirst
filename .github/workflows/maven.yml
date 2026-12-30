@@ -25,6 +25,19 @@ jobs:
           java-version: ${{ matrix.java-version }}
           distribution: 'zulu'
 
+      - name: Setup settings.xml
+        uses: s4u/maven-settings-action@v4.1.0
+        with:
+          servers: |
+            [{
+              "id": "codegenome",
+              "username": "${{ secrets.CODEGENOME_USERNAME }}",
+              "password": "${{ secrets.CODEGENOME_PASSWORD }}",
+              "repositoryOrigins": ["https://artifacts.codegenomeproject.org"]
+            }]
+          repositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
+          pluginRepositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
+
       - name: Build With Maven
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Needed to get PR information, if any
