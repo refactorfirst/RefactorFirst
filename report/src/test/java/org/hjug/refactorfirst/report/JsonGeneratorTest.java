@@ -721,6 +721,8 @@ class JsonGeneratorTest {
 
         // Then: both outputs write the same keys and headers, and the DTO's properties, those keys and
         // those headers are main's
+        assertFalse(jsonFile.at("/project").has("baseDir"));
+        assertFalse(rfData.at("/project").has("baseDir"));
         assertEquals(keyPaths(jsonFile), keyPaths(rfData), "rf-data and refactor-first.json differ");
         assertEquals(headers(jsonFile), headers(rfData), "rf-data and refactor-first.json headers differ");
         String shape = "# Properties of RefactorFirstReportDTO\n"

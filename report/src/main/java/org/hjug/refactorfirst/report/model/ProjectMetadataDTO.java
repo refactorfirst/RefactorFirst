@@ -1,5 +1,6 @@
 package org.hjug.refactorfirst.report.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,7 +14,10 @@ public class ProjectMetadataDTO {
     private String name;
     private String version;
     private String repoUrl;
+
+    @JsonIgnore
     private String baseDir;
+
     private String scanTimestamp;
     private boolean hasAnyDisharmony;
     private boolean analysisFailed;

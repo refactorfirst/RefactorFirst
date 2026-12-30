@@ -178,7 +178,6 @@ packageRelationshipsToRemove.relationships[].targetPackagePath
 packageRelationshipsToRemove.relationships[].weight
 project
 project.analysisFailed
-project.baseDir
 project.hasAnyDisharmony
 project.name
 project.repoUrl
@@ -390,7 +389,6 @@ packageRelationshipsToRemove.relationships[].targetPackagePath
 packageRelationshipsToRemove.relationships[].weight
 project
 project.analysisFailed
-project.baseDir
 project.hasAnyDisharmony
 project.name
 project.repoUrl
