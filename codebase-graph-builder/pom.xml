@@ -14,7 +14,10 @@
     <name>RefactorFirst Codebase Graph Builder</name>
 
     <properties>
-        <rewrite.version>8.146.1</rewrite.version>
+        <!-- 8.90.4 is the latest version that is available in Maven Central -->
+        <!-- Declared here so builds will work by default -->
+        <!-- Update version in profile at bottom of file when new version is released -->
+        <rewrite.version>8.90.4</rewrite.version>
     </properties>
 
     <dependencies>
@@ -210,6 +213,13 @@
                     </plugin>
                 </plugins>
             </build>
+        </profile>
+        <profile>
+            <!-- will activate when the release pipeline runs -->
+            <id>codegenome</id>
+            <properties>
+                <rewrite.version>8.146.1</rewrite.version>
+            </properties>
         </profile>
     </profiles>
 </project>

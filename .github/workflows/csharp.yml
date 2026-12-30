@@ -27,6 +27,8 @@ permissions:
 jobs:
   csharp:
     runs-on: ubuntu-latest
+    env:
+      MAVEN_PROFILE: ${{ github.repository == 'refactorfirst/RefactorFirst' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'codegenome' || '!notPublish' }}
 
     steps:
       - name: Check out Git repository
@@ -58,6 +60,7 @@ jobs:
         run: dotnet publish csharp-fact-extractor/src -c Release -o csharp-fact-extractor/publish
 
       - name: Setup settings.xml
+        if: github.repository == 'refactorfirst/RefactorFirst' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         uses: s4u/maven-settings-action@v4.1.0
         with:
           servers: |
@@ -73,4 +76,4 @@ jobs:
       - name: Run the Java tests that need the extractor
         env:
           REFACTORFIRST_CSHARP_EXTRACTOR: ${{ github.workspace }}/csharp-fact-extractor/publish/CSharpFactExtractor.dll
-        run: mvn -B package -Dtest='CSharp*,CompositeGraphBuilderCSharp*,GitLogReaderCSharp*' -Dsurefire.failIfNoSpecifiedTests=false
+        run: mvn -B -P"$MAVEN_PROFILE" package -Dtest='CSharp*,CompositeGraphBuilderCSharp*,GitLogReaderCSharp*' -Dsurefire.failIfNoSpecifiedTests=false

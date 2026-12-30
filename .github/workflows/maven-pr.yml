@@ -17,6 +17,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      MAVEN_PROFILE: ${{ github.repository == 'refactorfirst/RefactorFirst' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && 'codegenome' || '!notPublish' }}
 
     strategy:
       matrix:
@@ -38,6 +40,7 @@ jobs:
           node-version: 22
 
       - name: Setup settings.xml
+        if: github.repository == 'refactorfirst/RefactorFirst' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
         uses: s4u/maven-settings-action@v4.1.0
         with:
           servers: |
@@ -51,14 +54,14 @@ jobs:
           pluginRepositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
 
       - name: Build With Maven
-        run: mvn -B verify
+        run: mvn -B -P"$MAVEN_PROFILE" verify
 
       - name: Run Report JavaScript Tests
 
-        run: mvn -B -pl report -am -P js-tests verify
+        run: mvn -B -P"$MAVEN_PROFILE,js-tests" -pl report -am verify
 
   publish-snapshot:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_snapshot && github.ref == 'refs/heads/main'
+    if: github.repository == 'refactorfirst/RefactorFirst' && github.event_name == 'workflow_dispatch' && inputs.publish_snapshot && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -94,4 +97,4 @@ jobs:
           pluginRepositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
 
       - name: Publish snapshot with Central Publishing Maven Plugin
-        run: mvn -B -Psnapshot-release clean deploy
+        run: mvn -B -Psnapshot-release,codegenome clean deploy

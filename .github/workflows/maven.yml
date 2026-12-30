@@ -10,6 +10,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      MAVEN_PROFILE: ${{ github.repository == 'refactorfirst/RefactorFirst' && 'codegenome' || '!notPublish' }}
 
     strategy:
       matrix:
@@ -26,6 +28,7 @@ jobs:
           distribution: 'zulu'
 
       - name: Setup settings.xml
+        if: github.repository == 'refactorfirst/RefactorFirst'
         uses: s4u/maven-settings-action@v4.1.0
         with:
           servers: |
@@ -41,7 +44,7 @@ jobs:
       - name: Build With Maven
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Needed to get PR information, if any
-        run: mvn -B verify
+        run: mvn -B -P"$MAVEN_PROFILE" verify
 
 
 #      Comment "Build With Maven" and uncomment the below when you want a snapshot build to be deployed
