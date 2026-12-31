@@ -12,6 +12,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     # Trusted RefactorFirst runs set MAVEN_PROFILE to "codegenome,codegenome-repositories";
     # fork and Dependabot runs set it to "!codegenome-repositories" and use Central versions.
     env:
