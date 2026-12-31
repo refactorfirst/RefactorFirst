@@ -13,6 +13,7 @@ import lombok.NoArgsConstructor;
 public class ProjectMetadataDTO {
     private String name;
     private String version;
+    private String refactorFirstVersion;
     private String repoUrl;
 
     @JsonIgnore

@@ -180,6 +180,7 @@ project
 project.analysisFailed
 project.hasAnyDisharmony
 project.name
+project.refactorFirstVersion
 project.repoUrl
 project.scanTimestamp
 project.version
@@ -391,6 +392,7 @@ project
 project.analysisFailed
 project.hasAnyDisharmony
 project.name
+project.refactorFirstVersion
 project.repoUrl
 project.scanTimestamp
 project.version
