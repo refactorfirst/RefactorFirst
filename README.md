@@ -122,16 +122,16 @@ C# analysis is **off unless you configure it**.  The normal build and a normal r
 To read a solution, the extractor asks MSBuild to load its project files.  Loading a project file can run build logic that the project (or a package it imports) defines.  **Treat a C# run like building the code: only point it at repositories you trust.**  If you set the extractor path once in your shell profile, it applies to every folder you analyse afterwards that contains a `.sln`, `.slnx` or `.csproj`.
 
 ### Setup
-1. Install the .NET 10 SDK.
-2. Build the extractor once, from the root of this repository:
+1. Build RefactorFirst locally from this directory using `mvn clean install`
+2. Install the .NET 10 SDK.
+3. Build the extractor once, from the root of this repository:
    ```
    dotnet publish csharp-fact-extractor/src -c Release -o csharp-fact-extractor/publish
    ```
-3. Run `dotnet restore` on the solution you want to analyze.  Without restored packages many types do not resolve and results are incomplete.
-4. Build RefactorFirst locally in the current directory using `mvn clean install` 
+4. Run `dotnet restore` on the solution you want to analyze.  Without restored packages many types do not resolve and results are incomplete.
 5. Tell RefactorFirst where the extractor is (settings below).
 6. Run the following command from the root of the C# repository.  No `pom.xml` is needed there, only Maven and Java 17 or newer:
-   Use a RefactorFirst version that includes C# support.  To try it before the SNAPSHOT version is released, run `mvn install -DskipTests` in this repository first, then run the following command from the C# repository.  Adjust the version to match the local build:
+   Use a RefactorFirst version that includes C# support.  Adjust the version to match the local build if using a SNAPSHOT version:
    ```bash
    mvn org.refactorfirst.plugin:refactor-first-maven-plugin:1.0.0-SNAPSHOT:htmlReport
    ```
