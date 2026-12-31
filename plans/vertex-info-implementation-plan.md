@@ -19,7 +19,7 @@ references vertices fetches the name via `VertexInfo` (`getName()` /
 
 ## Design decisions
 
-1. **`VertexInfo` lives in `codebase-graph-builder`** (`org.hjug.graphbuilder`).
+1. **`VertexInfo` lives in `codebase-graph-builder`** (`org.refactorfirst.graphbuilder`).
    It is the module that owns graph construction; every consumer module
    (cost-benefit-calculator, report) already depends on it.
    `graph-algorithms` must NOT depend on it — its String-bound helpers are

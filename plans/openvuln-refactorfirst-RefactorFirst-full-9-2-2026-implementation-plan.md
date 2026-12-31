@@ -10,15 +10,15 @@ This plan addresses all 13 security findings from the OpenVuln report using Test
 **Root Cause:** `GitLogReader.getRepoUrl()` returns raw `.git/config` remote URL without validation/escaping; used in unquoted `href`, `javascript:` scheme, and DOT-in-script sinks.
 
 ### Files to Modify
-- `../change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java`
-- `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`
-- `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`
+- `../change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java`
+- `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`
+- `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`
 
 ### TDD Tasks
 
 #### 1.1 Add tests for `GitLogReader.getRepoUrl()` validation
 ```java
-// change-proneness-ranker/src/test/java/org/hjug/git/GitLogReaderTest.java
+// change-proneness-ranker/src/test/java/org/refactorfirst/git/GitLogReaderTest.java
 
 @Test void getRepoUrl_returnsEmpty_whenOriginUrlIsNull() throws IOException
 @Test void getRepoUrl_returnsEmpty_whenOriginUrlIsNotHttpOrHttps() throws IOException
@@ -34,7 +34,7 @@ This plan addresses all 13 security findings from the OpenVuln report using Test
 
 #### 1.2 Add tests for HTML report URL escaping
 ```java
-// report/src/test/java/org/hjug/refactorfirst/report/SimpleHtmlReportTest.java
+// report/src/test/java/org/refactorfirst/report/SimpleHtmlReportTest.java
 
 @Test void printProjectHeader_escapesRepoUrlInHref() throws IOException
 @Test void hyperlinkClass_escapesRepoUrlInHref() throws IOException
@@ -42,7 +42,7 @@ This plan addresses all 13 security findings from the OpenVuln report using Test
 ```
 
 ```java
-// report/src/test/java/org/hjug/refactorfirst/report/HtmlReportTest.java
+// report/src/test/java/org/refactorfirst/report/HtmlReportTest.java
 
 @Test void hyperlinkClassForDot_escapesRepoUrlInDotUrlAttribute() throws IOException
 @Test void generateGraphButtons_escapesRepoUrlInScriptTemplateLiteral() throws IOException
@@ -66,14 +66,14 @@ This plan addresses all 13 security findings from the OpenVuln report using Test
 **Root Cause:** `projectName` and `projectVersion` from POM interpolated unescaped into `<h1>`, `<title>`, and no-disharmony `<div>`.
 
 ### Files to Modify
-- `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`
-- `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`
+- `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`
+- `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`
 
 ### TDD Tasks
 
 #### 2.1 Add tests for POM value escaping
 ```java
-// report/src/test/java/org/hjug/refactorfirst/report/SimpleHtmlReportTest.java
+// report/src/test/java/org/refactorfirst/report/SimpleHtmlReportTest.java
 
 @Test void printProjectHeader_escapesProjectNameAndVersion() throws IOException
 @Test void generateReport_escapesProjectNameInNoDisharmonyDiv() throws IOException
@@ -81,7 +81,7 @@ This plan addresses all 13 security findings from the OpenVuln report using Test
 ```
 
 ```java
-// report/src/test/java/org/hjug/refactorfirst/report/HtmlReportTest.java
+// report/src/test/java/org/refactorfirst/report/HtmlReportTest.java
 
 @Test void printTitle_escapesProjectNameAndVersionInTitleTag() throws IOException
 ```
@@ -101,21 +101,21 @@ This plan addresses all 13 security findings from the OpenVuln report using Test
 **Root Cause:** File names and absolute paths from analyzed repo flow unescaped into `<a>` element body and `href` attribute, plus "Full Path" column.
 
 ### Files to Modify
-- `../cost-benefit-calculator/src/main/java/org/hjug/cbc/CostBenefitCalculator.java`
-- `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`
+- `../cost-benefit-calculator/src/main/java/org/refactorfirst/cbc/CostBenefitCalculator.java`
+- `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`
 
 ### TDD Tasks
 
 #### 3.1 Add tests for file name/path escaping
 ```java
-// cost-benefit-calculator/src/test/java/org/hjug/cbc/CostBenefitCalculatorTest.java
+// cost-benefit-calculator/src/test/java/org/refactorfirst/cbc/CostBenefitCalculatorTest.java
 
 @Test void getClassDisharmonies_usesUriPathForSourceFilePath() throws IOException
 @Test void canonicaliseURIStringForRepoLookup_handlesRawAbsolutePath() throws IOException
 ```
 
 ```java
-// report/src/test/java/org/hjug/refactorfirst/report/SimpleHtmlReportTest.java
+// report/src/test/java/org/refactorfirst/report/SimpleHtmlReportTest.java
 
 @Test void renderDisharmonyInfo_escapesFileNameInAnchorBody() throws IOException
 @Test void renderDisharmonyInfo_quotesAndEscapesHrefAttribute() throws IOException
@@ -138,14 +138,14 @@ This plan addresses all 13 security findings from the OpenVuln report using Test
 **Root Cause:** Kotlin backtick identifiers allow arbitrary characters; cycle names, method signatures, duplicate partners, package names rendered unescaped.
 
 ### Files to Modify
-- `../report/src/main/java/org/hjug/refactorfirst/report/SimpleHtmlReport.java`
-- `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`
+- `../report/src/main/java/org/refactorfirst/report/SimpleHtmlReport.java`
+- `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`
 
 ### TDD Tasks
 
 #### 4.1 Add tests for Kotlin identifier escaping
 ```java
-// report/src/test/java/org/hjug/refactorfirst/report/SimpleHtmlReportTest.java
+// report/src/test/java/org/refactorfirst/report/SimpleHtmlReportTest.java
 
 @Test void getRankedCycleSummaryData_escapesCycleName() throws IOException
 @Test void renderSingleCycle_escapesCycleNameInH2() throws IOException
@@ -154,7 +154,7 @@ This plan addresses all 13 security findings from the OpenVuln report using Test
 ```
 
 ```java
-// report/src/test/java/org/hjug/refactorfirst/report/HtmlReportTest.java
+// report/src/test/java/org/refactorfirst/report/HtmlReportTest.java
 
 @Test void renderPackageEdge_escapesPackageNames() throws IOException
 @Test void renderPackageVertices_escapesPackageNames() throws IOException
@@ -178,14 +178,14 @@ This plan addresses all 13 security findings from the OpenVuln report using Test
 **Root Cause:** `remote.origin.url` embedded raw in JavaScript template literal inside `<script>` block for graph maps.
 
 ### Files to Modify
-- `../change-proneness-ranker/src/main/java/org/hjug/git/GitLogReader.java` (shared with Finding 1)
-- `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`
+- `../change-proneness-ranker/src/main/java/org/refactorfirst/git/GitLogReader.java` (shared with Finding 1)
+- `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`
 
 ### TDD Tasks
 
 #### 5.1 Add tests for DOT-in-script escaping
 ```java
-// report/src/test/java/org/hjug/refactorfirst/report/HtmlReportTest.java
+// report/src/test/java/org/refactorfirst/report/HtmlReportTest.java
 
 @Test void hyperlinkClassForDot_escapesRepoUrlForTemplateLiteral() throws IOException
 @Test void buildClassGraphDot_escapesUrlInTemplateLiteral() throws IOException
@@ -207,13 +207,13 @@ This plan addresses all 13 security findings from the OpenVuln report using Test
 **Root Cause:** Cycle name (from Kotlin backtick class names) interpolated into unquoted HTML attributes, popup button bodies, and script blocks.
 
 ### Files to Modify
-- `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`
+- `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`
 
 ### TDD Tasks
 
 #### 6.1 Add tests for cycle map visual escaping
 ```java
-// report/src/test/java/org/hjug/refactorfirst/report/HtmlReportTest.java
+// report/src/test/java/org/refactorfirst/report/HtmlReportTest.java
 
 @Test void renderClassCycleVisuals_sanitizesCycleNameForJsIdentifier() throws IOException
 @Test void renderClassCycleVisuals_sanitizesCycleNameForHtmlAttribute() throws IOException
@@ -244,13 +244,13 @@ This plan addresses all 13 security findings from the OpenVuln report using Test
 **Root Cause:** `ReportWriter.writeReportToDisk()` follows symlinks in output directory and output file path.
 
 ### Files to Modify
-- `../report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java`
+- `../report/src/main/java/org/refactorfirst/report/ReportWriter.java`
 
 ### TDD Tasks
 
 #### 7.1 Add tests for symlink protection
 ```java
-// report/src/test/java/org/hjug/refactorfirst/report/ReportWriterTest.java
+// report/src/test/java/org/refactorfirst/report/ReportWriterTest.java
 
 @Test void writeReportToDisk_throwsWhenOutputDirIsSymlink() throws IOException
 @Test void writeReportToDisk_throwsWhenOutputFileIsSymlink() throws IOException
@@ -279,13 +279,13 @@ This plan addresses all 13 security findings from the OpenVuln report using Test
 **Root Cause:** File names embedded unescaped in single-quoted JavaScript string literals in Google Charts data table.
 
 ### Files to Modify
-- `../graph-data-generator/src/main/java/org/hjug/gdg/GraphDataGenerator.java`
+- `../graph-data-generator/src/main/java/org/refactorfirst/gdg/GraphDataGenerator.java`
 
 ### TDD Tasks
 
 #### 8.1 Add tests for JS string escaping
 ```java
-// graph-data-generator/src/test/java/org/hjug/gdg/GraphDataGeneratorTest.java
+// graph-data-generator/src/test/java/org/refactorfirst/gdg/GraphDataGeneratorTest.java
 
 @Test void generateBubbleChartData_escapesSingleQuotesInFileName() throws IOException
 @Test void generateBubbleChartData_escapesBackslashesInFileName() throws IOException
@@ -313,13 +313,13 @@ This plan addresses all 13 security findings from the OpenVuln report using Test
 **Root Cause:** Kotlin package names (from backtick identifiers) embedded in DOT inside JS template literal with only `.` → `_` replacement.
 
 ### Files to Modify
-- `../report/src/main/java/org/hjug/refactorfirst/report/HtmlReport.java`
+- `../report/src/main/java/org/refactorfirst/report/HtmlReport.java`
 
 ### TDD Tasks
 
 #### 9.1 Add tests for package map escaping
 ```java
-// report/src/test/java/org/hjug/refactorfirst/report/HtmlReportTest.java
+// report/src/test/java/org/refactorfirst/report/HtmlReportTest.java
 
 @Test void renderPackageVertices_escapesPackageNameForNodeId() throws IOException
 @Test void renderPackageVertices_escapesPackageNameForLabel() throws IOException
@@ -350,13 +350,13 @@ This plan addresses all 13 security findings from the OpenVuln report using Test
 **Root Cause:** POM `<name>`/`<version>` written unescaped as cell #1 of every CSV data row.
 
 ### Files to Modify
-- `../report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java`
+- `../report/src/main/java/org/refactorfirst/report/CsvReport.java`
 
 ### TDD Tasks
 
 #### 10.1 Add tests for CSV formula neutralization
 ```java
-// report/src/test/java/org/hjug/refactorfirst/report/CsvReportTest.java
+// report/src/test/java/org/refactorfirst/report/CsvReportTest.java
 
 @Test void execute_sanitizesProjectVersionInDataRows() throws IOException
 @Test void execute_sanitizesProjectNameInNoGitFallback() throws IOException
@@ -394,13 +394,13 @@ This plan addresses all 13 security findings from the OpenVuln report using Test
 **Root Cause:** File names and paths written unquoted/unneutralized into CSV cells.
 
 ### Files to Modify
-- `../report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java`
+- `../report/src/main/java/org/refactorfirst/report/CsvReport.java`
 
 ### TDD Tasks
 
 #### 11.1 Add tests for file name/path CSV escaping
 ```java
-// report/src/test/java/org/hjug/refactorfirst/report/CsvReportTest.java
+// report/src/test/java/org/refactorfirst/report/CsvReportTest.java
 
 @Test void getDataList_escapesFileNameInClassCell() throws IOException
 @Test void getDataList_escapesFullPathInDetailedMode() throws IOException
@@ -423,18 +423,18 @@ This plan addresses all 13 security findings from the OpenVuln report using Test
 **Root Cause:** Maven mojos use attacker-controlled `<reporting><outputDirectory>` without containment check.
 
 ### Files to Modify
-- `../refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstHtmlReport.java`
-- `../refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstSimpleHtmlReport.java`
-- `../refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstMavenJsonReport.java`
-- `../refactor-first-maven-plugin/src/main/java/org/hjug/mavenreport/RefactorFirstMavenCsvReport.java`
-- `../cli/src/main/java/org/hjug/cli/ReportCommand.java`
-- `../report/src/main/java/org/hjug/refactorfirst/report/ReportWriter.java`
+- `../refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstHtmlReport.java`
+- `../refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstSimpleHtmlReport.java`
+- `../refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstMavenJsonReport.java`
+- `../refactor-first-maven-plugin/src/main/java/org/refactorfirst/mavenreport/RefactorFirstMavenCsvReport.java`
+- `../cli/src/main/java/org/refactorfirst/cli/ReportCommand.java`
+- `../report/src/main/java/org/refactorfirst/report/ReportWriter.java`
 
 ### TDD Tasks
 
 #### 12.1 Add tests for output directory containment
 ```java
-// report/src/test/java/org/hjug/refactorfirst/report/ReportWriterTest.java
+// report/src/test/java/org/refactorfirst/report/ReportWriterTest.java
 
 @Test void containReportDirectory_allowsNormalTargetSite() throws IOException
 @Test void containReportDirectory_rejectsAbsolutePath() throws IOException
@@ -445,7 +445,7 @@ This plan addresses all 13 security findings from the OpenVuln report using Test
 ```
 
 ```java
-// refactor-first-maven-plugin/src/test/java/org/hjug/mavenreport/RefactorFirstHtmlReportTest.java
+// refactor-first-maven-plugin/src/test/java/org/refactorfirst/mavenreport/RefactorFirstHtmlReportTest.java
 
 @Test void execute_usesContainedOutputDirectory() throws IOException
 @Test void resolveOutputDirectory_defaultsWhenReportingIsAbsent() throws IOException
@@ -473,13 +473,13 @@ This plan addresses all 13 security findings from the OpenVuln report using Test
 **Root Cause:** CSV filename composed from unsanitized POM `<name>`/`<version>` with path traversal.
 
 ### Files to Modify
-- `../report/src/main/java/org/hjug/refactorfirst/report/CsvReport.java`
+- `../report/src/main/java/org/refactorfirst/report/CsvReport.java`
 
 ### TDD Tasks
 
 #### 13.1 Add tests for filename sanitization
 ```java
-// report/src/test/java/org/hjug/refactorfirst/report/CsvReportTest.java
+// report/src/test/java/org/refactorfirst/report/CsvReportTest.java
 
 @Test void execute_sanitizesProjectNameInFilename() throws IOException
 @Test void execute_sanitizesProjectVersionInFilename() throws IOException

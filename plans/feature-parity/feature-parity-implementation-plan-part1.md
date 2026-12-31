@@ -141,7 +141,7 @@ Plus the two structural migrations:
 
 ### 3.1 RefactorFirst (Java side)
 
-**Report generators** (`../../report/src/main/java/org/hjug/refactorfirst/report`):
+**Report generators** (`../../report/src/main/java/org/refactorfirst/report`):
 
 - `SimpleHtmlReport.java` (~1,300 lines): giant `StringBuilder` + Java 17 text blocks
   (`THE_BEGINNING`, `THE_END`, `printBreadcrumbs`). Produces strictly-HTML output:
@@ -177,7 +177,7 @@ Plus the two structural migrations:
   `rgba(39,174,96,0.75)` at max; `red = round(235*(1-t) + 39*t)`) — which is
   exactly the color data the page repo's Chart.js charts consume.
   `copyViewerResources()` is commented out (:82).
-- DTOs: `org.hjug.refactorfirst.report.model.*` — 21 classes including
+- DTOs: `org.refactorfirst.report.model.*` — 21 classes including
   `RefactorFirstReportDTO`, `ProjectMetadataDTO`, `ClassMap`-style
   `GraphVisualDTO`/`HierarchyDTO`/`EdgeDTO`/`ClassNodeDTO`/`PackageNodeDTO`,
   `ClassRelationshipsToRemoveDTO`, `PackageRelationshipsToRemoveDTO`,

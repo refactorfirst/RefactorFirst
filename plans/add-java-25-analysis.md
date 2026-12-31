@@ -57,10 +57,10 @@ Add the version to parent `../pom.xml` `<dependencyManagement>` section aligned 
 ### 2. Runtime Detection Mechanism
 
 #### 2.1 Create Java Version Detection Utility
-Create `org.hjug.graphbuilder.JavaRuntimeDetector` utility class:
+Create `org.refactorfirst.graphbuilder.JavaRuntimeDetector` utility class:
 
 ```java
-package org.hjug.graphbuilder;
+package org.refactorfirst.graphbuilder;
 
 public class JavaRuntimeDetector {
     
@@ -108,10 +108,10 @@ public class JavaRuntimeDetector {
 ### 3. Conditional Parser Loading
 
 #### 3.1 Create Java 25 Parser Wrapper
-Create `org.hjug.graphbuilder.graphbuilder.Java25ParserWrapper` to handle conditional loading:
+Create `org.refactorfirst.graphbuilder.graphbuilder.Java25ParserWrapper` to handle conditional loading:
 
 ```java
-package org.hjug.graphbuilder.graphbuilder;
+package org.refactorfirst.graphbuilder.graphbuilder;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;

@@ -24,7 +24,7 @@ The generated `refactor-first-report.html` is a **single self-contained file** â
 ## How to Use RefactorFirst Quickly
 Run the command below in your Java project's top-level directory.  You'll need Git, Java 17 (or newer) and Maven 3 installed.  This command will analyze Maven and non-Maven projects:
 ```bash
-mvn org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:0.10.0:htmlReport
+mvn org.refactorfirst.plugin:refactor-first-maven-plugin:0.10.0:htmlReport
 ```
 View the report at ```target/site/refactor-first-report.html``` in your project.
 Full instructions for various usage scenarios are below.
@@ -37,8 +37,8 @@ Cycle analysis is performed with cutting-edge [Directed Feedback Vertex Set](htt
 algorithms to identify the optimal classes and relationships between classes for removal to get rid of cycles in your codebase.  
 These algorithms are powerful and will push your CPU to its limits for large codebases, though they do play nice and shouldn't slow your computer down.  
 These graph algorithms can be used outside of RefactorFirst.  
-See [DIAGRAM.md](./graph-algorithms/src/main/java/org/hjug/feedback/vertex/kernelized/DIAGRAM.md) for the flow of the vertex kernelized algorithm.    
-See [DIAGRAM.md](./graph-algorithms/src/main/java/org/hjug/feedback/arc/pageRank/DIAGRAM.md) for more details on the arc kernelized algorithm.
+See [DIAGRAM.md](./graph-algorithms/src/main/java/org/refactorfirst/feedback/vertex/kernelized/DIAGRAM.md) for the flow of the vertex kernelized algorithm.
+See [DIAGRAM.md](./graph-algorithms/src/main/java/org/refactorfirst/feedback/arc/pageRank/DIAGRAM.md) for more details on the arc kernelized algorithm.
 
 
 ### How to understand the Relationship Removal Priority table
@@ -64,7 +64,7 @@ If you use an old JDK release of your chosen Java version, you may encounter iss
 Run the following command from the root of your project (the source code does not need to be built):
 
 ```bash
-mvn org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:0.10.0:htmlReport
+mvn org.refactorfirst.plugin:refactor-first-maven-plugin:0.10.0:htmlReport
 ```
 View the report at `target/site/refactor-first-report.html`
 
@@ -72,7 +72,7 @@ View the report at `target/site/refactor-first-report.html`
 This will generate a simplified HTML report (no graphs or images) as the output of a GitHub Action step
 ```bash
 mvn -B clean test \
-org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:0.10.0:simpleHtmlReport \
+org.refactorfirst.plugin:refactor-first-maven-plugin:0.10.0:simpleHtmlReport \
 && echo "$(cat target/site/refactor-first-report.html)" >> $GITHUB_STEP_SUMMARY
 ```
 
@@ -83,7 +83,7 @@ Add the following to your project in the build section.  **showDetails** will sh
     <plugins>
         ...
         <plugin>
-            <groupId>org.hjug.refactorfirst.plugin</groupId>
+            <groupId>org.refactorfirst.plugin</groupId>
             <artifactId>refactor-first-maven-plugin</artifactId>
             <version>0.10.0</version>       
             <!-- optional -->
@@ -104,7 +104,7 @@ A RefactorFirst report will show up in the site report when you run ```mvn site`
     <plugins>
         ...
         <plugin>
-            <groupId>org.hjug.refactorfirst.plugin</groupId>
+            <groupId>org.refactorfirst.plugin</groupId>
             <artifactId>refactor-first-maven-plugin</artifactId>
             <version>0.10.0</version>       
         </plugin>
@@ -131,7 +131,7 @@ To read a solution, the extractor asks MSBuild to load its project files.  Loadi
 4. Tell RefactorFirst where the extractor is (settings below).
 5. Run the usual command from the root of the C# repository.  No `pom.xml` is needed there, only Maven and Java 17 or newer:
    ```bash
-   mvn org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:0.11.0:htmlReport
+   mvn org.refactorfirst.plugin:refactor-first-maven-plugin:0.11.0:htmlReport
    ```
    Use a RefactorFirst version that includes C# support.  To try it before that version is released, run `mvn install -DskipTests` in this repository first and use the version it prints (for example `0.11.0-SNAPSHOT`).
 
@@ -194,7 +194,7 @@ I plan to create a Gradle plugin and (possibly) support non-conventional project
 and then (assuming Maven is installed) run
 
 ```bash
-mvn org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:0.10.0:htmlReport
+mvn org.refactorfirst.plugin:refactor-first-maven-plugin:0.10.0:htmlReport
 ```
 
 ### Seeing Errors?

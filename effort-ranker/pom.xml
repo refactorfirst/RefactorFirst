@@ -3,19 +3,19 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>org.hjug.refactorfirst</groupId>
+        <groupId>org.refactorfirst</groupId>
         <artifactId>refactor-first</artifactId>
-        <version>0.11.0-SNAPSHOT</version>
+        <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <groupId>org.hjug.refactorfirst.effortranker</groupId>
+    <groupId>org.refactorfirst.effortranker</groupId>
     <artifactId>effort-ranker</artifactId>
 
     <name>RefactorFirst Effort Ranker</name>
 
     <dependencies>
         <dependency>
-            <groupId>org.hjug.refactorfirst.codebasegraphbuilder</groupId>
+            <groupId>org.refactorfirst.codebasegraphbuilder</groupId>
             <artifactId>codebase-graph-builder</artifactId>
         </dependency>
 
@@ -31,7 +31,7 @@
         </dependency>
 
         <dependency>
-            <groupId>org.hjug.refactorfirst.testresources</groupId>
+            <groupId>org.refactorfirst.testresources</groupId>
             <artifactId>test-resources</artifactId>
         </dependency>
 
