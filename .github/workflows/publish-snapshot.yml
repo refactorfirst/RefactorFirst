@@ -10,8 +10,55 @@ on:
         default: false
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    # Trusted RefactorFirst runs set MAVEN_PROFILE to "codegenome,codegenome-repositories";
+    # fork and Dependabot runs set it to "!codegenome-repositories" and use Central versions.
+    env:
+      MAVEN_PROFILE: ${{ github.repository == 'refactorfirst/RefactorFirst' && github.actor != 'dependabot[bot]' && 'codegenome,codegenome-repositories' || '!codegenome-repositories' }}
+
+    strategy:
+      matrix:
+        java-version: [ 17, 25 ]
+
+    steps:
+      - name: Check out Git repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ matrix.java-version }}
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ matrix.java-version }}
+          distribution: 'zulu'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup settings.xml
+        if: github.repository == 'refactorfirst/RefactorFirst' && github.actor != 'dependabot[bot]'
+        uses: s4u/maven-settings-action@v4.1.0
+        with:
+          servers: |
+            [{
+              "id": "codegenome",
+              "username": "${{ secrets.CODEGENOME_USERNAME }}",
+              "password": "${{ secrets.CODEGENOME_PASSWORD }}",
+              "repositoryOrigins": ["https://artifacts.codegenomeproject.org"]
+            }]
+          repositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
+          pluginRepositories: '[{"id":"codegenome","name":"codegenome","url":"https://artifacts.codegenomeproject.org/maven","snapshots":{"enabled":false}}]'
+
+      - name: Build With Maven
+        run: mvn -B -P"$MAVEN_PROFILE" verify
+
+      - name: Run Report JavaScript Tests
+        run: mvn -B -P"$MAVEN_PROFILE,js-tests" -pl report -am verify
+
   publish-snapshot:
     if: github.repository == 'refactorfirst/RefactorFirst' && github.actor != 'dependabot[bot]' && inputs.publish_snapshot && github.ref == 'refs/heads/main'
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: read
