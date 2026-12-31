@@ -72,7 +72,6 @@
         <module>change-proneness-ranker</module>
         <module>effort-ranker</module>
         <module>cost-benefit-calculator</module>
-        <module>graph-data-generator</module>
         <module>refactor-first-maven-plugin</module>
         <!--<module>refactor-first-gradle-plugin</module>-->
         <module>coverage</module>
@@ -103,12 +102,6 @@
             <dependency>
                 <groupId>org.refactorfirst.costbenefitcalculator</groupId>
                 <artifactId>cost-benefit-calculator</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-
-            <dependency>
-                <groupId>org.refactorfirst.graphdatagenerator</groupId>
-                <artifactId>graph-data-generator</artifactId>
                 <version>${project.version}</version>
             </dependency>
 

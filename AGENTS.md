@@ -10,7 +10,7 @@
 - Build with OWASP dependency check: `mvn clean install -Plocal`
 
 ## Key Architecture Points
-- 11-module Maven build with data flowing left-to-right through the pipeline
+- 9-module Maven build with data flowing left-to-right through the pipeline
 - Central DTO: `CodebaseGraphDTO` (JGraphT graphs + disharmony lists + metrics)
 - CLI entry point: `org.refactorfirst.Main` → `ReportCommand`
 - Fat jar location: `cli/target/cli-<version>.jar`

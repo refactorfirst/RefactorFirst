@@ -16,11 +16,6 @@
 
     <dependencies>
         <dependency>
-            <groupId>org.refactorfirst.graphdatagenerator</groupId>
-            <artifactId>graph-data-generator</artifactId>
-        </dependency>
-
-        <dependency>
             <groupId>org.refactorfirst.report</groupId>
             <artifactId>report</artifactId>
         </dependency>

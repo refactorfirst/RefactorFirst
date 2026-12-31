@@ -22,10 +22,6 @@
     </properties>
 
     <dependencies>
-        <dependency>
-            <groupId>org.refactorfirst.graphdatagenerator</groupId>
-            <artifactId>graph-data-generator</artifactId>
-        </dependency>
     </dependencies>
 
     <!-- See http://andresalmiray.com/running-gradle-inside-maven/ for how this works -->
