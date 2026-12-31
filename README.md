@@ -127,13 +127,11 @@ To read a solution, the extractor asks MSBuild to load its project files.  Loadi
    ```
    dotnet publish csharp-fact-extractor/src -c Release -o csharp-fact-extractor/publish
    ```
-3. Run `dotnet restore` on the solution you want to analyse.  Without restored packages many types do not resolve and results are incomplete.
-4. Tell RefactorFirst where the extractor is (settings below).
-5. Run the usual command from the root of the C# repository.  No `pom.xml` is needed there, only Maven and Java 17 or newer:
-   ```bash
-   mvn org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:0.11.0:htmlReport
-   ```
-   Use a RefactorFirst version that includes C# support.  To try it before that version is released, run `mvn install -DskipTests` in this repository first, then run the following command from the C# repository.  Adjust the version to match the local build:
+3. Run `dotnet restore` on the solution you want to analyze.  Without restored packages many types do not resolve and results are incomplete.
+4. Build RefactorFirst locally in the current directory using `mvn clean install` 
+5. Tell RefactorFirst where the extractor is (settings below).
+6. Run the following command from the root of the C# repository.  No `pom.xml` is needed there, only Maven and Java 17 or newer:
+   Use a RefactorFirst version that includes C# support.  To try it before the SNAPSHOT version is released, run `mvn install -DskipTests` in this repository first, then run the following command from the C# repository.  Adjust the version to match the local build:
    ```bash
    mvn org.refactorfirst.plugin:refactor-first-maven-plugin:1.0.0-SNAPSHOT:htmlReport
    ```
