@@ -64,10 +64,15 @@ class JsonGeneratorTest {
         assertTrue(Files.exists(dotRefactorFirstDir), ".refactorfirst directory should be created");
         assertTrue(Files.exists(jsonFile), "refactor-first.json file should be created");
 
+        String json = Files.readString(jsonFile);
+        assertTrue(json.contains("\"refactorFirstVersion\""));
+
         RefactorFirstReportDTO report = objectMapper.readValue(jsonFile.toFile(), RefactorFirstReportDTO.class);
         assertNotNull(report);
         assertEquals("TestProject", report.getProject().getName());
         assertEquals("1.0.0", report.getProject().getVersion());
+        assertEquals(
+                System.getProperty("refactorfirst.version"), report.getProject().getRefactorFirstVersion());
         assertTrue(report.getProject().isAnalysisFailed());
     }
 
