@@ -40,11 +40,6 @@
         </dependency>
 
         <dependency>
-            <groupId>org.refactorfirst.graphdatagenerator</groupId>
-            <artifactId>graph-data-generator</artifactId>
-        </dependency>
-
-        <dependency>
             <groupId>org.refactorfirst.plugin</groupId>
             <artifactId>refactor-first-maven-plugin</artifactId>
         </dependency>

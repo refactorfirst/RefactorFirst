@@ -38,10 +38,10 @@ The CLI fat jar is produced at `cli/target/refactor-first-cli-*.jar` via the Mav
 
 ## Module Architecture
 
-11-module Maven build. Data flows left-to-right:
+9-module Maven build. Data flows left-to-right:
 
 ```
-codebase-graph-builder  ──→  cost-benefit-calculator  ──→  graph-data-generator
+codebase-graph-builder  ──→  cost-benefit-calculator  ──→  report
 graph-algorithms         ──→        │                  ──→  report
 change-proneness-ranker  ──→        │                  ──→  cli
 effort-ranker            ──→  ──────┘                  ──→  refactor-first-maven-plugin

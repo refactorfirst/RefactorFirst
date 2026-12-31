@@ -14,8 +14,8 @@
 
     <dependencies>
         <dependency>
-            <groupId>org.refactorfirst.graphdatagenerator</groupId>
-            <artifactId>graph-data-generator</artifactId>
+            <groupId>org.refactorfirst.costbenefitcalculator</groupId>
+            <artifactId>cost-benefit-calculator</artifactId>
         </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
