@@ -133,7 +133,10 @@ To read a solution, the extractor asks MSBuild to load its project files.  Loadi
    ```bash
    mvn org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:0.11.0:htmlReport
    ```
-   Use a RefactorFirst version that includes C# support.  To try it before that version is released, run `mvn install -DskipTests` in this repository first and use the version it prints (for example `0.11.0-SNAPSHOT`).
+   Use a RefactorFirst version that includes C# support.  To try it before that version is released, run `mvn install -DskipTests` in this repository first, then run the following command from the C# repository.  Adjust the version to match the local build:
+   ```bash
+   mvn org.refactorfirst.plugin:refactor-first-maven-plugin:1.0.0-SNAPSHOT:htmlReport
+   ```
 
    The report is written to `target/site/refactor-first-report.html` in that folder.  The last line of the run prints the full path.
 
