@@ -24,7 +24,7 @@ The generated `refactor-first-report.html` is a **single self-contained file** â
 ## How to Use RefactorFirst Quickly
 Run the command below in your Java project's top-level directory.  You'll need Git, Java 17 (or newer) and Maven 3 installed.  This command will analyze Maven and non-Maven projects:
 ```bash
-mvn org.refactorfirst.plugin:refactor-first-maven-plugin:0.10.0:htmlReport
+mvn org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:0.10.0:htmlReport
 ```
 View the report at ```target/site/refactor-first-report.html``` in your project.
 Full instructions for various usage scenarios are below.
@@ -64,7 +64,7 @@ If you use an old JDK release of your chosen Java version, you may encounter iss
 Run the following command from the root of your project (the source code does not need to be built):
 
 ```bash
-mvn org.refactorfirst.plugin:refactor-first-maven-plugin:0.10.0:htmlReport
+mvn org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:0.10.0:htmlReport
 ```
 View the report at `target/site/refactor-first-report.html`
 
@@ -72,7 +72,7 @@ View the report at `target/site/refactor-first-report.html`
 This will generate a simplified HTML report (no graphs or images) as the output of a GitHub Action step
 ```bash
 mvn -B clean test \
-org.refactorfirst.plugin:refactor-first-maven-plugin:0.10.0:simpleHtmlReport \
+org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:0.10.0:simpleHtmlReport \
 && echo "$(cat target/site/refactor-first-report.html)" >> $GITHUB_STEP_SUMMARY
 ```
 
@@ -83,7 +83,7 @@ Add the following to your project in the build section.  **showDetails** will sh
     <plugins>
         ...
         <plugin>
-            <groupId>org.refactorfirst.plugin</groupId>
+            <groupId>org.hjug.refactorfirst.plugin</groupId>
             <artifactId>refactor-first-maven-plugin</artifactId>
             <version>0.10.0</version>       
             <!-- optional -->
@@ -104,7 +104,7 @@ A RefactorFirst report will show up in the site report when you run ```mvn site`
     <plugins>
         ...
         <plugin>
-            <groupId>org.refactorfirst.plugin</groupId>
+            <groupId>org.hjug.refactorfirst.plugin</groupId>
             <artifactId>refactor-first-maven-plugin</artifactId>
             <version>0.10.0</version>       
         </plugin>
@@ -122,18 +122,19 @@ C# analysis is **off unless you configure it**.  The normal build and a normal r
 To read a solution, the extractor asks MSBuild to load its project files.  Loading a project file can run build logic that the project (or a package it imports) defines.  **Treat a C# run like building the code: only point it at repositories you trust.**  If you set the extractor path once in your shell profile, it applies to every folder you analyse afterwards that contains a `.sln`, `.slnx` or `.csproj`.
 
 ### Setup
-1. Install the .NET 10 SDK.
-2. Build the extractor once, from the root of this repository:
+1. Build RefactorFirst locally from this directory using `mvn clean install`
+2. Install the .NET 10 SDK.
+3. Build the extractor once, from the root of this repository:
    ```
    dotnet publish csharp-fact-extractor/src -c Release -o csharp-fact-extractor/publish
    ```
-3. Run `dotnet restore` on the solution you want to analyse.  Without restored packages many types do not resolve and results are incomplete.
-4. Tell RefactorFirst where the extractor is (settings below).
-5. Run the usual command from the root of the C# repository.  No `pom.xml` is needed there, only Maven and Java 17 or newer:
+4. Run `dotnet restore` on the solution you want to analyze.  Without restored packages many types do not resolve and results are incomplete.
+5. Tell RefactorFirst where the extractor is (settings below).
+6. Run the following command from the root of the C# repository.  No `pom.xml` is needed there, only Maven and Java 17 or newer:
+   Use a RefactorFirst version that includes C# support.  Adjust the version to match the local build if using a SNAPSHOT version:
    ```bash
-   mvn org.refactorfirst.plugin:refactor-first-maven-plugin:0.11.0:htmlReport
+   mvn org.refactorfirst.plugin:refactor-first-maven-plugin:1.0.0-SNAPSHOT:htmlReport
    ```
-   Use a RefactorFirst version that includes C# support.  To try it before that version is released, run `mvn install -DskipTests` in this repository first and use the version it prints (for example `0.11.0-SNAPSHOT`).
 
    The report is written to `target/site/refactor-first-report.html` in that folder.  The last line of the run prints the full path.
 
@@ -194,7 +195,7 @@ I plan to create a Gradle plugin and (possibly) support non-conventional project
 and then (assuming Maven is installed) run
 
 ```bash
-mvn org.refactorfirst.plugin:refactor-first-maven-plugin:0.10.0:htmlReport
+mvn org.hjug.refactorfirst.plugin:refactor-first-maven-plugin:0.10.0:htmlReport
 ```
 
 ### Seeing Errors?
