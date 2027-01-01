@@ -202,3 +202,29 @@ test('rf-graphs.css fills the states from the palette tokens', () => {
     assert.ok(css.includes('var(--graph-breakup-fill)'), 'break-up clusters re-drive from the palette');
     assert.ok(css.includes('var(--graph-line)'), 'graph lines re-drive from the palette');
 });
+
+test('hovered red DOT edges stay red and are still thickened', () => {
+    const css = readFileSync(resolve(ASSETS_DIR, 'rf-graphs.css'), 'utf8');
+
+    function declarationsFor(selectorSuffix) {
+        for (const match of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+            const selectors = match[1].split(',').map(selector => selector.trim());
+            if (selectors.some(selector => selector.endsWith(selectorSuffix))) {
+                return match[2];
+            }
+        }
+        return null;
+    }
+
+    for (const state of ['rf-hover-edge', 'rf-hover-in', 'rf-hover-out']) {
+        const pathDeclarations = declarationsFor(`g.edge.${state} path[stroke="red"]`);
+        assert.notEqual(pathDeclarations, null, `${state} has a red edge curve rule`);
+        assert.match(pathDeclarations, /\bstroke\s*:\s*red\s*;/, `${state} keeps red edge curves red`);
+        assert.match(pathDeclarations, /\bstroke-width\s*:\s*2\.5px\s*;/, `${state} keeps red edge curves thick`);
+
+        const polygonDeclarations = declarationsFor(`g.edge.${state} polygon[fill="red"]`);
+        assert.notEqual(polygonDeclarations, null, `${state} has a red arrowhead rule`);
+        assert.match(polygonDeclarations, /\bstroke\s*:\s*red\s*;/, `${state} keeps red arrowhead strokes red`);
+        assert.match(polygonDeclarations, /\bfill\s*:\s*red\s*;/, `${state} keeps red arrowhead fills red`);
+    }
+});

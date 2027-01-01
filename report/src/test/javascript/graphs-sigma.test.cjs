@@ -123,6 +123,9 @@ test('bindSigmaHoverHighlight flags the hovered node and adjacent edges via the 
     const outgoingEdge = edgeReducer('A->B', {color: '#654321', size: 1});
     assert.equal(outgoingEdge.color, '#2a6f97', 'the outgoing edge takes the blue accent');
     assert.equal(outgoingEdge.size, 3, 'flagged edges thicken to 3');
+    const removalEdge = edgeReducer('A->B', {color: 'red', size: 1});
+    assert.equal(removalEdge.color, 'red', 'red removal edges keep their color while highlighted');
+    assert.equal(removalEdge.size, 3, 'red removal edges still thicken');
 
     // The sink of the hovered node's outgoing edge takes the directional accent too.
     const sink = nodeReducer('B', {color: '#123456'});

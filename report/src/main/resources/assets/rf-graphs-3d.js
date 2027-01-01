@@ -103,8 +103,9 @@
             }
             // The directional hover model, always on: hovering a node fills it
             // amber while its incoming links and sources go green and its
-            // outgoing links and sinks go blue; hovering a link fills it and
-            // both endpoints amber. The accents are always the dark values —
+            // outgoing links and sinks go blue; red links keep their color
+            // while thickening. Hovering a link flags it and both endpoints.
+            // The accents are always the dark values —
             // the WebGL canvas paints its own dark background in every theme.
             const accents = {edge: '#f0b95a', in: '#7ee2a8', out: '#8ed0fa'};
             const nodeStates = new Map();
@@ -152,7 +153,9 @@
                     sprite.color = nodeAccent(node);
                     return sprite;
                 })
-                .linkColor(link => (linkStates.has(link) ? accents[linkStates.get(link)] : link.color || 'white'))
+                .linkColor(link => (linkStates.has(link)
+                    ? (link.color === 'red' ? link.color : accents[linkStates.get(link)])
+                    : link.color || 'white'))
                 .linkWidth(link => (linkStates.has(link) ? 4 : 1))
                 .linkDirectionalParticles(link => (linkStates.has(link) ? 4 : 0))
                 .linkDirectionalParticleWidth(4)

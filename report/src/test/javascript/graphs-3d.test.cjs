@@ -182,7 +182,7 @@ test('hovering a node flags the directional neighborhood; sprites recolor O(chan
     h.hoverHandlers.node(nodeA);
     assert.equal(h.spriteByLabel.A.color, '#f0b95a', 'the hovered node fills amber');
     assert.equal(h.spriteByLabel.B.color, '#8ed0fa', 'the sink node fills blue');
-    assert.equal(h.linkColorAccessor(link), '#8ed0fa', 'the outgoing link fills blue');
+    assert.equal(h.linkColorAccessor(link), 'red', 'the outgoing removal link stays red');
     assert.equal(h.linkWidthAccessor(link), 4, 'flagged links thicken to 4');
     assert.equal(h.particlesAccessor(link), 4, 'flagged links animate 4 directional particles');
 
@@ -191,6 +191,11 @@ test('hovering a node flags the directional neighborhood; sprites recolor O(chan
     assert.equal(h.spriteByLabel.A.color, 'red', 'the DOT node color returns');
     assert.equal(h.linkColorAccessor(link), 'red', 'the DOT link color returns');
     assert.equal(h.particlesAccessor(link), 0, 'unflagged links carry no particles');
+
+    // Hovering the target exercises the incoming-edge state for the same red relationship.
+    h.hoverHandlers.node(nodeB);
+    assert.equal(h.linkColorAccessor(link), 'red', 'incoming removal links stay red');
+    assert.equal(h.linkWidthAccessor(link), 4, 'incoming removal links still thicken');
 });
 
 test('hovering a link flags it and both endpoints amber', async () => {
@@ -208,7 +213,7 @@ test('hovering a link flags it and both endpoints amber', async () => {
     h.hoverHandlers.link(link);
     assert.equal(h.spriteByLabel.A.color, '#f0b95a');
     assert.equal(h.spriteByLabel.B.color, '#f0b95a');
-    assert.equal(h.linkColorAccessor(link), '#f0b95a');
+    assert.equal(h.linkColorAccessor(link), 'red');
 
     h.hoverHandlers.link(null);
     assert.equal(h.spriteByLabel.A.color, 'red');
