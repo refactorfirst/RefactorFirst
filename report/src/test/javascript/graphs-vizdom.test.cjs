@@ -202,3 +202,15 @@ test('rf-graphs.css fills the states from the palette tokens', () => {
     assert.ok(css.includes('var(--graph-breakup-fill)'), 'break-up clusters re-drive from the palette');
     assert.ok(css.includes('var(--graph-line)'), 'graph lines re-drive from the palette');
 });
+
+test('hovered red DOT edges stay red and are still thickened', () => {
+    const css = readFileSync(resolve(ASSETS_DIR, 'rf-graphs.css'), 'utf8');
+    for (const state of ['rf-hover-edge', 'rf-hover-in', 'rf-hover-out']) {
+        assert.ok(
+            css.includes(`g.edge.${state} path[stroke="red"]`),
+            `${state} keeps red edge curves red`);
+        assert.ok(
+            css.includes(`g.edge.${state} polygon[fill="red"]`),
+            `${state} keeps red arrowheads red`);
+    }
+});

@@ -217,8 +217,9 @@
      * Highlights a hovered sigma popup node's neighborhood: the hovered node
      * fills with the amber attention accent, its incoming edges and their
      * source nodes fill green, and its outgoing edges and their sink nodes
-     * fill blue. Sigma 2.4.0's event model has no edge hover events, so the
-     * 2D popup binds node hover only; the 3D popup carries the edge-hover half.
+     * fill blue. Red edges keep their color while thickening. Sigma 2.4.0's
+     * event model has no edge hover events, so the 2D popup binds node hover
+     * only; the 3D popup carries the edge-hover half.
      */
     function bindSigmaHoverHighlight(sigma, graph) {
         if (!sigma || typeof sigma.on !== 'function' || typeof sigma.setSetting !== 'function' || !graph) return undefined;
@@ -312,7 +313,8 @@
         sigma.setSetting('edgeReducer', (edge, data) => {
             const state = edgeStates.get(edge);
             if (!state) return data;
-            return Object.assign({}, data, {color: accentForTheme()[state], size: 3});
+            const color = data.color === 'red' ? data.color : accentForTheme()[state];
+            return Object.assign({}, data, {color: color, size: 3});
         });
         applyThemeSettings();
         return () => {
